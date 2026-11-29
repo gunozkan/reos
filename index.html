@@ -313,7 +313,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.11.27f';
+var SURUM = '2026.11.29a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1314,12 +1314,13 @@ function isler(){
   rpc('reos_islerim', {p:isFiltre}).then(function(d){
     var say = d.say || {}, lider = d.rol === 'ozkan';
     function sek(v, t){ return h('button', {'aria-pressed':String(isFiltre.sekme === v && !isFiltre.ara), text:t, onclick:function(){ isFiltre.sekme = v; isFiltre.ara = ''; isler(); }}); }
-    var araInp = h('input', {type:'search', id:'isAra', autocomplete:'off', placeholder:'İlan no, mahalle, isim ya da telefonun son 4 hanesi', value:isFiltre.ara});
-    var z = null;
-    araInp.addEventListener('input', function(){ clearTimeout(z); z = setTimeout(function(){ isFiltre.ara = araInp.value.trim(); isler(); setTimeout(function(){ var e = document.getElementById('isAra'); if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length); } }, 60); }, 450); });
+    var araInp = h('input', {type:'search', id:'isAra', autocomplete:'off', enterkeyhint:'search', placeholder:'İlan no, mahalle, isim ya da telefonun son 4 hanesi', value:isFiltre.ara});
+    function araYap(){ isFiltre.ara = araInp.value.trim(); isler(); }
+    araInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); araYap(); } });
+    araInp.addEventListener('search', function(){ if (!araInp.value) araYap(); });
     var out = [
       sec(lider ? 'İşler' : 'İşlerim', null, 'Sana atanan her ilan burada, bitene kadar burada kalır. "Bugün": bugün yapman gerekenler. "Bekleyen": cevabını ya da tarihini beklediklerin. "Biten": kapananlar. Ne olursa olsun kartta "Ne oldu?"ya basıp işaretle; gerisini sistem ayarlar.'),
-      h('label', {'for':'isAra', style:'font-weight:700'}, ['İlanı bul', araInp]),
+      h('label', {'for':'isAra', style:'font-weight:700'}, ['İlanı bul (yaz, sonra Ara\'ya bas)', h('div', {cls:'acts', style:'flex-wrap:nowrap'}, [araInp, h('button', {cls:'pri', type:'button', text:'Ara', onclick:araYap})])]),
       h('div', {cls:'seg'}, [sek('bugun', 'Bugün (' + (say.bugun || 0) + ')'), sek('bekleyen', 'Bekleyen (' + (say.bekleyen || 0) + ')'), sek('biten', 'Biten (' + (say.biten || 0) + ')')]),
       lider ? h('label', {'for':'isKim'}, ['Kimin işleri', (function(){ var s = h('select', {id:'isKim'}, [h('option', {value:'hepsi', text:'Herkes'})].concat(EKIP.map(function(e){ return h('option', {value:e.ad, text:e.ad === 'Özkan' ? 'Bende olanlar' : e.ad}); })));
         s.value = isFiltre.kim; s.addEventListener('change', function(){ isFiltre.kim = s.value; isler(); }); return s; })()]) : null,
