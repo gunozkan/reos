@@ -78,9 +78,9 @@ main{grid-template-columns:minmax(0,1fr)}
 .kural{border:2px solid #e8710a;background:#fff6ec;border-radius:10px;padding:10px 12px;font-size:14.5px;color:#5c2c00;display:grid;gap:6px}
 .sira{font-weight:800;font-size:15px;color:var(--ink)}
 .renkler{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}.renkler span{padding:2px 8px;border-radius:6px;border-left:5px solid}
-.chip.solid.good{background:var(--good);color:#fff}
-.chip.solid.bad{background:var(--bad);color:#fff}
-.chip.solid.warn{background:var(--warn);color:#fff}
+.chip.solid.good{background:#0f7a4a;color:#fff}
+.chip.solid.bad{background:#c8102e;color:#fff}
+.chip.solid.warn{background:#b45309;color:#fff}
 .chip.info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
 button.no{font:600 13px var(--body);color:var(--ink);padding:6px 10px}
 .chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
@@ -136,7 +136,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px
 #menu[hidden]{display:none}
 #menu a{padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:8px}
 #menu a:hover{background:var(--chip)}
-.btn.ara{background:var(--good);border-color:var(--good);color:#fff;font-size:16px;padding:10px 22px;border-radius:999px}
+.btn.ara{background:#0f7a4a;border-color:#0f7a4a;color:#fff;font-size:16px;padding:10px 22px;border-radius:999px}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 </style>
 </head>
@@ -341,7 +341,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.11.30c';
+var SURUM = '2026.12.01a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -360,7 +360,17 @@ function satisGorur(){ return ROL === 'ozkan' || ROL === 'uye'; }   // 30.11 Öz
 function yonelme(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase(), ince = 'eiöü'.indexOf(v) >= 0;
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? (ince ? 'ye' : 'ya') : (ince ? 'e' : 'a')); }
 function uyeMi(){ return ROL === 'uye'; }
-function kimim(){ return AD === 'Özkan' ? {ad:'Özkan Gün', giris:'Merhaba, ben Özkan Gün, RE/MAX DEHA Ataşehir\'den. ', arayan:'ben'} : {ad:AD, giris:'Merhaba, ben ' + AD + '. ' + (OFIS || 'RE/MAX') + '\'de Özkan Gün\'ün ekibinde çalışıyorum. ', arayan:'Özkan Bey'}; }
+function bulunmaEki(w){
+  /* Türkçe bulunma eki: RE/MAX DEHA'da, RE/MAX ABC'de, RE/MAX'te. Kısaltmada son harfin okunuşuna bakılır. */
+  w = String(w || '').trim(); var son = w.slice(-1), kucuk = son.toLocaleLowerCase('tr');
+  var harf = {a:'a',b:'be',c:'ce',ç:'çe',d:'de',e:'e',f:'fe',g:'ge',ğ:'ğe',h:'he',ı:'ı',i:'i',j:'je',k:'ka',l:'le',m:'me',n:'ne',o:'o',ö:'ö',p:'pe',r:'re',s:'se',ş:'şe',t:'te',u:'u',ü:'ü',v:'ve',y:'ye',z:'ze',x:'iks'};
+  var kelime = (/[A-ZÇĞİÖŞÜ]{2,}$/.test(w.split(/[\s\/]/).pop()) && !/[aeıioöuü]/i.test(son) && !/MAX$/.test(w)) ? (harf[kucuk] || kucuk) : w.toLocaleLowerCase('tr');
+  if (/max$/.test(kelime)) kelime = 'rimeks';   // RE/MAX'te
+  var unluler = kelime.match(/[aeıioöuü]/g) || ['e'], u = unluler[unluler.length - 1];
+  var sert = /[çfhkpsştx]$/.test(kelime) && !/[aeıioöuü]$/.test(kelime);
+  return '\'' + (sert ? 't' : 'd') + (/[aıou]/.test(u) ? 'a' : 'e');
+}
+function kimim(){ var ofis = OFIS || 'RE/MAX'; return AD === 'Özkan' ? {ad:'Özkan Gün', giris:'Merhaba, ben Özkan Gün, RE/MAX DEHA Ataşehir\'den. ', arayan:'ben'} : {ad:AD, giris:'Merhaba, ben ' + AD + '. ' + ofis + bulunmaEki(ofis) + ' Özkan Gün\'ün ekibinde çalışıyorum. ', arayan:'Özkan Bey'}; }
 function rpc(name, args){
   return sb.rpc(name, args || {}).then(function(r){
     if (r.error) {
@@ -740,23 +750,30 @@ function yerAdi(x){ return x.site ? x.site : mah(x.mahalle); }
 function takipMesaj(x){
   var kira = /kiral/i.test(x.tur || ''), yer = deki(yerAdi(x)), ilan = yer + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınız';
   var ben = kimim();
-  if (x.adim === 'ulasamadim') return 'Merhaba, ' + ilan + ' için sizi aradım ama ulaşamadım. Uygun olduğunuz bir saati yazarsanız kısaca arayayım; 2 dakikanızı alır.';
+  if (x.adim === 'ulasamadim') return fsboMesaj(x, true);
+  if (x.adim === 'son_mesaj') return sonMesaj(x, true);
   if (x.adim === 'ara' || x.adim === 'ara2') return 'ARAMA' + (x.adim === 'ara2' ? ' (başka saatte)' : '') + ': "Merhaba, ben ' + ben.ad + ', RE/MAX\'tan. ' + ilan + ' için size ulaşmak istedim. Bir dakikanız var mı?"\n• İlgileniyor / soru soruyor → ' + (ben.arayan === 'ben' ? '"Size kısaca anlatayım, ne zaman uygunsunuz?"' : '"Özkan Bey sizi kısaca arasın, hangi saat uygun olur?"') + '\n• Sohbet açılınca sor (fiyatı etkiler): "Daire şu an boş mu, siz mi oturuyorsunuz, kiracı mı var?" · "Tapusu kat mülkiyetli mi?" · "Bina kaç yaşında?" Cevabı kartta Eksik bilgi kutusuna yaz.' + '\n• Sattım / kiraladım → "Hayırlı olsun, ileride ihtiyaç olursa numaramız sizde kalsın, iyi günler."\n• Emlakçı istemiyorum → "Anlıyorum, rahatsız etmeyeyim, iyi günler."';
-  if (x.adim === 'ikinci_mesaj') return 'Merhaba tekrar, ' + ilan + ' için birkaç gün önce yazmıştım. ' + (kira ? 'Bu bölgede son dönemde dairelerin hangi aralıkta kiralandığını çıkardım; ' : 'Bu mahallede son aylarda gerçekleşen satışların fiyat aralığını çıkardım; ') + 'ilanınızın nerede durduğunu görmek isterseniz kısaca paylaşabilirim. Uygun olur mu?';
+  if (x.adim === 'ikinci_mesaj') return sonMesaj(x, false);
   if (x.adim === 'fiyat_dustu') return 'Merhaba tekrar, ' + ilan + 'da fiyatı güncellediğinizi gördüm. Benzer dairelerin son ' + (kira ? 'kiralanma' : 'satış') + ' aralığını paylaşmamı ister misiniz?';
   if (x.adim === 'ilan_kalkti') return 'Merhaba, ' + ilan + ' yayından kalkmış; ' + (kira ? 'kiraladınız mı' : 'sattınız mı') + ', yoksa ara mı verdiniz diye merak ettim. İleride ihtiyaç olursa yardımcı olmaktan memnuniyet duyarız.';
   return '';
 }
 var ADIM = {ulasamadim:['"aradım, ulaşamadım" mesajı', null], ara2:['başka saatte ARA', 'bad'], ikinci_mesaj:['2. mesaj', null], fiyat_dustu:['fiyatı düştü: yeni fırsat', 'warn'], ilan_kalkti:['ilan kalktı: sor', 'warn'], ara:['ARA (mesaja dönmedi)', 'bad'], birak:['5 deneme: 30 gün beklemeye al', null]};
-function fsboMesaj(x){
-  var ben = kimim();
-  if (x.emlakci_istemez) return ben.giris + 'İlanınızda emlakçıyla çalışmak istemediğinizi gördüm, saygı duyuyorum; yalnızca ' + mah(x.mahalle) + '\'de benzer dairelerin son dönemde hangi fiyatlarla satıldığını derledim. Hiçbir yükümlülük olmadan göndermemi ister misiniz?';
+function fsboMesaj(x, arandi){
+  /* 1. mesaj. arandi: az önce aranıp ulaşılamadıysa */
+  var ben = kimim(), kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
+  var giris = ben.giris + (arandi ? 'Az önce sizi aradım, ulaşamadım. ' : '');
+  if (x.emlakci_istemez) return giris + 'İlanınızda emlakçıyla çalışmak istemediğinizi gördüm, saygı duyuyorum. Yalnızca şunu sormak istedim: ' + (kira ? 'hızlı kiralamak mı, iyi kira mı' : 'hızlı satmak mı, iyi fiyat mı') + ', sizin için hangisi daha önemli?';
+  return giris + deki(yer) + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınızı gördüm. ' +
+    (kira ? 'Bölgedeki gerçekleşen kiralamaları yakından takip ediyoruz; bugünkü piyasada kiralar çoğu zaman ilan fiyatlarının altında kapanıyor. '
+          : 'Bölgedeki gerçekleşen satışları tapu verileriyle birlikte takip ediyoruz; bugünkü piyasada satışlar çoğu zaman ilan fiyatlarının belirgin şekilde altında kapanıyor. ') +
+    'Sizin için öncelik hangisi: ' + (kira ? 'hızlı kiralamak mı, iyi kira mı?' : 'hızlı satmak mı, iyi fiyat mı?');
+}
+function sonMesaj(x, arandi){
+  /* son mesaj: Ön RPA'yı göndermez, teklif eder */
   var kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
-  var s = ben.giris + deki(yer) + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' daire ilanınızı gördüm. ';
-  if (kira) s += 'Bu bölgede son dönemde dairelerin hangi aralıkta kiralandığını derleyip size gönderebilirim.';
-  else if (x.eski_fiyat) s += 'Bu mahallede benzer ilanların son dönemde hangi fiyatlarda ilgi gördüğünü derleyip size gönderebilirim.';
-  else s += 'Mahalledeki benzer ilanların kaç gündür yayında olduğunu ve alıcıların nelere baktığını gösteren kısa bir özet hazırlayabilirim.';
-  return s + ' Göndermemi ister misiniz?';
+  return 'Merhaba, birkaç gün önce ' + (arandi ? 'aramış, mesaj da atmıştım' : 'yazmıştım') + '; görmemiş olabilirsiniz. Son bir şey sorayım: ' + deki(yer) +
+    ' benzer evlerin son aylarda hangi fiyatlarla ve kaç günde ' + (kira ? 'kiralandığını' : 'satıldığını') + ' özetleyip göndermemi ister misiniz? İstemezseniz bir daha rahatsız etmem.';
 }
 function kopyala(text, btn){
   function ok(){ var t = btn.textContent; btn.textContent = 'Kopyalandı'; setTimeout(function(){ btn.textContent = t; }, 1500); }
@@ -821,7 +838,7 @@ function sevilay(){
         h('div', null, [h('b', {text:String(oz.cevap || 0)}), h('span', {text:'cevap gelen'})])])];
     out.push(h('a', {cls:'btn pri', href:'#takip', style:'justify-content:center', text:'Mesaj attığın ilanlar Takip sekmesinde' + ((oz.cevap || 0) ? ' · ' + oz.cevap + ' tanesi cevap verdi' : '') + ((d.takip || []).length ? ' · bugün ' + d.takip.length + ' takip' : '') + ' →'}));
     out.push(sec('Bugün aranacaklar', d.ilanlar.length, 'Bugün ilk kez temas edilecek sahibinden ilanlar (yakın bölge, dubleks yok). Önce ARA; açmazsa WhatsApp mesajını gönder. Gönderdiğin ilan Takip\'e geçer.'));
-    out.push(h('div', {cls:'msg', text:'Telefon varsa ve saat 10:00–19:00 arasıysa önce büyük ARA düğmesine bas; açmazsa "WhatsApp\'ta gönder". Mesaj hazır açılır, sen yalnız gönder\'e basarsın; gönderim kendiliğinden kaydolur. Cevapsız mesajın ardından ikinci mesaj atılmaz, ARANIR. Telefon yoksa ilanı aç, numarayı ekle ya da sahibinden\'den mesaj gönder ve "Sahibinden\'den gönderdim"e bas. Gönderilen ilan Takip sekmesine geçer. Fiyat, yetki, komisyon konuşma.'}));
+    out.push(h('div', {cls:'msg', text:'İlk temasta ister ARA (10:00–19:00), ister "WhatsApp\'ta gönder" (10:00–20:00). Mesaj hazır açılır, sen yalnız gönder\'e basarsın; gönderim kendiliğinden kaydolur. Bir işte en fazla 2 arama + 2 mesaj; cevapsız mesajdan sonra sıradaki adım ARA. Telefon yoksa ilanı aç, numarayı ekle ya da sahibinden\'den mesaj gönder ve "Sahibinden\'den gönderdim"e bas. Gönderilen ilan Takip sekmesine geçer. Fiyat, yetki, komisyon konuşma.'}));
     if (!d.ilanlar.length) out.push(empty('Bugün yeni ilan yok.'));
     yeniFiyat = {};
     d.ilanlar.forEach(function(x, i){ out.push(yeniKart(x, i)); });
@@ -1318,23 +1335,26 @@ function isKart(x, yenile, fiyatYer){
   var bilgi = {mahalle:x.mahalle, site:x.site, oda:x.oda, tur:x.tur, emlakci_istemez:x.emlakci_istemez, eski_fiyat:(x.ilk_fiyat && x.fiyat < x.ilk_fiyat) ? x.ilk_fiyat : null};
   var ana = [], smetin = null;
   function araBtn(){ if (!x.tel) return null; var a = h('a', {cls:'btn ara', href:'tel:+90' + digits(x.tel), text:'ARA'}); a.addEventListener('click', function(){ setTimeout(function(){ neOldu(x, kutu, yenile); }, 900); }); return a; }
-  function mesajBtn(metin, etiket){ if (!x.tel || !metin) return null; var a = h('a', {cls:'btn' + (ana.length ? '' : ' pri'), href:waLink(x.tel, metin), target:'_blank', rel:'noopener', text:etiket || 'Mesajı WhatsApp\'ta gönder'});
+  function mesajBtn(metin, etiket){ if (!x.tel || !metin) return null;
+    var st = new Date().getHours(); if (st < 10 || st >= 20) return h('span', {cls:'chip', text:'WhatsApp mesajı 10:00–20:00 arası'});
+    var a = h('a', {cls:'btn' + (ana.length ? '' : ' pri'), href:waLink(x.tel, metin), target:'_blank', rel:'noopener', text:etiket || 'Mesajı WhatsApp\'ta gönder'});
     a.addEventListener('click', function(){ isHareket(x, 'mesaj', '').then(function(r){ if (!r.ok) { kutu.replaceChildren(h('div', {cls:'kural', text:r.neden || 'Kaydedilemedi'})); return; } kutu.replaceChildren(h('div', {cls:'msg', text:'Mesaj kaydedildi. Sıradaki: ' + ((r.sonraki || {}).ad || '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '') + '. Cevap gelirse bu kartta "Ne oldu?"ya bas.'})); setTimeout(yenile, 2500); }); }); return a; }
   var ilkNot = null;
-  if (kod === 'ilk') {   /* Özkan 30.11: telefonu olan ilanda ilk adım yalnız ARA; mesaj ancak "Ulaşamadım"dan sonra (tek WhatsApp) */
-    var saat = new Date().getHours(); ana.push(araBtn());
-    ilkNot = h('div', {cls:'m', text:(saat >= 10 && saat < 19 ? '' : 'Arama saati 10:00–19:00. ') + 'Önce ara. Açmazsa "Ne oldu? → Ulaşamadım" de; sistem tek WhatsApp mesajını ("aradım, ulaşamadım") açar.'}); }
+  if (kod === 'ilk') {   /* Özkan 01.12: ilk adımda ARA ya da WhatsApp serbest; en fazla 2 arama + 2 mesaj, cevapsız mesajdan sonra ARA */
+    var saat = new Date().getHours(); ana.push(araBtn()); ana.push(mesajBtn(fsboMesaj(bilgi), 'WhatsApp\'ta gönder'));
+    ilkNot = h('div', {cls:'m', text:(saat >= 10 && saat < 19 ? '' : 'Arama saati 10:00–19:00. ') + 'İstersen ara, istersen mesajla başla. Mesaja cevap gelmezse sıradaki adım ARA olur.'}); }
   else if (kod === 'ara' || kod === 'lider_ara') { ana.push(araBtn());
     if (x.tel) { var wb = h('button', {text:'WhatsApp'}); wb.addEventListener('click', function(){
       if (x.mesaj_serbest) { location.href = waLink(x.tel); return; }
-      kutu.replaceChildren(h('div', {cls:'kural'}, [h('b', {text:'Kural: cevapsız mesajdan sonra ikinci mesaj atılmaz.'}),
-        h('div', {text:'Bu kişiye son temas WhatsApp mesajıydı ve cevap gelmedi. Şimdi yapılacak: ARA. Açmazsa "Ne oldu? → Açmadı" de. 2 aramada ulaşamazsan sistem "aradım, ulaşamadım" mesajını kendisi açar.'}),
+      kutu.replaceChildren(h('div', {cls:'kural'}, [h('b', {text:'Kural: cevapsız mesajdan sonra sıradaki adım ARA.'}),
+        h('div', {text:'Son mesaja cevap gelmedi; arka arkaya iki WhatsApp gitmez. Şimdi ARA. Açmazsa "Ne oldu? → Ulaşamadım" de, sistem son mesaj hakkını açar. Bir işte en fazla 2 arama + 2 mesaj.'}),
         h('div', {text:'Neden? Mesaja dönmeyen kişiyi ikinci mesaj ikna etmez; telefonda 1 dakikalık konuşma çok daha çok yetki getiriyor.'}),
         h('div', {cls:'acts'}, [araBtn(), h('a', {cls:'btn', href:waLink(x.tel), target:'_blank', rel:'noopener', text:'Acil: sadece sohbeti aç (kayıt olmaz)'})])])); });
       ana.push(wb); } }
-  else if (kod === 'ulasamadim') { ana.push(mesajBtn(takipMesaj({adim:'ulasamadim', tur:x.tur, mahalle:x.mahalle, site:x.site, oda:x.oda}), '"Ulaşamadım" mesajını gönder')); ana.push(araBtn()); }
+  else if (kod === 'ulasamadim') { ana.push(mesajBtn(fsboMesaj(bilgi, true), 'İlk mesajı gönder')); ana.push(araBtn()); }
+  else if (kod === 'son_mesaj') { ana.push(mesajBtn(sonMesaj(bilgi, true), 'Son mesajı gönder')); ana.push(araBtn()); }
   else if (kod === 'sahibinden') {
-    smetin = x.durum === 'atandi' ? fsboMesaj(bilgi) : takipMesaj({adim:'ikinci_mesaj', tur:x.tur, mahalle:x.mahalle, site:x.site, oda:x.oda});
+    smetin = x.durum === 'atandi' ? fsboMesaj(bilgi) : sonMesaj(bilgi, false);
     var scp = h('button', {text:'1) Mesajı kopyala'}); scp.addEventListener('click', function(){ kopyala(smetin, scp); });
     ana.push(scp); ana.push(link(x.url, '2) İlanı aç, "Mesaj gönder"e yapıştır'));
     var sg = h('button', {cls:'pri', text:'3) Sahibinden\'den gönderdim'}); sg.addEventListener('click', function(){ sg.disabled = true;
@@ -1344,7 +1364,7 @@ function isKart(x, yenile, fiyatYer){
   else if (kod === 'isaretle') { /* doğrudan Ne oldu paneli açık gelsin */ }
   ana = ana.filter(Boolean);
   /* Hazır mesaj her zaman görünür: kopyala, numarayı kopyala, WhatsApp'ta gönder (Sevilay'ın sevdiği akış) */
-  var hazirMetin = (kod === 'ulasamadim' ? takipMesaj({adim:'ulasamadim', tur:x.tur, mahalle:x.mahalle, site:x.site, oda:x.oda}) : (kod === 'sahibinden' ? smetin : null));
+  var hazirMetin = kod === 'ilk' && x.tel ? fsboMesaj(bilgi) : (kod === 'ulasamadim' ? fsboMesaj(bilgi, true) : (kod === 'son_mesaj' ? sonMesaj(bilgi, true) : (kod === 'sahibinden' ? smetin : null)));
   var mesajKutusu = null;
   if (hazirMetin) {
     var mk = h('button', {text:'Mesajı kopyala'}); mk.addEventListener('click', function(){ kopyala(hazirMetin, mk); });
@@ -1547,16 +1567,18 @@ var KILAVUZ_UYE = [
     'Bir ilanı mı arıyorsun? En üstteki "İlanı bul" kutusuna ilan numarasını, mahalleyi ya da telefonun son 4 hanesini yaz. Bütün işlerinde arar.']],
   ['Her kartta ne yaparım?', [
     'Kartta kalın yazıyla "Sıradaki:" satırı var. Ne yazıyorsa onu yap. Düğmesi hemen altında.',
-    'İlk temas: Saat 10:00–19:00 arasıysa yeşil ARA\'ya bas. Açmazsa "İlk mesajı WhatsApp\'ta gönder"e bas. Mesaj hazır gelir, sen sadece gönder\'e basarsın. Sistem mesajı kendisi kaydeder.',
-    'Sıradaki "ARA" ise ara. İkinci mesaj atılmaz.',
+    'İlk temas: ister ARA (10:00–19:00), ister "WhatsApp\'ta gönder" (10:00–20:00). Mesaj hazır gelir, sen sadece gönder\'e basarsın. Sistem mesajı kendisi kaydeder.',
+    'Altın kural: bir işte en fazla 2 arama + 2 mesaj. Mesaja cevap gelmezse sıradaki adım her zaman ARA; arka arkaya iki mesaj gitmez.',
+    'Mesajla başlarsan: mesaj → 2 gün sonra ARA → açmazsa 2 gün sonra son mesaj → 1 hafta sonra son ARA. Aramayla başlarsan: ARA, açmazsa aynı gün mesaj → 2 gün sonra ARA → açmazsa 1 hafta sonra son mesaj. Cevap yoksa iş 30. güne kadar bekler, sonra tek arama; yine açmazsa iş uyur, fiyat düşerse ya da ilan kalkarsa kendiliğinden geri gelir.',
+    'Son mesaj raporu göndermez, teklif eder ("özetleyip göndermemi ister misiniz?"). Sahip "gönder" derse "Ne oldu? → Özet istedi"ye bas; bu mesaj 2 mesaj hakkından sayılmaz.',
+    'Telefon yoksa: sahibinden\'den en fazla 2 mesaj, arada 2 gün. Cevap yoksa iş uyur.',
     'Aradıktan sonra ya da sahip mesajına cevap yazınca "Ne oldu?"ya bas ve olanı seç. Hepsi bu.']],
   ['"Ne oldu?" seçenekleri', [
-    'Açmadı / ulaşamadım: Sistem bir sonraki aramayı başka bir gün ve saate kendisi koyar.',
-    'Konuştuk ya da Mesaja cevap yazdı: Ardından sahibin ne dediğini seç.',
+    'Ulaşamadım: Sistem sıradaki adımı (mesaj ya da arama) ve tarihini kendisi koyar.',
     'Özet istedi (Ön RPA): Rakamsız özet hazırlanır, "WhatsApp\'ta gönder"e basarsın. İş Özkan\'a geçer, o arar.',
-    'Olumlu: Özkan arasın. İş Özkan\'a geçer, senin işin biter.',
+    'Görüşmek istiyor / "Müşteri getirin" / Fiyat soruyor: İş Özkan\'a geçer, telefonuna bildirim gider. Senin işin biter.',
     'Düşünecek: 1 hafta sonra tekrar karşına çıkar. Not kutusuna "2 hafta sonra" yazarsan o tarihe atar.',
-    'Emlakçı istemiyor, Sattı, Yanlış numara, İlan kalkmış: İş kapanır.',
+    'Emlakçı istemiyor, Sattı, Yanlış numara, İlan kalkmış: İş kapanır. Not kutusuna yazdıkça sistem doğru sonucu yeşil çerçeveyle önerir.',
     'Not kutusuna sahibin ne dediğini bir cümleyle yaz ya da mikrofonla söyle. Özkan bunu görür.']],
   ['Yapma', [
     'Mesajı WhatsApp\'tan elle atma, kartın içindeki düğmeyi kullan. Elle atarsan sistem bilmez.',

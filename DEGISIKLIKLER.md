@@ -3,6 +3,12 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01a · etiket `s2026.12.01a`
+- Temas döngüsü (Özkan 01.12): ilk adımda ARA ya da WhatsApp serbest; bir işte en fazla 2 arama + 2 mesaj; cevapsız mesajdan sonra ARA; aralar 48 saat, son adım 1 hafta; döngü 30 gün, sonra tek arama, açmazsa uyku. WhatsApp 10:00–20:00. Telefonsuz ilanda 2 sahibinden mesajı.
+- Yeni mesaj metinleri: rakam yok ("gerçekleşen satışları tapu verileriyle takip ediyoruz"); son mesaj özeti teklif eder, göndermez.
+- Türkçe ek düzeltmesi: "RE/MAX DEHA'da" (önceden "DEHA'de").
+- Koyu temada ARA düğmesi ve renkli çiplerin kontrastı düzeltildi. Kılavuz yeni kurallarla güncellendi.
+
 ## 30.11.2026 · s2026.11.30c · etiket `s2026.11.30c`
 - Önce ARA: telefonu olan yeni işte tek düğme ARA; WhatsApp mesajı yok. Açmazsa "Ulaşamadım" → sistem tek mesajı ("aradım, ulaşamadım") açar. Her ilana en fazla 1 WhatsApp (veritabanında kilitli).
 - Yayından kalkmış ilan: kartta uyarı, "İlanı aç" gizli; telefon varsa tek arama ("sattınız mı, ara mı verdiniz?"), "Satamadı, ara verdi → Özkan" sonucu ve bildirim; telefon yoksa arşiv.

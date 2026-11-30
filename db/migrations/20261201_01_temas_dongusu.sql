@@ -1,0 +1,5 @@
+-- Özkan 01.12: temas döngüsü — en fazla 2 ARA + 2 WhatsApp; ilk adım serbest (ARA ya da WhatsApp);
+-- cevapsız WhatsApp'tan sonra sıradaki adım ARA (mesaj kilitli); aralar 48 saat, son adım 1 hafta; döngü 30 gün (dongu_bas + 30);
+-- 30 gün sonunda tek arama, açmazsa uyku (uyku_at). WhatsApp 10:00–20:00 (is_gecis reddeder).
+-- Telefonsuz: 2 sahibinden mesajı, 48 saat ara, sonra uyku. Yeni sütunlar: pipeline.ara_sayi, pipeline.dongu_bas. siradaki yeni kod: son_mesaj.
+-- Tam tanımlar: private.fn_backup (tag 'oto').
