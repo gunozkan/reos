@@ -1,0 +1,9 @@
+-- Özkan 30.11 onayı:
+-- 1) Önce ARA, tek WhatsApp: pipeline.wa_sayi; is_gecis 'mesaj' → wa_sayi>=1 ise ret; telefonlu 'atandi' işte ret (önce ARA).
+--    acmadi: wa_sayi=0 ise aynı gün "aradım, ulaşamadım" (siradaki kod ulasamadim), sonra 2 günde bir ARA, 5 denemede 30 gün beklemede.
+-- 2) Yayından kalkmış ilan: private.kalkmis_ilanlar() (huni_bakim başında, her gece) telefon var → temas, uyanma_nedeni 'kalkti', tek arama;
+--    telefon yok → kapandi 'Arşiv: ilan kalktı, telefon yok'.
+-- 3) private.yeniden_yayin(): kapanış nedeni 'kalkt' içeren işler 180 gün izlenir; aynı ilçe/mahalle/oda/tür, brüt m² ±3, aynı kat ya da site,
+--    yeni FSBO ilanı çıkarsa iş aynı kişiye 'atandi' olarak geri açılır (eski_fizbot_id saklanır, uyanma_nedeni 'yeniden').
+-- 4) huni_bakim: telefonlu kayıtta "3 temas + 2 gün" uyutması kaldırıldı. private.tel_var(pipeline) yardımcı.
+-- Tam tanımlar: private.fn_backup (tag 'oto').
