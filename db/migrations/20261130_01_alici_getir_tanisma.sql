@@ -1,0 +1,3 @@
+-- Özkan 30.11: "Müşteri varsa getirin" diyen sahip → hazır alıcı vaadi yok; tanışma, şartlar (kırmızı çizgi, en düşük fiyat, takvim)
+-- private.siradaki içinde alici_getir metni değişti. Eski hali: private.fn_backup tag 'reos_v3_alici_getir'.
+-- Yeni metin: 'Özkan: ara, tanışma görüşmesi iste. Şartlarını öğren: kırmızı çizgi, en düşük fiyat, takvim. Alıcılarımız yetkili portföylerimize gelir; hazır alıcı vaadiyle yetkisiz iş yapma'

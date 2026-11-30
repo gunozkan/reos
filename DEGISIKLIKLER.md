@@ -1,0 +1,19 @@
+# REOS değişiklik listesi
+
+Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
+"Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
+
+## 30.11.2026 · s2026.11.30a · etiket `s2026.11.30a`
+- Kartta hazır mesaj yeniden görünür: mesaj kutusu + "Mesajı kopyala" + "Numarayı kopyala" + WhatsApp'ta gönder.
+- Telefonu olmayan kartta "Telefonu ekle" kutusu.
+- "Ne oldu?" tek adım: sonuçlar Ulaşamadım / Görüşmek istiyor / Özet istedi / "Müşteri getirin" / Fiyat soruyor / Düşünecek / İstemiyor / Sattı / Yanlış numara / İlan kalkmış. Kanal seçimi (telefon / WhatsApp / sahibinden). Not yazılınca sistem sonucu önerir (yeşil çerçeve).
+- Sahip cevabı Özkan'a geçince telefonuna bildirim gider.
+- Kartta "Satma baskısı" uyarısı; Özkan'ın kartında uyan alıcılar (bilgi için).
+- "Dayanak: N satış"a dokununca RE/MAX gerçekleşen satışlar tek tek açılır (Özkan ve Arzu).
+- "Müşteri getirin" diyen sahip: Özkan'ın sıradaki adımı tanışma görüşmesi (kırmızı çizgi, en düşük fiyat, takvim).
+- Veritabanında fonksiyon geçmişi otomatik tutuluyor (db/README.md).
+
+## Öncesi
+- 29.11 s2026.11.29a: İşler araması yazarken yenilenmiyor; Enter / Ara ile arar.
+- 27.11 s2026.11.27d: İş akışı v3 (İşlerim / Ekip, durumlar, atama kuralı). Ayrıntı: proje belgesi claude/is-akisi-v3.md.
+- Daha eskisi: `git log`.

@@ -1,0 +1,5 @@
+-- "Dayanak: N satış" → RE/MAX gerçekleşen satışların listesi
+-- private.remax_emsal2_liste(...) : remax_emsal2 ile aynı süzgeç, satırları döner (tarih, site, m², kat, yaş, kullanım, ilan, satış, pazarlık, brüt m² fiyatı)
+-- public.reos_emsal_liste(p_ref) : Özkan + danışman (Arzu); asistan göremez
+-- private.fiyat_ozet : çıktıya 'fid' ve 'emsal_n' eklendi
+-- Tam tanımlar: private.fn_backup (tag 'oto', 30.11.2026 ~19:49)

@@ -1,0 +1,1 @@
+-- public.reos_ben çıktısına 'ekip_rol' eklendi (lider / danisman / asistan); satış listesi düğmesi buna göre görünür
