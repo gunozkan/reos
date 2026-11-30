@@ -1,0 +1,2 @@
+-- Özkan 30.11: RE/MAX satış listesini ekipte herkes görür (asistan dahil). public.reos_emsal_liste içindeki rol kısıtı kaldırıldı.
+-- 20261130_06: public.sb_tel_kuyrugu(token, kişi başı, toplam) — eklentinin telefon turu kuyruğu (atanmış, numarası eksik, 14 günde bir)

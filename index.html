@@ -38,69 +38,69 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;border-bottom:3px solid var(--red);padding:10px 16px 8px}
 header h1{margin:0;font:800 19px/1.1 var(--display);letter-spacing:.3px}
-header .fresh{color:rgba(255,255,255,.75);font-size:12px;margin-top:2px}
+header .fresh{color:#fff;font-size:13px;margin-top:2px}
 header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 main{padding:12px 16px 96px;max-width:720px;margin:0 auto;display:grid;gap:14px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding-bottom:env(safe-area-inset-bottom)}
 nav[hidden]{display:none}
-nav a{padding:10px 2px 12px;text-align:center;color:var(--muted);text-decoration:none;font-weight:600;font-size:12px}
+nav a{padding:10px 2px 12px;text-align:center;color:var(--muted);text-decoration:none;font-weight:600;font-size:13px}
 nav a[hidden]{display:none}
 nav a[aria-current="page"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
 h2{margin:8px 0 0;font:700 16px/1.2 var(--display);letter-spacing:.1px;text-wrap:balance;display:flex;gap:8px;align-items:baseline}
-h2 .n{font:600 12px var(--body);color:var(--muted)}
+h2 .n{font:600 13px var(--body);color:var(--muted)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,27,51,.05);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
 main{grid-template-columns:minmax(0,1fr)}
 .card>*,details,details>div>div{min-width:0;max-width:100%}
 .m{overflow-wrap:anywhere}
 .card.hot{border-left:5px solid var(--good);background:color-mix(in srgb,var(--good) 6%,var(--panel))}
 .card.kalkti{border-left:4px solid var(--bad);background:color-mix(in srgb,var(--muted) 12%,var(--panel))}
-.card.kalkti .t,.card.kalkti .price{opacity:.75}
+.card.kalkti .t,.card.kalkti .price{color:var(--muted)}
 .kalktiNot{font-weight:700;color:var(--bad)}
 .card.fsbo{border-left:5px solid var(--accent)}
 .card.gec{border-left:5px solid var(--red)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .t{font-weight:600;overflow-wrap:anywhere}
-.m{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.m{color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .price{font-variant-numeric:tabular-nums;font-weight:700}
-.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 9px;font-size:12px;font-weight:600;color:var(--ink)}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600;color:var(--ink)}
 .chip.solid{color:#fff;background:var(--navy)}
-.chip.sahip{background:var(--navy);color:#fff;font-size:12.5px}
+.chip.sahip{background:var(--navy);color:#fff;font-size:13px}
 .card.is{border-left:6px solid var(--line)}
-.card.is .m{color:#3d4658}
-.card.is.u-kirmizi{border-left-color:#c8102e;background:#fdf1f2}
-.card.is.u-turuncu{border-left-color:#e8710a;background:#fff6ec}
-.card.is.u-sari{border-left-color:#d4a400;background:#fffbe8}
-.card.is.u-yesil{border-left-color:#0f7a4a;background:#eef8f2}
+.card.is .m{color:var(--muted)}
+.card.is.u-kirmizi{border-left-color:#c8102e;background:color-mix(in srgb,#c8102e 7%,var(--panel))}
+.card.is.u-turuncu{border-left-color:#e8710a;background:color-mix(in srgb,#e8710a 8%,var(--panel))}
+.card.is.u-sari{border-left-color:#d4a400;background:color-mix(in srgb,#d4a400 8%,var(--panel))}
+.card.is.u-yesil{border-left-color:#0f7a4a;background:color-mix(in srgb,#0f7a4a 7%,var(--panel))}
 .card.is.u-gri{border-left-color:#9aa6bb}
-.card.is.u-kapali{border-left-color:#9aa6bb;opacity:.75}
-.uyari{font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px}
+.card.is.u-kapali{border-left-color:#9aa6bb;background:color-mix(in srgb,var(--muted) 10%,var(--panel))}
+.uyari{font-weight:700;font-size:14px;padding:6px 10px;border-radius:8px}
 .uyari.kirmizi{background:#c8102e;color:#fff}.uyari.turuncu{background:#e8710a;color:#fff}.uyari.yesil{background:#0f7a4a;color:#fff}
-.kural{border:2px solid #e8710a;background:#fff6ec;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#7a3a00;display:grid;gap:6px}
+.kural{border:2px solid #e8710a;background:#fff6ec;border-radius:10px;padding:10px 12px;font-size:14.5px;color:#5c2c00;display:grid;gap:6px}
 .sira{font-weight:800;font-size:15px;color:var(--ink)}
-.renkler{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}.renkler span{padding:2px 8px;border-radius:6px;border-left:5px solid}
+.renkler{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}.renkler span{padding:2px 8px;border-radius:6px;border-left:5px solid}
 .chip.solid.good{background:var(--good);color:#fff}
 .chip.solid.bad{background:var(--bad);color:#fff}
 .chip.solid.warn{background:var(--warn);color:#fff}
 .chip.info{background:color-mix(in srgb,var(--info) 14%,transparent);color:var(--info)}
-button.no{font:600 12px var(--body);color:var(--muted);padding:5px 9px}
+button.no{font:600 13px var(--body);color:var(--ink);padding:6px 10px}
 .chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .chip.bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
 .chip.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
-.btn,button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 11px;font:600 13px var(--body);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.btn,button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:9px 12px;min-height:40px;font:600 14px var(--body);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .btn.pri,button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-button:disabled{opacity:.5}
+button:disabled{background:var(--chip);color:var(--muted);border-color:var(--line)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 form.q{display:grid;gap:8px}
 input,select,textarea{width:100%;font:15px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
 textarea{min-height:84px;resize:vertical}
-label{font-size:12px;font-weight:600;color:var(--muted);display:grid;gap:4px}
+label{font-size:14px;font-weight:600;color:var(--ink);display:grid;gap:4px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .stat div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .stat b{display:block;font:800 22px var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:var(--muted)}
+.stat span{font-size:13px;color:var(--muted)}
 .msg{padding:12px;border-radius:10px;background:var(--chip);font-size:14px}
 .msg.err{background:color-mix(in srgb,var(--bad) 14%,var(--panel));color:var(--bad)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
@@ -109,29 +109,29 @@ details summary{cursor:pointer;font-weight:600}
 .empty{color:var(--muted);font-size:14px;padding:4px 2px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.linkbtn{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;font-size:13px;cursor:pointer;text-align:left}
+.linkbtn{background:none;border:0;padding:4px 0;min-height:0;color:var(--ink);text-decoration:underline;font-size:14px;cursor:pointer;text-align:left}
 .satis{border-left:3px solid var(--line);padding:4px 0 4px 8px;margin-top:6px}
-.oneri{outline:3px solid #0f7a4a;outline-offset:1px}
+.oneri{outline:3px solid var(--good);outline-offset:1px}
 .msgbox{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:14px}
 .ai{border-left:3px solid var(--accent);padding:6px 10px;background:var(--chip);border-radius:6px;font-size:14px}
-table.em{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+table.em{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 table.em th,table.em td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
 .tw{overflow-x:auto}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(520px,94vw);padding:16px}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 .spin{color:var(--muted);font-size:14px}
-button.ipucu{padding:0;width:22px;height:22px;border-radius:50%;justify-content:center;font-size:12px;color:var(--muted);margin-left:auto}
-.ipucu-m{font-size:13px}
+button.ipucu{padding:0;width:28px;height:28px;min-height:28px;border-radius:50%;justify-content:center;font-size:14px;color:var(--ink);margin-left:auto}
+.ipucu-m{font-size:14px}
 .ipucu-m[hidden]{display:none}
 .piyasa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .piyasa div{background:var(--panel);border-radius:8px;padding:6px 8px}
 .piyasa b{display:block;font:700 17px var(--display)}
-.piyasa span{font-size:11.5px;color:var(--muted)}
+.piyasa span{font-size:13px;color:var(--muted)}
 header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 #menuBtn{font:700 14px var(--body);line-height:1;padding:9px 14px;background:#fff;color:var(--navy);border:0;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #menuBtn span{font-size:17px;margin-right:2px}
 #menuBtn[aria-expanded="true"]{background:var(--red);color:#fff}
-#menu .grp{padding:8px 12px 2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#menu .grp{padding:8px 12px 2px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #menu{position:fixed;top:52px;right:8px;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:grid;min-width:210px;padding:6px}
 #menu[hidden]{display:none}
 #menu a{padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:8px}
@@ -341,7 +341,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.11.30a';
+var SURUM = '2026.11.30b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -356,7 +356,7 @@ document.addEventListener('visibilitychange', function(){ if (!document.hidden) 
 var SB_KEY = 'sb_publishable_cSQ9zpZCP1C7OJFTeIydrQ_PZcXJBGo';
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}});
 var ROL = null, AD = '', OFIS = '', EKIP = [], EKIP_ROL = '';
-function satisGorur(){ return ROL === 'ozkan' || EKIP_ROL === 'danisman'; }
+function satisGorur(){ return ROL === 'ozkan' || ROL === 'uye'; }   // 30.11 Özkan: ekipte herkes görür; kısıt gerekirse ayrı kural
 function yonelme(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase(), ince = 'eiöü'.indexOf(v) >= 0;
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? (ince ? 'ye' : 'ya') : (ince ? 'e' : 'a')); }
 function uyeMi(){ return ROL === 'uye'; }
@@ -1158,7 +1158,7 @@ function pano(){
         h('div', {cls:'t', style:'font-size:14px', text:a.baslik || ''}),
         h('div', {cls:'m', text:a.not || ''}),
         fs,
-        a.onceki.length ? h('div', {cls:'m', style:'opacity:.8', text:'Önceki: ' + a.onceki.map(function(o){ return o.t + ' ' + (KANAL[o.kanal] || o.kanal) + ' · ' + (o.not || ''); }).join(' | ')}) : null,
+        a.onceki.length ? h('div', {cls:'m', text:'Önceki: ' + a.onceki.map(function(o){ return o.t + ' ' + (KANAL[o.kanal] || o.kanal) + ' · ' + (o.not || ''); }).join(' | ')}) : null,
         a.id ? h('div', {cls:'acts'}, [link(a.url), noKopya(a.no), ataSec(a.id, a.sahip, a.no, a.baslik)]) : null,
         ns,
         a.id ? gecmisPanel(a.id, 'Geçmiş (temaslar, atamalar)') : null].filter(Boolean)));
@@ -1248,7 +1248,7 @@ var LIDERE_BILDIRIM = {gorusmek:'Sahip görüşmek istiyor', olumlu:'Sahip gör�
 function neOldu(x, kutu, yenile){
   /* "Ne oldu?": sahip ne dedi (yaz ya da söyle) → sistem sonucu önerir → tek dokunuşla kaydet */
   var not = h('textarea', {placeholder:'Sahip ne dedi? Yaz ya da klavyedeki mikrofonla söyle. Örn: "Müşteri varsa değerlendiririm"', style:'min-height:52px'});
-  var oneriSat = h('div', {cls:'m', style:'font-weight:700;color:#0f7a4a'});
+  var oneriSat = h('div', {cls:'m', style:'font-weight:700;color:var(--good)'});
   var sonuc = h('div', {cls:'m'});
   var lider = !uyeMi();
   var kanal = h('select', {'aria-label':'Kanal'}, [['', 'Nereden? (seç)'], ['arama', 'Telefonla konuştuk'], ['whatsapp', 'WhatsApp\'tan yazdı'], ['sahibinden', 'sahibinden\'den yazdı']].map(function(k){ return h('option', {value:k[0], text:k[1]}); }));
@@ -1341,11 +1341,11 @@ function isKart(x, yenile, fiyatYer){
   if (hazirMetin) {
     var mk = h('button', {text:'Mesajı kopyala'}); mk.addEventListener('click', function(){ kopyala(hazirMetin, mk); });
     var tk = x.tel ? h('button', {text:'Numarayı kopyala'}) : null; if (tk) tk.addEventListener('click', function(){ kopyala('0' + digits(x.tel), tk); });
-    mesajKutusu = h('div', {style:'display:grid;gap:6px'}, [h('div', {cls:'msgbox', text:hazirMetin}), h('div', {cls:'acts'}, [mk, tk])]);
+    mesajKutusu = h('div', {style:'display:grid;gap:6px'}, [h('div', {cls:'msgbox', text:hazirMetin}), kod === 'sahibinden' ? null : h('div', {cls:'acts'}, [mk, tk])].filter(Boolean));   /* sahibinden akışında kopyala düğmesi zaten 1. adım */
   }
   var telKutu = null;
   if (!x.tel && x.durum !== 'kapandi') {
-    var ti = h('input', {type:'tel', inputmode:'tel', placeholder:'Telefonu buldun mu? Buraya yapıştır'});
+    var ti = h('input', {type:'tel', inputmode:'tel', placeholder:'Telefonu yapıştır'});
     var tb = h('button', {text:'Telefonu ekle'});
     tb.addEventListener('click', function(){ tb.disabled = true; rpc('reos_telefon', {p_ref:x.id, p_tel:ti.value}).then(function(r){ if (r && r.ok) { tb.textContent = '✓ Eklendi'; setTimeout(yenile, 700); } else { tb.disabled = false; tb.textContent = (r && r.neden) || 'Eklenemedi'; } }).catch(function(e){ tb.disabled = false; tb.textContent = e.message; }); });
     telKutu = h('div', {cls:'acts', style:'flex-wrap:nowrap'}, [ti, tb]);
@@ -1366,15 +1366,15 @@ function isKart(x, yenile, fiyatYer){
     x.ilan_sahibi ? h('div', {cls:'m', text:'İlan sahibi: ' + x.ilan_sahibi}) : null,
     x.kapanis ? h('div', {cls:'m', text:'Kapanış: ' + x.kapanis}) : null,
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
-    x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:#7a3a00', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
+    x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
     x.baski ? h('div', {cls:'uyari turuncu', text:x.baski}) : null,
     (lider && (x.alicilar || []).length) ? h('div', {cls:'m', text:'Uyan alıcılar (bilgi için): ' + x.alicilar.map(function(a){ return a.kisi + (a.butce ? ' (' + a.butce + ')' : ''); }).join(' · ')}) : null,
-    x.emlakci_istemez ? h('div', {cls:'m', style:'color:#7a3a00', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
+    x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
     mesajKutusu,
     ana.length || x.durum !== 'kapandi' ? h('div', {cls:'acts'}, ana.concat([x.durum === 'kapandi' ? null : noBtn])) : null,
     telKutu,
     kutu,
-    h('div', {cls:'acts', style:'opacity:.9'}, [link(x.url), noKopya(x.no), lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
+    h('div', {cls:'acts'}, [link(x.url), noKopya(x.no), lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
       lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
       x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null]),
     gecmisPanel(x.id, 'Geçmiş')];
@@ -1463,7 +1463,7 @@ function ilanBul(){
             h('dt', {text:'Kullanım'}), h('dd', {text:r.kullanim || 'okunmadı'}), h('dt', {text:'Bina yaşı / kat'}), h('dd', {text:[r.yas != null ? r.yas + ' yaş' : '', r.kat ? r.kat + '. kat' : ''].filter(Boolean).join(' · ') || 'okunmadı'}),
             h('dt', {text:'Tapu'}), h('dd', {text:r.tapu || 'okunmadı'}), h('dt', {text:'Telefon'}), h('dd', {text:r.tel || (ROL === 'ozkan' ? 'gizli (sahibinden mesajı)' : 'kart sende değilse gösterilmez')})]),
           r.aciklama ? h('div', {cls:'m', text:'Açıklama: ' + r.aciklama}) : null,
-          !r.detay_okundu ? h('div', {cls:'m', style:'color:#7a3a00', text:'Kullanım, tapu ve açıklama sahibinden sayfasından okunur: ilanı bir kez açman yeterli (eklenti kaydeder).'}) : null,
+          !r.detay_okundu ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Kullanım, tapu ve açıklama sahibinden sayfasından okunur: ilanı bir kez açman yeterli (eklenti kaydeder).'}) : null,
           h('div', {cls:'acts'}, [link(r.url), noKopya(r.no), ROL === 'ozkan' ? h('button', {text:'Detaylı değerleme ve alıcılar', onclick:function(){ goIlan(r.no || r.fid); }}) : null,
             benim && c ? h('button', {cls:'pri', text:'İşe git', onclick:function(){ isFiltre = {sekme:'bugun', kim:ROL === 'ozkan' ? 'hepsi' : AD, ara:c.no || c.id}; location.hash = '#isler'; }}) : null])]));
       });

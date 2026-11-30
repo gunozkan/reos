@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 30.11.2026 · s2026.11.30b · etiket `s2026.11.30b`
+- Okunabilirlik: iPhone koyu temada kart zeminleri açık, yazı açık renk kalıyordu (fiyat satırı görünmüyordu). Kart renkleri temaya bağlandı; yazılar en az 13–14 px; soluklaştırma (opacity) kaldırıldı.
+- RE/MAX satış listesi ekipte herkese açık (Sevilay dahil).
+- sahibinden mesaj akışında çift "Mesajı kopyala" düğmesi kaldırıldı.
+
 ## 30.11.2026 · s2026.11.30a · etiket `s2026.11.30a`
 - Kartta hazır mesaj yeniden görünür: mesaj kutusu + "Mesajı kopyala" + "Numarayı kopyala" + WhatsApp'ta gönder.
 - Telefonu olmayan kartta "Telefonu ekle" kutusu.
