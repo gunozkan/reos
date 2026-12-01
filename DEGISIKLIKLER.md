@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 gece · veritabanı · TCMB endeksi
+- Değerlemede eski satış/kiraları bugüne taşıyan endeks artık RE/MAX yerel çeyreklik endeks ile TCMB İstanbul KFE (satış) / YKKE (kira) aylık endeksinin ortalaması. Geçmiş testte satışta ortalama hata %32,1→%30,8, kirada ±%10 içine düşen %33→%35,5. Yeni ay: private.tcmb_endeks'e satır + private.tcmb_uygula().
+
 ## 01.12.2026 · s2026.12.01j · etiket `s2026.12.01j`
 - Telefon turu yeniden: tek kart, tek düğme. "Sahibinden'de aç" ilanı hep aynı sekmede açar; eklenti okuyunca kartta büyük yazıyla "✓ Numara alındı: …" ya da "Sahibi numarasını gizlemiş"; sonra "Sonraki ilan →". Daha önce açılıp numarası gizli görülenler listeye gelmez. Hepsiemlak ilanları ayrı bölümde elle. (Eski ekranda numarası gelen satır listenin sonuna kayıyordu.)
 - Veritabanı: eklentinin okuduğu numara ekipteki işe de yazılır (tetikleyici private.tel_pipeline_kopya; 88 iş kaydı dolduruldu). public.reos_tel_durum.
