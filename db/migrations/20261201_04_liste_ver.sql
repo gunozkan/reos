@@ -1,0 +1,5 @@
+-- 01.12.2026 Liste ver + otomatik doldurma kapalı
+-- private.ayar(k,v): 'otomatik_doldurma' = 'kapali'. reos_islerim yalnız 'acik' ise private.yeni_isler çağırır.
+-- pipeline.kampanya; reos_islerim sırası: cevap → kampanya → diğer; kampanya işleri kotaya takılmaz. is_kart 'kampanya' döner.
+-- private.liste_aday(p), public.reos_liste_onizle(p), public.reos_liste_ver(p), public.reos_ayar(p) (yalnız rol ozkan).
+-- Önceki hâller: private.fn_backup tag 'liste_ver_once_20261201'.

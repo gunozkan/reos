@@ -344,7 +344,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01e';
+var SURUM = '2026.12.01f';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1425,7 +1425,7 @@ function isKart(x, yenile, fiyatYer){
   var geriBtn = null;
   if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
   var ust = [lider ? chip('Sahibi: ' + (x.sahip || '?'), 'sahip') : null,
-    chip(x.durum_ad, DURUM_RENK[x.durum]), x.deneme ? chip('Deneme: ' + x.deneme) : null,
+    chip(x.durum_ad, DURUM_RENK[x.durum]), x.kampanya && x.durum !== 'kapandi' ? chip('Kampanya: ' + x.kampanya, 'solid') : null, x.deneme ? chip('Deneme: ' + x.deneme) : null,
     x.takip && x.durum !== 'kapandi' ? chip('Sonraki takip: ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null,
     x.yayinda === false ? chip('İLAN KALKTI', 'solid bad') : null, bilgi.eski_fiyat ? chip('fiyatı düştü', 'warn') : null];
   var kids = [
@@ -1488,7 +1488,7 @@ function isler(){
 function ekip(){
   loading('Ekip getiriliyor…');
   rpc('reos_ekip_ozet', {}).then(function(d){
-    var out = [sec('Ekip', null, 'Her kişinin bugünkü durumu. Bir kişiye dokun: onun işleri açılır. "Bende" bölümü: sahip olumlu döndü ya da özet istedi; arayıp randevu alman gerekenler.')];
+    var out = [h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'#listever', text:'Liste ver (ekibe iş ver)'})]), sec('Ekip', null, 'Her kişinin bugünkü durumu. Bir kişiye dokun: onun işleri açılır. "Bende" bölümü: sahip olumlu döndü ya da özet istedi; arayıp randevu alman gerekenler.')];
     (d.kisiler || []).forEach(function(k){
       out.push(h('button', {cls:'card', style:'text-align:left;display:grid;gap:4px;width:100%', onclick:function(){ isFiltre = {sekme:'bugun', kim:k.ad, ara:''}; location.hash = '#isler'; }}, [
         h('div', {cls:'t', text:k.ad + ' · ' + ({asistan:'asistan', danisman:'danışman'}[k.rol] || k.rol)}),
@@ -1505,6 +1505,99 @@ function ekip(){
     view.replaceChildren.apply(view, out.filter(Boolean));
     fiyatYukle(fsE, false);
   }).catch(fail);
+}
+
+/* ---------- Liste ver (01.12 Özkan): mahalle + fiyat + oda + kişi seç → kampanya olarak en üstte ---------- */
+var LV = {tur:'Satılık', ilce:'Ümraniye', mahalleler:[], fiyat_min:'', fiyat_max:'', odalar:[], adet:15, kime:'', kampanya:'', sadece_fsbo:true};
+try { var lvk = JSON.parse(sessionStorage.getItem('lv') || 'null'); if (lvk) for (var lk in lvk) LV[lk] = lvk[lk]; } catch(e) {}
+function lvSakla(){ try { sessionStorage.setItem('lv', JSON.stringify(LV)); } catch(e) {} }
+function mTl(x){ return x ? (Math.round(x / 10000) / 100).toString().replace('.', ',') + ' M' : '?'; }
+function listeVer(){
+  if (ROL !== 'ozkan') { location.hash = '#isler'; return; }
+  var ekipAd = EKIP.filter(function(e){ return e.ad !== 'Özkan'; }).map(function(e){ return e.ad; });
+  if (!LV.kime && ekipAd.length) LV.kime = ekipAd[0];
+  function segBtn(grp, val, text, multi){
+    var on = multi ? LV[grp].indexOf(val) >= 0 : LV[grp] === val;
+    return h('button', {type:'button', 'aria-pressed':String(on), text:text, onclick:function(){
+      if (multi) { var i = LV[grp].indexOf(val); if (i >= 0) LV[grp].splice(i, 1); else LV[grp].push(val); }
+      else { LV[grp] = val; if (grp === 'ilce' || grp === 'tur') LV.mahalleler = []; }
+      lvSakla(); ciz(); }});
+  }
+  var sonucKutu = h('div', {style:'display:grid;gap:8px'});
+  var mahKutu = h('div', {cls:'seg'});
+  var secili = {};
+  var fMin = h('input', {type:'number', inputmode:'decimal', step:'0.5', placeholder:'en az (M TL)', value: LV.fiyat_min ? LV.fiyat_min / 1e6 : ''});
+  var fMax = h('input', {type:'number', inputmode:'decimal', step:'0.5', placeholder:'en çok (M TL)', value: LV.fiyat_max ? LV.fiyat_max / 1e6 : ''});
+  var adet = h('input', {type:'number', inputmode:'numeric', min:'1', max:'40', value:String(LV.adet)});
+  var kmp = h('input', {placeholder:'Kampanya adı (örn. Palmiye alıcıları, 10–15 M)', value:LV.kampanya});
+  var kimeSel = h('select', {'aria-label':'Kime'}, ekipAd.map(function(a){ return h('option', {value:a, text:a}); })); kimeSel.value = LV.kime;
+  var otoSat = h('div', {cls:'m'});
+  function oku(){
+    LV.fiyat_min = fMin.value ? Math.round(parseFloat(String(fMin.value).replace(',', '.')) * 1e6) : '';
+    LV.fiyat_max = fMax.value ? Math.round(parseFloat(String(fMax.value).replace(',', '.')) * 1e6) : '';
+    LV.adet = Math.max(1, Math.min(40, parseInt(adet.value, 10) || 15)); LV.kampanya = kmp.value.trim(); LV.kime = kimeSel.value; lvSakla();
+  }
+  function onizle(){
+    oku(); sonucKutu.replaceChildren(h('div', {cls:'spin', text:'Uygun ilanlar aranıyor…'}));
+    rpc('reos_liste_onizle', {p:{tur:LV.tur, ilce:LV.ilce, mahalleler:LV.mahalleler, fiyat_min:LV.fiyat_min, fiyat_max:LV.fiyat_max, odalar:LV.odalar, adet:LV.adet, sadece_fsbo:LV.sadece_fsbo}}).then(function(d){
+      mahKutu.replaceChildren.apply(mahKutu, (d.mahalleler || []).map(function(m){ return segBtn('mahalleler', m.ad, mah(m.ad) + ' (' + m.n + ')', true); }));
+      if (!(d.mahalleler || []).length) mahKutu.replaceChildren(h('span', {cls:'m', text:'Bu ilçede ekipte kaydı olmayan uygun ilan yok.'}));
+      otoSat.textContent = 'Otomatik doldurma: ' + (d.otomatik === 'acik' ? 'AÇIK (sistem her açılışta 20\'ye tamamlıyor)' : 'KAPALI (iş yalnız senin verdiğin listeden gider)');
+      var rows = d.rows || []; secili = {}; rows.forEach(function(r){ secili[r.fid] = r.derece !== 'C'; });   /* C = gayrimenkul turisti: varsayılan işaretsiz */
+      if (!rows.length) { sonucKutu.replaceChildren(empty('Bu filtreye uyan, ekipte kaydı olmayan ilan yok. Mahalleyi, fiyatı ya da odayı genişlet.')); return; }
+      var kartlar = rows.map(function(r){
+        var cb = h('input', {type:'checkbox', checked:secili[r.fid] ? true : null, style:'width:22px;height:22px;flex:none', 'aria-label':'Listeye al'});
+        cb.addEventListener('change', function(){ secili[r.fid] = cb.checked; say(); });
+        return h('label', {cls:'card', style:'display:flex;gap:10px;align-items:flex-start'}, [cb, h('div', {style:'display:grid;gap:3px'}, [
+          h('div', {cls:'t', text:[mah(r.mahalle), r.site, r.oda, r.m2 ? r.m2 + ' m²' : ''].filter(Boolean).join(' · ')}),
+          h('div', {cls:'price', style:'font-size:14px', text:'İlan ' + tl(r.fiyat) + (r.oneri ? ' · Önerilen ' + tl(r.oneri) : ' · Önerilen yok (güven düşük)')}),
+          h('div', {cls:'row'}, [r.derece ? chip('Satıcı ' + r.derece, /A/.test(r.derece) ? 'good' : (r.derece === 'C' ? 'bad' : null)) : null, chip(r.tel ? 'telefon var' : 'telefon yok', r.tel ? 'good' : 'warn'), r.gun != null ? chip(r.gun + ' gün') : null, r.puan != null ? chip('puan ' + r.puan) : null]),
+          h('div', {cls:'acts'}, [link(r.url, 'İlanı aç'), noKopya(r.no)])])]);
+      });
+      var verBtn = h('button', {cls:'pri', type:'button'});
+      function say(){ var n = Object.keys(secili).filter(function(k){ return secili[k]; }).length; verBtn.textContent = n + ' ilanı ' + yonelme(kimeSel.value) + ' ver'; verBtn.disabled = !n; return n; }
+      kimeSel.onchange = function(){ LV.kime = kimeSel.value; lvSakla(); say(); };
+      verBtn.addEventListener('click', function(){
+        oku();
+        if (!LV.kampanya) { kmp.focus(); alert('Kampanyaya bir ad ver (örn. "Palmiye alıcıları, 10–15 M"). Kartlarda bu ad görünür.'); return; }
+        var fids = Object.keys(secili).filter(function(k){ return secili[k]; });
+        verBtn.disabled = true; verBtn.textContent = 'Veriliyor…';
+        rpc('reos_liste_ver', {p:{kime:LV.kime, kampanya:LV.kampanya, fids:fids}}).then(function(r){
+          if (!r.ok) { verBtn.disabled = false; say(); alert(r.neden || 'Verilemedi'); return; }
+          bildir(r.kime, 'Sana yeni liste verildi: ' + r.kampanya, r.n + ' ilan · İşlerim\'de en üstte', 'https://gunozkan.github.io/reos/#isler');
+          var metin = r.kime + ', REOS\'ta sana yeni bir liste verdim: "' + r.kampanya + '" (' + r.n + ' ilan). İşlerim\'de en üstte duruyor.\n\n' +
+            (r.rows || []).map(function(x, i){ return (i + 1) + ') ' + (x.baslik || '') + ' – ' + mTl(x.fiyat) + ' ' + (x.url || ''); }).join('\n');
+          var kopyalaBtn = h('button', {text:'Mesajı kopyala'}); kopyalaBtn.addEventListener('click', function(){ kopyala(metin, kopyalaBtn); });
+          sonucKutu.replaceChildren(h('div', {cls:'msg', text:'✓ ' + r.n + ' ilan ' + yonelme(r.kime) + ' verildi. İşlerim\'de "' + r.kampanya + '" etiketiyle en üstte. Telefonuna bildirim gitti (bildirimi açıksa).'}),
+            h('div', {cls:'msgbox', text:metin}),
+            h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'https://wa.me/?text=' + encodeURIComponent(metin), target:'_blank', rel:'noopener', text:'WhatsApp\'tan da haber ver'}), kopyalaBtn]));
+        }).catch(function(e){ verBtn.disabled = false; say(); alert(e.message); });
+      });
+      sonucKutu.replaceChildren.apply(sonucKutu, [h('div', {cls:'m', style:'font-weight:700', text:d.toplam + ' uygun ilan var; en yüksek puanlı ' + rows.length + ' tanesi aşağıda. İstemediğinin işaretini kaldır. C dereceli satıcılar (gayrimenkul turisti) işaretsiz gelir.'})].concat(kartlar).concat([h('div', {cls:'acts', style:'position:sticky;bottom:64px;background:var(--bg);padding:8px 0'}, [verBtn])]));
+      say();
+    }).catch(function(e){ sonucKutu.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+  }
+  function ciz(){
+    var otoBtn = h('button', {type:'button', text:'Otomatik doldurmayı aç/kapat'});
+    otoBtn.addEventListener('click', function(){ var yeni = /AÇIK/.test(otoSat.textContent) ? 'kapali' : 'acik';
+      if (yeni === 'acik' && !confirm('Otomatik doldurma açılırsa sistem Arzu ve Sevilay\'ın listesini her açılışta 20\'ye kendiliğinden tamamlar. Açılsın mı?')) return;
+      rpc('reos_ayar', {p:{k:'otomatik_doldurma', v:yeni}}).then(function(){ onizle(); }); });
+    view.replaceChildren(
+      sec('Liste ver', null, 'Ekibe iş yalnız buradan gider. Filtreyi seç, "Ara"ya bas, listeyi gözden geçir, istemediğinin işaretini kaldır, kampanyaya ad ver ve "Ver"e bas. Verilen işler o kişinin İşlerim ekranında kampanya etiketiyle en üstte durur. Ekipte kaydı olan ya da "Bırak" ile kapatılmış ilanlar listeye hiç gelmez.'),
+      h('div', {cls:'card', style:'display:grid;gap:10px'}, [
+        h('div', {cls:'t', text:'1. Kime?'}), kimeSel,
+        h('div', {cls:'t', text:'2. Satılık mı, kiralık mı?'}), h('div', {cls:'seg'}, [segBtn('tur', 'Satılık', 'Satılık'), segBtn('tur', 'Kiralık', 'Kiralık')]),
+        h('div', {cls:'t', text:'3. İlçe'}), h('div', {cls:'seg'}, ['Ümraniye', 'Ataşehir', 'Kadıköy'].map(function(i){ return segBtn('ilce', i, i); })),
+        h('div', {cls:'t', text:'4. Mahalle (boş bırakırsan tüm ilçe; parantezde ekipte kaydı olmayan ilan sayısı)'}), mahKutu,
+        h('div', {cls:'t', text:'5. Fiyat (milyon TL)'}), h('div', {cls:'acts', style:'flex-wrap:nowrap'}, [fMin, fMax]),
+        h('div', {cls:'t', text:'6. Oda'}), h('div', {cls:'seg'}, ['1+1', '2+1', '3+1', '4+'].map(function(o){ return segBtn('odalar', o, o, true); })),
+        h('div', {cls:'t', text:'7. Kaç ilan (en çok 40) ve kampanya adı'}), adet, kmp,
+        h('div', {cls:'acts'}, [h('button', {cls:'pri', type:'button', text:'Ara', onclick:onizle})]),
+        otoSat, otoBtn]),
+      sonucKutu);
+    onizle();
+  }
+  ciz();
 }
 
 var pendingBul = '';
@@ -1566,7 +1659,7 @@ function kuralKutusu(kurallar){
   return h('div', {cls:'card'}, [kutu]);
 }
 
-var R = {pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
+var R = {listever:listeVer, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'ekip';
@@ -1603,7 +1696,7 @@ function basla(){
 }
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
+  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Liste ver (ekibe iş ver)'] : null, ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
     ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {

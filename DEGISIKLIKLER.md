@@ -3,6 +3,12 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01f · etiket `s2026.12.01f`
+- "Liste ver" (Özkan): ☰ Menü ve Ekip ekranında. Kime + Satılık/Kiralık + ilçe + mahalle (ekipte kaydı olmayan ilan sayısıyla) + fiyat + oda + adet + kampanya adı → önizleme (önerilen fiyat, satıcı derecesi, telefon, puan; C dereceli işaretsiz) → "N ilanı X'e ver". Verilen işler kişinin İşlerim ekranında "Kampanya: …" etiketiyle en üstte; bildirim + hazır WhatsApp mesajı. Seçilen filtre sayfa yenilenince korunur.
+- Otomatik doldurma KAPALI (Liste ver ekranından açılıp kapanır). Ekipte kaydı olan ya da "Bırak" ile kapatılan ilan listeye gelmez.
+- Kampanya ayrı alan (pipeline.kampanya); Arzu'nun 15 Palmiye işi taşındı. Liste sırası: cevap verenler → kampanya → diğerleri.
+- Yayın öncesi test sayfası: /reos/test.html (ekip kullanmaz).
+
 ## 01.12.2026 · s2026.12.01e · etiket `s2026.12.01e`
 - Kullanım kılavuzu baştan yazıldı: ekran ekran, kart satır satır, temas kuralları, Ne oldu? ve Bırak, bildirim açma, değerleme (Özkan için).
 
