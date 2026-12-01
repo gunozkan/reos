@@ -1,0 +1,9 @@
+-- 01.12.2026 REOS v4
+-- A) Değerleme v4: private.deger_v4 (çekirdek), private.deger_v4_hesapla (ilan katmanı), private.deger_v4_l (önbellekli giriş),
+--    private.deger_cache + tetikleyici deger_cache_sil, private.deger_v4_yenile(n), private.komsu_mahalle, private.v4_site_tokens, private.m_tl.
+--    Bağlananlar: app.yorum, private.seller_grade, private.fiyat_ozet, public.reos_emsal_liste.
+--    Fonksiyon gövdeleri canlı veritabanında; önceki hâller private.fn_backup tag 'v4_once_20261201'.
+-- B6) Kişinin gözüyle bak: private.gozuyle() 'x-gozuyle' başlığını yalnız rolü 'ozkan' olan hesapta kabul eder;
+--    private.app_ad / private.app_rol bunu kullanır; reos_islerim gözüyle bakarken otomatik doldurma yapmaz.
+--    Önceki hâller private.fn_backup tag 'b6_once_20261201'.
+-- Geri alma: select def from private.fn_backup where tag in ('v4_once_20261201','b6_once_20261201'); → her def'i çalıştır.

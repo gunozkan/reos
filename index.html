@@ -37,6 +37,8 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;border-bottom:3px solid var(--red);padding:10px 16px 8px}
+body.gozuyle header{background:#8a0f1f;border-bottom-color:#ffd23f}
+.gozdon{margin-top:4px;background:#fff;color:#8a0f1f;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px}
 header h1{margin:0;font:800 19px/1.1 var(--display);letter-spacing:.3px}
 header .fresh{color:#fff;font-size:13px;margin-top:2px}
 header button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
@@ -341,7 +343,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01a';
+var SURUM = '2026.12.01b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -354,7 +356,20 @@ function surumKontrol(){
 surumKontrol();
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) surumKontrol(); });
 var SB_KEY = 'sb_publishable_cSQ9zpZCP1C7OJFTeIydrQ_PZcXJBGo';
-var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}});
+/* 01.12 B6 "Kişinin gözüyle bak": Özkan bir ekip üyesini seçince her veri isteğine x-gozuyle başlığı eklenir; sunucu yalnız Özkan'ın hesabı için kabul eder. */
+var GOZUYLE = ''; try { GOZUYLE = sessionStorage.getItem('gozuyle') || ''; } catch(e) {}
+function gfetch(u, o){
+  o = o || {};
+  if (GOZUYLE && /\/rest\/v1\//.test(String(u && u.url || u))) { var hd = new Headers(o.headers || {}); hd.set('x-gozuyle', GOZUYLE); o.headers = hd; }
+  return fetch(u, o);
+}
+var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
+var OKUMA = {reos_ben:1, reos_bugun:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
+  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1};
+function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
+  var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
+  return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? 'n' : '') + u + 'n'; }
+function gozuyleAc(ad){ try { sessionStorage.setItem('gozuyle', ad || ''); } catch(e) {} location.hash = '#isler'; location.reload(); }
 var ROL = null, AD = '', OFIS = '', EKIP = [], EKIP_ROL = '';
 function satisGorur(){ return ROL === 'ozkan' || ROL === 'uye'; }   // 30.11 Özkan: ekipte herkes görür; kısıt gerekirse ayrı kural
 function yonelme(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase(), ince = 'eiöü'.indexOf(v) >= 0;
@@ -372,6 +387,7 @@ function bulunmaEki(w){
 }
 function kimim(){ var ofis = OFIS || 'RE/MAX'; return AD === 'Özkan' ? {ad:'Özkan Gün', giris:'Merhaba, ben Özkan Gün, RE/MAX DEHA Ataşehir\'den. ', arayan:'ben'} : {ad:AD, giris:'Merhaba, ben ' + AD + '. ' + ofis + bulunmaEki(ofis) + ' Özkan Gün\'ün ekibinde çalışıyorum. ', arayan:'Özkan Bey'}; }
 function rpc(name, args){
+  if (GOZUYLE && !OKUMA[name]) return Promise.reject(new Error(ilgiEki(GOZUYLE) + ' ekranına yalnız bakıyorsun; kayıt, atama ve mesaj kapalı. Üstteki "Kendi ekranıma dön"e bas.'));
   return sb.rpc(name, args || {}).then(function(r){
     if (r.error) {
       var m = r.error.message || String(r.error);
@@ -1017,6 +1033,7 @@ function firsat(){
 
 /* ---------- telefon bildirimi (web push) ---------- */
 function bildir(kime, baslik, metin, url){
+  if (GOZUYLE) return Promise.resolve();
   if (!kime || kime === AD) return Promise.resolve();
   return sb.functions.invoke('push-bildir', {body:{kime:kime, baslik:baslik, metin:metin || '', url:url || 'https://gunozkan.github.io/reos/#pano'}}).catch(function(){});
 }
@@ -1540,11 +1557,18 @@ function basla(){
     if (!b || !b.rol) { view.replaceChildren(h('div', {cls:'msg err', text:(b && b.email ? b.email : 'Bu hesap') + ' hesabı henüz onaylanmadı. Özkan Claude\'a "onayla" desin, sonra sayfayı yenile.'}), h('div', {cls:'acts'}, [h('button', {text:'Çıkış', onclick:cikis})])); return; }
     ROL = b.rol2 || b.rol; if (ROL === 'sevilay') ROL = 'uye';
     AD = b.ad || ''; OFIS = b.ofis || ''; EKIP = b.ekip || []; EKIP_ROL = b.ekip_rol || '';
+    if (GOZUYLE && AD !== GOZUYLE) { GOZUYLE = ''; try { sessionStorage.removeItem('gozuyle'); } catch(e) {} location.reload(); return; }
+    if (!GOZUYLE && ROL === 'ozkan' && EKIP.length) { try { sessionStorage.setItem('ekip', JSON.stringify(EKIP)); } catch(e) {} }
     var ks = document.getElementById('k_kim');
     ks.replaceChildren.apply(ks, (EKIP.length ? EKIP.map(function(e){ return e.ad; }) : [AD || 'Özkan']).map(function(a){ return h('option', {value:a, text:a}); }));
     document.getElementById('nav').hidden = false;
     menuKur();
     var hd = document.getElementById('fresh');
+    if (GOZUYLE) {
+      document.body.classList.add('gozuyle');
+      hd.replaceChildren(h('b', {text:ilgiEki(GOZUYLE).toLocaleUpperCase('tr') + ' EKRANI · yalnız bakış '}),
+        h('button', {cls:'gozdon', type:'button', text:'Kendi ekranıma dön', onclick:function(){ gozuyleAc(''); }}));
+    } else
     hd.replaceChildren(document.createTextNode((b.ad || b.email) + ' · s' + SURUM.slice(5) + ' · '), h('a', {href:'#', style:'color:inherit', text:'çıkış', onclick:function(e){ e.preventDefault(); cikis(); }}));
     route();
   }).catch(function(e){ girisEkrani(e.message); });
@@ -1552,8 +1576,15 @@ function basla(){
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
   var items = [['grp', 'Çalışma'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
-    ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu'], ROL === 'ozkan' ? ['#protest', 'sahibinden Pro testi'] : null, ['grp', 'Hesap']].filter(Boolean);
-  m.replaceChildren.apply(m, items.map(function(x){ return x[0] === 'grp' ? h('div', {cls:'grp', text:x[1]}) : h('a', {href:x[0], text:x[1]}); }).concat([
+    ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu'], ['grp', 'Hesap']].filter(Boolean);
+  var gozler = [];
+  if (ROL === 'ozkan' && !GOZUYLE) {
+    gozler.push(h('div', {cls:'grp', text:'Kişinin gözüyle bak (yalnız bakış)'}));
+    EKIP.filter(function(e){ return e.ad !== AD; }).forEach(function(e){
+      gozler.push(h('a', {href:'#', text:ilgiEki(e.ad) + ' ekranı', onclick:function(ev){ ev.preventDefault(); gozuyleAc(e.ad); }})); });
+  }
+  if (GOZUYLE) gozler.push(h('a', {href:'#', text:'Kendi ekranıma dön', onclick:function(ev){ ev.preventDefault(); gozuyleAc(''); }}));
+  m.replaceChildren.apply(m, items.map(function(x){ return x[0] === 'grp' ? h('div', {cls:'grp', text:x[1]}) : h('a', {href:x[0], text:x[1]}); }).concat(gozler).concat([
     h('a', {href:'#', text:'Sayfayı yenile', onclick:function(e){ e.preventDefault(); location.reload(); }}),
     h('a', {href:'#', text:'Çıkış', onclick:function(e){ e.preventDefault(); m.hidden = true; cikis(); }})]));
   b.hidden = false;

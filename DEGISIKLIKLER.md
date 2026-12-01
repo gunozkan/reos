@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01b · etiket `s2026.12.01b`
+- Değerleme v4 (veritabanı, ekran kodu değişmeden): öneri gerçekleşen RE/MAX satışlarından, emsal halkası aynı site → eş segment (aynı/komşu mahalle, site/yaş/oda/net m²) → mahalle segmenti. Net m² esas. "Dayanak" satırında muhtemel işlem aralığı, kural, emsal sayısı, güven; Fizbot ya da ilanla fark %20'yi geçerse "KONTROL ET". Emsal yetmezse "GÜVEN DÜŞÜK", tek rakam yok. Fizbot öneriye karıştırılmıyor. Satıcı derecesi aynı kaynaktan.
+- Kişinin gözüyle bak: ☰ Menü → "Arzu'nun ekranı" / "Sevilay'ın ekranı". Üst bant kırmızı olur, o kişinin ekranı birebir görünür; kayıt, atama, mesaj ve bildirim kapalı. "Kendi ekranıma dön" ile çıkılır. Sunucu bu başlığı yalnız Özkan'ın hesabından kabul eder.
+- Menüden "sahibinden Pro testi" kaldırıldı.
+
 ## 01.12.2026 · s2026.12.01a · etiket `s2026.12.01a`
 - Temas döngüsü (Özkan 01.12): ilk adımda ARA ya da WhatsApp serbest; bir işte en fazla 2 arama + 2 mesaj; cevapsız mesajdan sonra ARA; aralar 48 saat, son adım 1 hafta; döngü 30 gün, sonra tek arama, açmazsa uyku. WhatsApp 10:00–20:00. Telefonsuz ilanda 2 sahibinden mesajı.
 - Yeni mesaj metinleri: rakam yok ("gerçekleşen satışları tapu verileriyle takip ediyoruz"); son mesaj özeti teklif eder, göndermez.
