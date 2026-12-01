@@ -780,6 +780,20 @@ function takipMesaj(x){
   return '';
 }
 var ADIM = {ulasamadim:['"aradım, ulaşamadım" mesajı', null], ara2:['başka saatte ARA', 'bad'], ikinci_mesaj:['2. mesaj', null], fiyat_dustu:['fiyatı düştü: yeni fırsat', 'warn'], ilan_kalkti:['ilan kalktı: sor', 'warn'], ara:['ARA (mesaja dönmedi)', 'bad'], birak:['5 deneme: 30 gün beklemeye al', null]};
+function aliciMesaj(x){
+  var kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
+  return kimim().giris + deki(yer) + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınızı gördüm. Bu bölgede bütçesi uygun, aktif olarak ' + (kira ? 'ev arayan kiracı adayımız' : 'ev arayan alıcımız') + ' var. Daireyi onlara gösterebilmemiz için kısaca görüşebilir miyiz?';
+}
+function aliciKutu(x, lider){
+  if (!x.alici_sayi || x.durum === 'kapandi') return null;
+  var kira = /kiral/i.test(x.tur || ''), b = h('button', {text:'"' + (kira ? 'Kiracımız' : 'Alıcımız') + ' var" mesajını kopyala'});
+  b.addEventListener('click', function(){ kopyala(aliciMesaj(x), b); });
+  return h('div', {cls:'kural', style:'display:grid;gap:6px'}, [
+    h('b', {text:'Bu ilana uyan ' + x.alici_sayi + ' ' + (kira ? 'kiracı adayı' : 'alıcı') + ' var (bütçe, bölge ve oda uyuyor).'}),
+    lider && (x.alicilar || []).length ? h('div', {cls:'m', text:x.alicilar.map(function(a){ return a.kisi + (a.butce ? ' (' + a.butce + ')' : '') + (a.puan ? ' · uyum ' + a.puan : ''); }).join(' · ')}) : null,
+    h('div', {cls:'m', text:'Sahibe ilk mesajda bunu söyle: en güçlü açılış budur.'}),
+    h('div', {cls:'acts'}, [b])]);
+}
 function fsboMesaj(x, arandi){
   /* 1. mesaj. arandi: az önce aranıp ulaşılamadıysa */
   var ben = kimim(), kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
@@ -1461,7 +1475,7 @@ function isKart(x, yenile, fiyatYer){
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
     x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
     x.baski ? h('div', {cls:'uyari turuncu', text:x.baski}) : null,
-    (lider && (x.alicilar || []).length) ? h('div', {cls:'m', text:'Uyan alıcılar (bilgi için): ' + x.alicilar.map(function(a){ return a.kisi + (a.butce ? ' (' + a.butce + ')' : ''); }).join(' · ')}) : null,
+    aliciKutu(x, lider),
     x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
     mesajKutusu,
     ilkNot,
