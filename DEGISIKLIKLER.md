@@ -3,6 +3,14 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 02.12.2026 · s2026.12.02a · etiket `s2026.12.02a`
+- Kart: "İlanı aç" + ilan no başlığın hemen altında; ilan kalktıysa kırmızı "Yayında değil".
+- Değerleme: konum dayanağı — 400 m çevredeki benzer ilanların (aynı işlem türü, büyüklük ±%30–40, yaş ±10) m² ilan medyanı × 0,94 (satış) / 0,96 (kira); oran aynı sitede emsali olan 82 satılık / 110 kiralık ilanda ölçüldü (IQR ≈ ±%7). Ağırlık: aynı site emsali %25, eş segment/mahalle %50, zayıf emsal (ilçe, kira çarpanı) %85, emsal yoksa %100. Sonuç: açık 163 işte değersiz 20→0, Fizbot'tan %30+ sapan 20→8, aynı site emsalli olanlar ort. %3,8 oynadı.
+- "Kontrol gerekli": emsal zayıf ve Fizbot'la %25+ fark → kartta Önerilen yerine "Kontrol gerekli: bizim X · Fizbot Y".
+- "Sence kaç?" (yalnız Özkan): girilen değer o ilanda geçerli; 250 m içindeki benzer ilanlara düzeltme oranı olarak uygulanır (private.ozkan_deger, public.reos_deger_yaz).
+- Tek değer kutusu: ilan ekranındaki eski "Değer hesabı (m²)", "Özkan'ın kuralı", "Bizim önerilen fiyat", eski emsal tablosu kaldırıldı; kartla aynı kutu. Fizbot ayrı satırda.
+- Emsal satırında kullanım durumu (Boş / Kiracılı / Mülk Sahibi) başta, kalın; dayanakta "400 m çevredeki N benzer ilan" satırı.
+
 ## 01.12.2026 · s2026.12.01o · etiket `s2026.12.01o`
 - Haftalık performans (☰ Menü, herkes): Pazartesi–Pazar; kişi başı yeni iş, temas edilen ilan, mesaj, arama, cevap, Özkan'a devir, kayıp, cevap oranı; geçen haftaya göre ▲▼. Altta ekip toplamı son 6 hafta. Veritabanı: public.reos_haftalik (interactions + pipeline_history; atama/sistem kayıtları hariç).
 

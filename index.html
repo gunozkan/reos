@@ -222,9 +222,27 @@ function fiyatSatiri(f, sl){
   var fark = (o && p) ? Math.round((p / o - 1) * 100) : null;
   var farkMetin = fark == null ? '' : (fark > 0 ? ' (%' + fark + ' üstünde)' : (fark < 0 ? ' (%' + Math.abs(fark) + ' altında)' : ' (aynı)'));
   var ek = (f.eksik || []);
+  var oEt = f.ozkan ? (kira ? 'Senin kira değerin ' : 'Senin değerin ') : (kira ? 'Önerilen kira ' : 'Önerilen ');
+  var sence = null;
+  if (ROL === 'ozkan' && !GOZUYLE && f.fid) {
+    sence = h('button', {cls:'linkbtn', type:'button', text:f.ozkan ? 'Değerini değiştir' : 'Sence kaç?'});
+    sence.addEventListener('click', function(){
+      var inp = h('input', {type:'text', inputmode:'decimal', placeholder:kira ? 'ör. 45000' : 'ör. 9,5 (milyon) ya da 9500000', style:'max-width:200px', value:f.ozkan ? String(f.ozkan) : ''});
+      var kb = h('button', {cls:'pri', text:'Kaydet'}), msg = h('span', {cls:'m'});
+      kb.addEventListener('click', function(){ kb.disabled = true;
+        var v = inp.value.trim().replace(/\./g, '').replace(',', '.'); if (/^\d+(\.\d+)?$/.test(v) && +v < 1000) v = String(Math.round(+v * 1000000));
+        rpc('reos_deger_yaz', {p:{fid:f.fid, deger:v}}).then(function(r){ if (!r.ok) throw new Error(r.neden || 'Kaydedilemedi'); msg.textContent = '✓ Kaydedildi. Bu ilan ve 250 m çevresindeki benzerleri buna göre düzelir.'; setTimeout(function(){ location.reload(); }, 1200); })
+          .catch(function(e){ kb.disabled = false; msg.textContent = e.message; }); });
+      sence.replaceWith(h('div', {cls:'acts'}, [inp, kb, msg]));
+    });
+  }
+  var ustSatir = f.kontrol
+    ? [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?'), h('div', {cls:'uyari turuncu', style:'margin-top:4px', text:'Kontrol gerekli: bizim ' + (o ? tl(o) : '?') + ' · Fizbot ' + tl(f.fizbot) + '. Emsal zayıf; rakamı bilmeden mal sahibine söyleme.'})]
+    : [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?') + ' · ' + oEt + (o ? tl(o) : 'hesaplanamadı') + farkMetin];
   sl.replaceChildren.apply(sl, [
-    h('div', {cls:'price', style:'font-size:14px'}, [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?') + ' · ' + (kira ? 'Önerilen kira ' : 'Önerilen ') + (o ? tl(o) : 'hesaplanamadı') + farkMetin,
-      f.kalkti ? h('span', {cls:'kalktiNot', text:' · yayından kalktı'}) : null]),
+    h('div', {cls:'price', style:'font-size:14px'}, ustSatir.concat([f.kalkti ? h('span', {cls:'kalktiNot', text:' · yayından kalktı'}) : null])),
+    (f.fizbot && !f.kontrol && satisGorur()) ? h('div', {cls:'m', text:'Fizbot: ' + tl(f.fizbot)}) : null,
+    sence,
     f.baz ? ((f.emsal_n && f.fid && satisGorur()) ? satisListesiBtn(f) : dayanakKisa(f)) : null,
     uyariSatiri(f.baz),
     ek.length ? h('div', {cls:'m', style:'color:var(--warn)', text:'Eksik bilgi: ' + eksikMetin(ek)}) : null].filter(Boolean));
@@ -255,16 +273,17 @@ function satisListesiBtn(f){
     rpc('reos_emsal_liste', {p_ref:f.fid}).then(function(d){
       if (!d || !d.ok) { panel.replaceChildren(h('div', {cls:'m', text:(d && d.neden) || 'Getirilemedi'})); return; }
       var rows = d.rows || [], oz = d.ozet || {};
-      if (!rows.length) { panel.replaceChildren(bas, h('div', {cls:'m', text:d.not || 'Satış bulunamadı.'})); return; }
+      if (!rows.length) { var kz = (d.ozet || {}).konum; panel.replaceChildren(bas, kz ? h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX emsali yok. 400 m çevredeki ' + kz.n + ' benzer ilan: ilan m² ' + tl(kz.ilan_m2) + ' → satış tahmini ~' + tl(kz.tahmin) + ' (ilan fiyatı × 0,94)'}) : h('div', {cls:'m', text:d.not || 'Satış bulunamadı.'})); return; }
       var kids = rows.map(function(r){
         return h('div', {cls:'satis'}, [
           h('div', {cls:'satis-ust'}, [h('b', {text:tl(r.satis)}), h('span', {text:' · ' + r.tarih})]),
-          h('div', {cls:'m', text:[r.site || mah(r.mahalle), r.brut ? r.brut + ' m² brüt' : '', r.net ? r.net + ' net' : '', r.kat ? r.kat + '. kat' : '', r.yas != null ? r.yas + ' yaş' : '', r.kullanim].filter(Boolean).join(' · ')}),
+          h('div', {cls:'m'}, [r.kullanim ? h('b', {text:r.kullanim + ' · '}) : null, [r.site || mah(r.mahalle), r.brut ? r.brut + ' m² brüt' : '', r.net ? r.net + ' net' : '', r.kat ? r.kat + '. kat' : '', r.yas != null ? r.yas + ' yaş' : ''].filter(Boolean).join(' · ')]),
           (r.ofis || r.danisman) ? h('div', {cls:'m', style:'font-weight:600', text:[r.ofis, r.danisman, r.danisman_tel ? telYaz(r.danisman_tel) || r.danisman_tel : ''].filter(Boolean).join(' · ')}) : null,
           h('div', {cls:'m', text:(r.ilan ? 'İlan ' + tl(r.ilan) + (r.pazarlik != null ? ' · pazarlık %' + r.pazarlik : '') + ' · ' : '') + 'brüt m² ' + tl(r.m2)})]);
       });
-      kids.unshift(bas, h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · ortalama, bugüne endeksli: ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → ~' + tl(oz.beklenen) : '') : '')}));
-      kids.push(h('div', {cls:'m', text:'Kiracılı satışlar ortalamaya %10 düzeltilerek girer. Kat ve cephe düzeltmesi yok.'}));
+      kids.unshift(bas, h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · bugüne endeksli ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → emsallerin sonucu ~' + tl(oz.beklenen) : '') : '')}));
+      if (oz.konum) kids.push(h('div', {cls:'m', style:'font-weight:700', text:'400 m çevredeki ' + oz.konum.n + ' benzer ilan: ilan m² ' + tl(oz.konum.ilan_m2) + ' → satış tahmini ~' + tl(oz.konum.tahmin) + ' (ilan fiyatı × 0,94; ağırlık %' + Math.round(oz.konum.agirlik * 100) + ')'}));
+      kids.push(h('div', {cls:'m', text:'Emsallerin sonucu ile çevredeki ilanların tahmini birleştirilir; aynı sitede emsal varsa emsal ağır basar.'}));
       panel.replaceChildren.apply(panel, kids);
     }).catch(function(e){ panel.replaceChildren(h('div', {cls:'m', text:e.message})); });
   });
@@ -319,31 +338,15 @@ function nedenPanel(fid){
       function carp(c){ c = Number(c); if (!c || c === 1) return '×1'; var d = Math.round((c - 1) * 1000) / 10; return (d > 0 ? '+%' : '−%') + String(Math.abs(d)).replace('.', ','); }
       kids.push(h('div', null, [h('div', {cls:'t', text:sg.kart || ('Satıcı: ' + (sg.derece || '?'))}), h('div', {cls:'m', text:sg.neden || ''}),
         h('details', null, [h('summary', {cls:'m', text:'Dereceler ne demek?'}), h('div', {cls:'m', text:'Satıcı derecesi fiyattan ayrı okunur ama fiyatla doğrulanır. A+: emsallerin altında ya da emsal seviyesinde + en az bir heves sinyali (boş/mülk sahibi oturuyor, tadilatlı, fiyatı yakın zamanda güncellemiş, indirim, acil/kelepir/gelen alır). Emsallerin üstündeki satıcı A+ olamaz. A: emsale yakın (%8\'e kadar üstünde) ve en az iki sinyal. B+/B: %8–20 üstünde. C: %20+ üstünde ve inmemiş ya da 8+ aydır hiç inmemiş (gayrimenkul turisti). %20 pahalıyken %10 indiren hâlâ pahalıdır, A+ olmaz.'})])]));
-      var dk = n.deger_kalemleri || v.deger_kalemleri || [];
-      kids.push(h('div', null, [h('div', {cls:'t', text:'Değer hesabı (m²)'}),
-        h('table', {cls:'em'}, [h('tr', null, ['Kalem','Etki','Açıklama','Kaynak'].map(function(t){ return h('th', {text:t}); }))].concat(dk.map(function(x){
-          return h('tr', null, [h('td', {text:x.k}), h('td', {text:x.v != null ? tl(x.v) : carp(x.c)}), h('td', {text:x.n || ''}), h('td', {text:x.kaynak || ''})]); }))
-          .concat([h('tr', null, [h('td', {text:'Beklenen m²'}), h('td', {text:tl(v.beklenen_m2)}), h('td', {text:'İlanın m² fiyatı ' + tl(v.m2_fiyat)}), h('td', {text:v.fark_yuzde != null ? (v.fark_yuzde > 0 ? '%' + v.fark_yuzde + ' pahalı' : (v.fark_yuzde < 0 ? '%' + Math.abs(v.fark_yuzde) + ' ucuz' : 'emsal seviyesinde')) : ''})])]))]));
+      var degerYer = h('div');
+      kids.push(h('div', {style:'display:grid;gap:4px'}, [h('div', {cls:'t', text:'Değer'}), degerYer]));
+      var _sl = {}; _sl[fid] = degerYer; fiyatYukle(_sl, true);
       var pk = pu.kalemler || v.kalemler || [];
       kids.push(h('div', null, [h('div', {cls:'t', text:'Fırsat puanı: ' + (pu.toplam != null ? pu.toplam : v.sira) + ' / 100'}),
         h('table', {cls:'em'}, [h('tr', null, [h('th', {text:'Kalem'}), h('th', {text:'Puan'}), h('th', {text:'Açıklama'})]),
           h('tr', null, [h('td', {text:'Başlangıç'}), h('td', {text:'50'}), h('td', {text:''})])].concat(pk.map(function(x){
           return h('tr', null, [h('td', {text:x.k}), h('td', {text:isaret(x.p)}), h('td', {text:x.n || ''})]); }))),
         (pu.alici && ROL === 'ozkan') ? h('div', {cls:'m', text:'Uyan alıcı: ' + pu.alici + (pu.alicilar ? ' · ' + pu.alicilar : '') + ' (alıcı uyumu 100 = ilçe 25 + site/mahalle 25 + oda 20 + bütçe 30)'}) : null]));
-      var fz = n.fizbot || {};
-      kids.push(h('div', {cls:'ai'}, [h('div', {cls:'t', text:'Fizbot ne diyor'}),
-        h('div', {text:'Fizbot önerilen fiyat: ' + (fz.oneri > 0 ? tl(fz.oneri) : 'yok') + (fz.fark != null ? ' · ilan bunun %' + Math.abs(fz.fark) + (fz.fark > 0 ? ' üstünde' : (fz.fark < 0 ? ' altında' : '')) : '')}),
-        h('div', {text:'Fizbot etiketi: ' + (fz.etiket || 'yok') + (fz.oran != null ? ' (%' + Math.abs(Math.round(fz.oran)) + (fz.oran < 0 ? ' ucuz' : (fz.oran > 0 ? ' pahalı' : '')) + ')' : '')}),
-        h('div', {cls:'m', text:'Fizbot ayrı gösterilir; bizim hesabımıza karıştırılmaz. İkisi çok farklıysa ilanı gözle kontrol et.'})]));
-      kids.push(h('div', null, [h('div', {cls:'t', text:'Bizim önerilen fiyat: ' + (y.oneri ? tl(y.oneri) : 'hesaplanamadı')}),
-        (oz.alt || oz.ust) ? h('div', {cls:'kalktiNot', style:'color:var(--warn)', text:'Bilgi eksik olduğu için aralık: ' + tl(oz.alt || y.oneri) + ' – ' + tl(oz.ust || y.oneri) + ' (eksik: ' + eksikMetin(oz.eksik) + ')'}) : null,
-        h('div', {cls:'m', text:'Kaynak: ' + (y.kaynak || '?')}),
-        n.emsal && n.emsal.metin ? h('div', {cls:'m', text:n.emsal.metin}) : null]));
-      var em = n.emsaller || [];
-      if (em.length) kids.push(h('div', null, [h('div', {cls:'t', text:'Son 12 ayın RE/MAX satışları (aynı yer, benzer oda)'}), h('div', {cls:'tw'}, [h('table', {cls:'em'}, [
-        h('tr', null, ['Tarih','Yer','Oda','m²','İlan','Satış','m² fiyatı'].map(function(t){ return h('th', {text:t}); }))].concat(em.map(function(e){ return h('tr', null, [
-          h('td', {text:fmtDate(e.tarih)}), h('td', {text:e.site || e.mahalle || ''}), h('td', {text:e.oda || ''}), h('td', {text:e.brut_m2 || ''}),
-          h('td', {text:tl(e.ilan_fiyati)}), h('td', {text:tl(e.gerceklesen)}), h('td', {text:tl(e.m2_fiyat)})]); })))])]));
       body.replaceChildren.apply(body, kids);
     }).catch(function(e){ body.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
   });
@@ -365,7 +368,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01o';
+var SURUM = '2026.12.02a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1486,6 +1489,7 @@ function isKart(x, yenile, fiyatYer){
   var kids = [
     h('div', {cls:'row'}, ust),
     h('div', {cls:'t', text:baslik}),
+    h('div', {cls:'acts'}, [x.yayinda === false ? h('span', {cls:'chip', style:'background:#c8102e;color:#fff', text:'Yayında değil'}) : link(x.url), noKopya(x.no)]),
     ac[1] ? h('div', {cls:'uyari ' + ac[1][0], text:ac[1][1]}) : null,
     kisiSatir,
     fiyatYer || h('div', {cls:'price', style:'font-size:14px', text:x.fiyat ? tl(x.fiyat) : ''}),
@@ -1505,7 +1509,7 @@ function isKart(x, yenile, fiyatYer){
     telKutu,
     kutu,
     x.yayinda === false ? h('div', {cls:'uyari turuncu', text:'İlan yayından kalktı. sahibinden sayfası açılmaz; bilgiler ve geçmiş bu kartta.' + (x.tel && x.durum !== 'kapandi' ? ' Tek soru: "Sattınız mı, ara mı verdiniz?" Ara verdiyse işi Özkan\'a geçir.' : '')}) : null,
-    h('div', {cls:'acts'}, [x.yayinda === false ? null : link(x.url), noKopya(x.no), lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
+    h('div', {cls:'acts'}, [lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
       lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
       x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null]),
     gecmisPanel(x.id, 'Geçmiş')];
