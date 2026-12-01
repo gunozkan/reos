@@ -1600,7 +1600,6 @@ function listeVer(){
   }
   ciz();
 }
-R.listever = listeVer;
 
 var pendingBul = '';
 function ilanBul(){
@@ -1661,7 +1660,7 @@ function kuralKutusu(kurallar){
   return h('div', {cls:'card'}, [kutu]);
 }
 
-var R = {pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
+var R = {listever:listeVer, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'ekip';
