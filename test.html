@@ -1544,10 +1544,10 @@ function listeVer(){
       mahKutu.replaceChildren.apply(mahKutu, (d.mahalleler || []).map(function(m){ return segBtn('mahalleler', m.ad, mah(m.ad) + ' (' + m.n + ')', true); }));
       if (!(d.mahalleler || []).length) mahKutu.replaceChildren(h('span', {cls:'m', text:'Bu ilçede ekipte kaydı olmayan uygun ilan yok.'}));
       otoSat.textContent = 'Otomatik doldurma: ' + (d.otomatik === 'acik' ? 'AÇIK (sistem her açılışta 20\'ye tamamlıyor)' : 'KAPALI (iş yalnız senin verdiğin listeden gider)');
-      var rows = d.rows || []; secili = {}; rows.forEach(function(r){ secili[r.fid] = true; });
+      var rows = d.rows || []; secili = {}; rows.forEach(function(r){ secili[r.fid] = r.derece !== 'C'; });   /* C = gayrimenkul turisti: varsayılan işaretsiz */
       if (!rows.length) { sonucKutu.replaceChildren(empty('Bu filtreye uyan, ekipte kaydı olmayan ilan yok. Mahalleyi, fiyatı ya da odayı genişlet.')); return; }
       var kartlar = rows.map(function(r){
-        var cb = h('input', {type:'checkbox', checked:true, style:'width:22px;height:22px;flex:none', 'aria-label':'Listeye al'});
+        var cb = h('input', {type:'checkbox', checked:secili[r.fid] ? true : null, style:'width:22px;height:22px;flex:none', 'aria-label':'Listeye al'});
         cb.addEventListener('change', function(){ secili[r.fid] = cb.checked; say(); });
         return h('label', {cls:'card', style:'display:flex;gap:10px;align-items:flex-start'}, [cb, h('div', {style:'display:grid;gap:3px'}, [
           h('div', {cls:'t', text:[mah(r.mahalle), r.site, r.oda, r.m2 ? r.m2 + ' m²' : ''].filter(Boolean).join(' · ')}),
@@ -1574,7 +1574,7 @@ function listeVer(){
             h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'https://wa.me/?text=' + encodeURIComponent(metin), target:'_blank', rel:'noopener', text:'WhatsApp\'tan da haber ver'}), kopyalaBtn]));
         }).catch(function(e){ verBtn.disabled = false; say(); alert(e.message); });
       });
-      sonucKutu.replaceChildren.apply(sonucKutu, [h('div', {cls:'m', style:'font-weight:700', text:d.toplam + ' uygun ilan var; en yüksek puanlı ' + rows.length + ' tanesi aşağıda. İstemediğinin işaretini kaldır.'})].concat(kartlar).concat([h('div', {cls:'acts', style:'position:sticky;bottom:64px;background:var(--bg);padding:8px 0'}, [verBtn])]));
+      sonucKutu.replaceChildren.apply(sonucKutu, [h('div', {cls:'m', style:'font-weight:700', text:d.toplam + ' uygun ilan var; en yüksek puanlı ' + rows.length + ' tanesi aşağıda. İstemediğinin işaretini kaldır. C dereceli satıcılar (gayrimenkul turisti) işaretsiz gelir.'})].concat(kartlar).concat([h('div', {cls:'acts', style:'position:sticky;bottom:64px;background:var(--bg);padding:8px 0'}, [verBtn])]));
       say();
     }).catch(function(e){ sonucKutu.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
   }
