@@ -344,7 +344,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01d';
+var SURUM = '2026.12.01e';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1619,46 +1619,91 @@ function menuKur(){
   b.onclick = function(){ m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); };
   document.addEventListener('click', function(e){ if (!m.hidden && !m.contains(e.target) && e.target !== b) m.hidden = true; });
 }
-var KILAVUZ_UYE = [
-  ['Tek kural: her şey "İşlerim"de', [
-    'Sana atanan her ilan "İşlerim" sayfasındadır ve bitene kadar orada kalır. Başka bir sayfaya gitmez, kaybolmaz.',
-    'Üç sekme var. BUGÜN: bugün yapman gerekenler. BEKLEYEN: cevabını ya da tarihini beklediklerin. BİTEN: kapananlar.',
-    'Bir ilanı mı arıyorsun? En üstteki "İlanı bul" kutusuna ilan numarasını, mahalleyi ya da telefonun son 4 hanesini yaz. Bütün işlerinde arar.']],
-  ['Her kartta ne yaparım?', [
-    'Kartta kalın yazıyla "Sıradaki:" satırı var. Ne yazıyorsa onu yap. Düğmesi hemen altında.',
-    'İlk temas: ister ARA (10:00–19:00), ister "WhatsApp\'ta gönder" (10:00–20:00). Mesaj hazır gelir, sen sadece gönder\'e basarsın. Sistem mesajı kendisi kaydeder.',
-    'Altın kural: bir işte en fazla 2 arama + 2 mesaj. Mesaja cevap gelmezse sıradaki adım her zaman ARA; arka arkaya iki mesaj gitmez.',
-    'Mesajla başlarsan: mesaj → 2 gün sonra ARA → açmazsa 2 gün sonra son mesaj → 1 hafta sonra son ARA. Aramayla başlarsan: ARA, açmazsa aynı gün mesaj → 2 gün sonra ARA → açmazsa 1 hafta sonra son mesaj. Cevap yoksa iş 30. güne kadar bekler, sonra tek arama; yine açmazsa iş uyur, fiyat düşerse ya da ilan kalkarsa kendiliğinden geri gelir.',
-    'Son mesaj raporu göndermez, teklif eder ("özetleyip göndermemi ister misiniz?"). Sahip "gönder" derse "Ne oldu? → Özet istedi"ye bas; bu mesaj 2 mesaj hakkından sayılmaz.',
+var KILAVUZ_ORTAK_KART = ['Kart nasıl okunur (yukarıdan aşağı)', [
+    'Üst satır rozetleri: işin durumu (Atandı, Temas edildi, Cevap geldi, Özkan\'da, Randevu, Beklemede, Kapandı), "Deneme: N" (kaç kez temas edildi), "Sonraki takip: GG.AA" (gecikmişse kaç gün gecikti yazar). Özkan\'ın ekranında ayrıca "Sahibi: kim".',
+    'Başlık: mahalle · site · oda · m². Altındaki renkli bant işin aciliyetini söyler (BUGÜN, SAHİP CEVAP VERDİ, İLAN KALKTI gibi).',
+    'Fiyat satırı: "İlan fiyatı X · Önerilen Y (%Z üstünde/altında)". Önerilen fiyat RE/MAX\'in gerçekleşen satışlarından gelir, Fizbot\'tan değil.',
+    '"Dayanak" satırı: muhtemel işlem aralığı (örn. 7,5–8,05 M), hangi kuralla bulunduğu (AYNI SİTE / eş segment / mahalle segmenti), kaç emsal olduğu ve güven. Dokununca satışlar tek tek açılır: tarih, site, m², kat, yaş, satış fiyatı.',
+    '"GÜVEN DÜŞÜK, tek rakam yok": benzer satış yetmedi; sistem rakam uydurmaz. Sahibe fiyat söyleme.',
+    '"KONTROL ET" uyarısı: önerilen fiyat Fizbot\'tan ya da ilandan %20\'den fazla farklı. Bu yalnız bizim için; sahibe söylenmez.',
+    'Altında: kaç gündür yayında, sahip ne dedi, son temas (ne zaman, hangi kanal), ilan sahibinin adı.',
+    'Kalın "Sıradaki:" satırı: şimdi ne yapılacak ve kim yapacak ("→ SEN" ise sen).',
+    'Düğmeler: ARA (telefon açılır), WhatsApp (hazır mesajla açılır, gönderince kendiliğinden kaydolur), Ne oldu? (sonucu işaretle), Bırak (bu işten vazgeçiyoruz). İlanı aç (sahibinden sayfası), No 13xxxxxxxx (ilan numarasını kopyalar), Geçmiş (bu işte kim ne yaptı).',
+    'Renkler: kırmızı = hemen (gecikti ya da cevap geldi) · turuncu = bugün · sarı = yarın · yeşil = Özkan\'da / randevu · gri = bekliyor.']];
+var KILAVUZ_ORTAK_KURAL = ['Temas kuralları (sistem zorlar)', [
+    'Saat: ARA 10:00–19:00, WhatsApp 10:00–20:00. Saat dışında WhatsApp düğmesi kayıt yapmaz.',
+    'Bir işte en fazla 2 arama + 2 WhatsApp. Arka arkaya iki WhatsApp gitmez: cevapsız mesajdan sonraki adım her zaman ARA.',
+    'Aramayla başladıysan: ARA → açmazsa aynı gün mesaj → 2 gün sonra ARA → açmazsa 1 hafta sonra son mesaj.',
+    'Mesajla başladıysan: mesaj → 2 gün sonra ARA → açmazsa 2 gün sonra son mesaj → 1 hafta sonra son ARA.',
+    'Cevap yoksa iş 30 gün bekler, sonra tek arama. O da açmazsa iş uyur; fiyat düşerse ya da ilan kalkarsa kendiliğinden geri gelir.',
     'Telefon yoksa: sahibinden\'den en fazla 2 mesaj, arada 2 gün. Cevap yoksa iş uyur.',
-    'Aradıktan sonra ya da sahip mesajına cevap yazınca "Ne oldu?"ya bas ve olanı seç. Hepsi bu.']],
-  ['"Ne oldu?" seçenekleri', [
-    'Ulaşamadım: Sistem sıradaki adımı (mesaj ya da arama) ve tarihini kendisi koyar.',
-    'Özet istedi (Ön RPA): Rakamsız özet hazırlanır, "WhatsApp\'ta gönder"e basarsın. İş Özkan\'a geçer, o arar.',
-    'Görüşmek istiyor / "Müşteri getirin" / Fiyat soruyor: İş Özkan\'a geçer, telefonuna bildirim gider. Senin işin biter.',
-    'Düşünecek: 1 hafta sonra tekrar karşına çıkar. Not kutusuna "2 hafta sonra" yazarsan o tarihe atar.',
-    'Emlakçı istemiyor, Sattı, Yanlış numara, İlan kalkmış: İş kapanır. Not kutusuna yazdıkça sistem doğru sonucu yeşil çerçeveyle önerir.',
-    'Not kutusuna sahibin ne dediğini bir cümleyle yaz ya da mikrofonla söyle. Özkan bunu görür.']],
-  ['"Bırak" düğmesi: bizim vazgeçtiğimiz iş', [
-    'Fiyat olmaz: iş kapanır. Fiyat %10 ya da daha fazla düşerse bir kez geri gelir.',
-    'Sahibi ters / konuşulmaz: kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.',
-    'Bize uygun değil: kalıcı kapanır. İlan kalktı: kapanır; aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.',
-    'Neden seçmek zorunlu. Özkan Hareket geçmişinde görür, gerekirse "Geri aç"ar.']],
+    'Kendiliğinden temizlik: 7 gün dokunulmayan iş uyur; 120 gün olaysız uyuyan iş arşive gider; ilanı kalkmış ve telefonu olmayan iş kapanır.',
+    'Fiyat, değer, komisyon ve yetki konuşulmaz. Sahip sorarsa: "Özkan Bey size gerçekleşen satışlarla yüz yüze anlatacak."']];
+var KILAVUZ_ORTAK_SONUC = ['"Ne oldu?" ve "Bırak": ne zaman hangisi', [
+    'Aradın ya da sahip yazdı → "Ne oldu?"ya bas. Kutuya sahibin dediğini bir cümleyle yaz ya da klavyedeki mikrofonla söyle; sistem doğru sonucu yeşil çerçeveyle önerir. "Nereden?" ile kanalı seç, sonra sonuca bas.',
+    'Ulaşamadım: sıradaki adımı ve tarihini sistem koyar.',
+    'Görüşmek istiyor / "Müşteri getirin" / Fiyat soruyor / Özet istedi: iş Özkan\'a geçer, Özkan\'ın telefonuna bildirim gider. Senin işin biter.',
+    'Düşünecek: 1 hafta sonra karşına çıkar. Not kutusuna "2 hafta sonra", "ocakta" gibi yazarsan o tarihe atar.',
+    'Emlakçı istemiyor, Sattı, Yanlış numara, İlan kalkmış: iş kapanır.',
+    '"Bırak" (bizim vazgeçtiğimiz iş): Fiyat olmaz → kapanır, fiyat %10 ya da daha fazla düşerse bir kez geri gelir. Sahibi ters / konuşulmaz → kalıcı kapanır, aynı telefon ya da aynı ev bir daha gelmez. Bize uygun değil → kalıcı kapanır. İlan kalktı → kapanır, aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.',
+    'Yanlışlıkla kapattıysan Özkan\'a söyle; kapanmış kartta "Geri aç" düğmesi onda.']];
+var KILAVUZ_UYE = [
+  ['Ekranlar ve menü', [
+    'Alttaki çubukta üç ekran var: İŞLERİM, İLAN BUL, HAREKET GEÇMİŞİ. Sağ üstte ☰ Menü: Kullanım kılavuzu, Sayfayı yenile, Çıkış.',
+    'İŞLERİM: sana verilen her iş burada, bitene kadar burada kalır. Üç sekme: BUGÜN (bugün yapacakların; günde en çok 20 yeni + 10 takip), BEKLEYEN (cevap ya da tarih bekleyenler), BİTEN (kapananlar, 30 gün).',
+    'İŞLERİM\'in en üstündeki "İlanı bul" kutusu: ilan numarası, mahalle, isim ya da telefonun son 4 hanesini yaz, Ara\'ya bas. Bütün işlerinde arar.',
+    'İLAN BUL: sana verilmemiş bir ilanı numarasıyla ya da linkiyle bulup bilgilerine bakarsın.',
+    'HAREKET GEÇMİŞİ: ekibin kime ne yazdığı, kim cevap verdi. En üstteki "Bildirimleri aç" düğmesi buradadır.']],
+  ['Her sabah 5 adım', [
+    'REOS\'u ana ekrandaki simgeden aç, İŞLERİM → BUGÜN.',
+    'Önce kırmızı kartlar (cevap geldi, gecikti), sonra turuncu (bugün).',
+    'Her kartta "Sıradaki:" ne diyorsa onu yap: ARA ya da WhatsApp.',
+    'Her temastan sonra "Ne oldu?"ya bas ve sonucu işaretle. İşaretlemezsen sistem bilmez.',
+    'Gün sonunda BUGÜN sekmesi boşalmış olmalı. Boşalmadıysa kalanlar yarın kırmızı gelir.']],
+  KILAVUZ_ORTAK_KART, KILAVUZ_ORTAK_KURAL, KILAVUZ_ORTAK_SONUC,
+  ['Telefon numarası yoksa', ['Kartta "İlanı aç"a bas, numarayı al, karttaki kutuya yapıştır, "Telefonu ekle"ye bas. ARA ve WhatsApp düğmeleri açılır. Numara gizliyse tek kanal sahibinden mesajıdır.']],
+  ['Bildirimleri açma (bir kez)', [
+    'iPhone: Safari\'de gunozkan.github.io/reos adresini aç → alttaki Paylaş simgesi → "Ana Ekrana Ekle" → Ekle. Sonra REOS\'u yalnız ana ekrandaki simgeden aç, giriş yap.',
+    'HAREKET GEÇMİŞİ ekranına gir → "Bildirimleri aç"a bas → çıkan soruda "İzin Ver".',
+    'Android: Chrome\'da aç, HAREKET GEÇMİŞİ → "Bildirimleri aç" → "İzin ver".',
+    'Düğme kaybolup "Bildirimler bu telefonda açık" yazıyorsa tamamdır. Sana iş verilince telefonuna bildirim düşer.']],
   ['Yapma', [
-    'Mesajı WhatsApp\'tan elle atma, kartın içindeki düğmeyi kullan. Elle atarsan sistem bilmez.',
-    'Fiyat, değer, komisyon, yetki konuşma. Sahip sorarsa: "Özkan Bey size gerçekleşen satışlarla yüz yüze anlatacak."']],
-  ['Telefon numarası yoksa', ['Kartta "İlanı aç"a bas, numarayı al, karttaki kutuya yaz ve "Telefonu ekle"ye bas. Düğmeler açılır.']],
-  ['Bir şey takıldıysa', ['Sağ üstteki ☰ menüden "Sayfayı yenile"ye bas. Olmazsa Özkan\'a ilan numarasıyla birlikte ekran görüntüsü at.']]
+    'Mesajı WhatsApp\'tan elle atma; karttaki düğmeyi kullan. Elle atarsan sistem bilmez.',
+    'Kendi kafana göre fiyat söyleme; "GÜVEN DÜŞÜK" yazan kartta hiç söyleme.']],
+  ['Bir şey takıldıysa', ['☰ Menü → "Sayfayı yenile". Olmazsa Özkan\'a ilan numarasıyla birlikte ekran görüntüsü at.']]
 ];
 var KILAVUZ_OZKAN = [
-  ['Ekranlar', ['EKİP (açılış): her kişinin bugün yapacağı, bugün yaptığı, geciken işleri. Kişiye dokun, işleri açılır. Altta "Bende: aranacak" (olumlu dönen ve özet isteyenler) ve atama kuralları.', 'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Kartta "İşi ver" ile işi başkasına ver ya da kendine al.', 'Durumlar: Atandı → Temas edildi → Cevap geldi → Özkan\'da → Randevu → Yetki alındı. Beklemede (30 gün) ve Kapandı da var. Her durumda kimden ne beklendiği kartta "Sıradaki" satırında yazar.', 'Atama kuralı: Ataşehir → Arzu, Ümraniye → Sevilay. Ekip ekranının altından değiştirilir. Yeni ilanlar kuralla otomatik atanır, sana FSBO düşmez.', 'Fırsatlar ve İlan: değişmedi. ☰ menü: Pano, Günün özeti, Alıcı çalışması, Kişi ara, Portföy hunisi.']],
-  ['Puanlar', ['Fırsat puanı 50\'den başlar: fiyat konumu ±25, kullanım, kat, bina yaşı, bölge, yayın süresi, fiyat düşüşü, FSBO +10. Kartta "Neden?"e bas, kalem kalem görürsün.', 'Satıcı derecesi fiyattan ayrı okunur ama emsallerin üstündeki satıcı A+ olamaz.', 'Alıcı uyumu 100 = ilçe 25 + site/mahalle 25 + oda 20 + bütçe 30. Bütçesine uymayan alıcı gösterilmez.']],
-  ['Görevler', ['Not kutusuna söyle, sonra Kapat ya da Ertele. "Ulaşılamıyor / vazgeçti" görevi kapatır ve bir daha çıkmaz.']]
+  ['Ekranlar ve menü', [
+    'Alttaki çubuk: EKİP, İŞLER, İLAN BUL, FIRSATLAR. Sağ üstte ☰ Menü: Hareket geçmişi, Piyasa özeti ve görevlerim, Alıcıya ilan bul, Kişi ara, Portföy hunisi, Kullanım kılavuzu, Kişinin gözüyle bak, Sayfayı yenile, Çıkış.',
+    'EKİP (açılış): her kişinin bugün yapacağı, bugün yaptığı ve geciken işleri. Kişiye dokununca İŞLER o kişiyle açılır. Altta "Bende: aranacak" (ekipten gelen sıcak işler) ve atama kuralları.',
+    'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Sekmeler BUGÜN / BEKLEYEN / BİTEN. Kartta "İşi ver" ile işi başkasına ver ya da kendine al; verince o kişiye bildirim gider.',
+    'İLAN BUL: herhangi bir ilanı numarasıyla ya da linkiyle bul; değerleme, emsaller, ekipte kimde olduğu görünür.',
+    'FIRSATLAR: fırsat puanına göre sıralı ilanlar; kartta "Neden?" puanın kalemlerini gösterir.',
+    'Menü → Hareket geçmişi: kim kime ne yazdı, kim cevap verdi. Bildirimleri aç düğmesi burada.',
+    'Menü → Kişinin gözüyle bak → "Arzu\'nun ekranı" / "Sevilay\'ın ekranı": onların ekranını birebir görürsün. Üst bant kırmızı olur; kayıt, atama ve mesaj kapalıdır. Çıkmak için "Kendi ekranıma dön".']],
+  KILAVUZ_ORTAK_KART,
+  ['Özkan\'a özel kart düğmeleri', [
+    'İşi ver (şu an X): işi ekipte başka birine ya da kendine verir.',
+    'Değerle: ilanın değerleme ayrıntısını açar.',
+    'Kapanmış kartta "Geri aç": bırakılan ya da kapanan işi yeniden açar.',
+    'Özkan\'da olan işte "Ne oldu?" seçenekleri: Randevu alındı (tarih sorar), Yetki alındı, Açmadı, Düşünecek, İstemiyor, Sattı.']],
+  KILAVUZ_ORTAK_KURAL, KILAVUZ_ORTAK_SONUC,
+  ['Değerleme nasıl çalışır (01.12)', [
+    'Kaynak RE/MAX\'in son 12 ayda gerçekleşen satışları, bugüne endekslenir. Hesap net m² üzerinden yapılır.',
+    'Sıra: 1) aynı sitede 3+ satış varsa yalnız onlar. 2) Yoksa eş segment: önce aynı mahalle, yetmezse fiyat seviyesi ±%20 olan komşu mahalle; site↔site, yaş ±5, oda aynı (yetmezse ±1), net m² ±%30. Aynı siteden 1–2 satış varsa %50 ağırlık alır. 3) O da yoksa mahalle segmenti (0–10 / 11–20 / 21+ yaş × site/apartman).',
+    'Aralık: 5+ emsalde ortadaki %50 (P25–P75), 3–4 emsalde en düşük–en yüksek. 3\'ten az emsal: "GÜVEN DÜŞÜK", rakam yok.',
+    'Yalnız ilana özgü düzeltme: kat irtifaklı ×0,95, tadilat ihtiyacı ×0,925, tadilatlı ×1,04, kiracılı ×0,925. Kat (yüksek kat / bahçe) düzeltmesi henüz yok.',
+    'Fizbot öneriye karışmaz; yalnız %20\'den fazla fark varsa "KONTROL ET" uyarısı çıkarır.']],
+  ['Puanlar', [
+    'Fırsat puanı 50\'den başlar: fiyat konumu ±25, kullanım, kat, bina yaşı, bölge, yayın süresi, fiyat düşüşü, FSBO +10. Kartta "Neden?"e bas.',
+    'Satıcı derecesi (A+ / A / B+ / B / C): fiyat artık gerçekleşen satışlarla kıyaslanır; satışların üstündeki satıcı A+ olamaz.',
+    'Alıcı uyumu 100 = ilçe 25 + site/mahalle 25 + oda 20 + bütçe 30.']],
+  ['Görevler', ['Menü → Piyasa özeti ve görevlerim. Not kutusuna söyle, sonra Kapat ya da Ertele. "Ulaşılamıyor / vazgeçti" görevi kapatır ve bir daha çıkmaz.']]
 ];
 function kilavuz(){
   var k = uyeMi() ? KILAVUZ_UYE : KILAVUZ_OZKAN;
   view.replaceChildren.apply(view, [sec('Kullanım kılavuzu' + (uyeMi() ? ' (' + AD + ' için)' : ''))].concat(k.map(function(b, i){
-    return h('details', {cls:'card', open: i < 4 ? '' : null}, [h('summary', {text:b[0]}), h('ol', {style:'margin:8px 0 0;padding-left:20px;display:grid;gap:6px'}, b[1].map(function(t){ return h('li', {text:t}); }))]); })));
+    return h('details', {cls:'card', open: i < 2 ? '' : null}, [h('summary', {text:b[0]}), h('ol', {style:'margin:8px 0 0;padding-left:20px;display:grid;gap:6px'}, b[1].map(function(t){ return h('li', {text:t}); }))]); })));
 }
 R.kilavuz = kilavuz;
 window.addEventListener('hashchange', route);

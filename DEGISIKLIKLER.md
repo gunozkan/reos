@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01e · etiket `s2026.12.01e`
+- Kullanım kılavuzu baştan yazıldı: ekran ekran, kart satır satır, temas kuralları, Ne oldu? ve Bırak, bildirim açma, değerleme (Özkan için).
+
 ## 01.12.2026 · s2026.12.01d · etiket `s2026.12.01d`
 - Menü sırası: "Kişinin gözüyle bak" bölümü "Hesap"tan önce. Emsal tablosundaki "column reference e is ambiguous" hatası düzeltildi (veritabanı).
 
