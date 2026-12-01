@@ -346,7 +346,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01g';
+var SURUM = '2026.12.01h';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1442,7 +1442,7 @@ function isKart(x, yenile, fiyatYer){
   var geriBtn = null;
   if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
   var ust = [lider ? chip('Sahibi: ' + (x.sahip || '?'), 'sahip') : null,
-    chip(x.durum_ad, DURUM_RENK[x.durum]), x.kampanya && x.durum !== 'kapandi' ? chip('Özel liste: ' + x.kampanya, 'solid') : null, x.deneme ? chip('Deneme: ' + x.deneme) : null,
+    chip(x.durum_ad, DURUM_RENK[x.durum]), x.kampanya && x.durum !== 'kapandi' ? chip('Özel görev: ' + x.kampanya, 'solid') : null, x.deneme ? chip('Deneme: ' + x.deneme) : null,
     x.takip && x.durum !== 'kapandi' ? chip('Sonraki takip: ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null,
     x.yayinda === false ? chip('İLAN KALKTI', 'solid bad') : null, bilgi.eski_fiyat ? chip('fiyatı düştü', 'warn') : null];
   var kids = [
@@ -1506,7 +1506,7 @@ function isler(){
 function ekip(){
   loading('Ekip getiriliyor…');
   rpc('reos_ekip_ozet', {}).then(function(d){
-    var out = [h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'#listever', text:'Liste ver (ekibe iş ver)'})]), sec('Ekip', null, 'Her kişinin bugünkü durumu. Bir kişiye dokun: onun işleri açılır. "Bende" bölümü: sahip olumlu döndü ya da özet istedi; arayıp randevu alman gerekenler.')];
+    var out = [h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'#listever', text:'Özel görev ver'})]), sec('Ekip', null, 'Her kişinin bugünkü durumu. Bir kişiye dokun: onun işleri açılır. "Bende" bölümü: sahip olumlu döndü ya da özet istedi; arayıp randevu alman gerekenler.')];
     (d.kisiler || []).forEach(function(k){
       out.push(h('button', {cls:'card', style:'text-align:left;display:grid;gap:4px;width:100%', onclick:function(){ isFiltre = {sekme:'bugun', kim:k.ad, ara:''}; location.hash = '#isler'; }}, [
         h('div', {cls:'t', text:k.ad + ' · ' + ({asistan:'asistan', danisman:'danışman'}[k.rol] || k.rol)}),
@@ -1547,7 +1547,7 @@ function listeVer(){
   var fMin = h('input', {type:'number', inputmode:'decimal', step:'0.5', placeholder:'en az (M TL)', value: LV.fiyat_min ? LV.fiyat_min / 1e6 : ''});
   var fMax = h('input', {type:'number', inputmode:'decimal', step:'0.5', placeholder:'en çok (M TL)', value: LV.fiyat_max ? LV.fiyat_max / 1e6 : ''});
   var adet = h('input', {type:'number', inputmode:'numeric', min:'1', max:'40', value:String(LV.adet)});
-  var kmp = h('input', {placeholder:'Liste adı (örn. Palmiye alıcıları, 10–15 M)', value:LV.kampanya});
+  var kmp = h('input', {placeholder:'Görevin adı (örn. Palmiye alıcıları, 10–15 M)', value:LV.kampanya});
   var kimeSel = h('select', {'aria-label':'Kime'}, ekipAd.map(function(a){ return h('option', {value:a, text:a}); })); kimeSel.value = LV.kime;
   var otoSat = h('div', {cls:'m'});
   function oku(){
@@ -1577,16 +1577,16 @@ function listeVer(){
       kimeSel.onchange = function(){ LV.kime = kimeSel.value; lvSakla(); say(); };
       verBtn.addEventListener('click', function(){
         oku();
-        if (!LV.kampanya) { kmp.focus(); alert('Listeye bir ad ver (örn. "Palmiye alıcıları, 10–15 M"). Kartlarda "Özel liste: …" olarak görünür.'); return; }
+        if (!LV.kampanya) { kmp.focus(); alert('Göreve bir ad ver (örn. "Palmiye alıcıları, 10–15 M"). Kartlarda "Özel görev: …" olarak görünür.'); return; }
         var fids = Object.keys(secili).filter(function(k){ return secili[k]; });
         verBtn.disabled = true; verBtn.textContent = 'Veriliyor…';
         rpc('reos_liste_ver', {p:{kime:LV.kime, kampanya:LV.kampanya, fids:fids}}).then(function(r){
           if (!r.ok) { verBtn.disabled = false; say(); alert(r.neden || 'Verilemedi'); return; }
-          bildir(r.kime, 'Sana yeni liste verildi: ' + r.kampanya, r.n + ' ilan · İşlerim\'de en üstte', 'https://gunozkan.github.io/reos/#isler');
-          var metin = r.kime + ', REOS\'ta sana yeni bir liste verdim: "' + r.kampanya + '" (' + r.n + ' ilan). İşlerim\'de en üstte duruyor.\n\n' +
+          bildir(r.kime, 'Sana yeni özel görev verildi: ' + r.kampanya, r.n + ' ilan · İşlerim\'de en üstte', 'https://gunozkan.github.io/reos/#isler');
+          var metin = r.kime + ', REOS\'ta sana yeni bir özel görev verdim: "' + r.kampanya + '" (' + r.n + ' ilan). İşlerim\'de en üstte duruyor.\n\n' +
             (r.rows || []).map(function(x, i){ return (i + 1) + ') ' + (x.baslik || '') + ' – ' + mTl(x.fiyat) + ' ' + (x.url || ''); }).join('\n');
           var kopyalaBtn = h('button', {text:'Mesajı kopyala'}); kopyalaBtn.addEventListener('click', function(){ kopyala(metin, kopyalaBtn); });
-          sonucKutu.replaceChildren(h('div', {cls:'msg', text:'✓ ' + r.n + ' ilan ' + yonelme(r.kime) + ' verildi. İşlerim\'de "Özel liste: ' + r.kampanya + '" etiketiyle en üstte. Telefonuna bildirim gitti (bildirimi açıksa).'}),
+          sonucKutu.replaceChildren(h('div', {cls:'msg', text:'✓ ' + r.n + ' ilan ' + yonelme(r.kime) + ' verildi. İşlerim\'de "Özel görev: ' + r.kampanya + '" etiketiyle en üstte. Telefonuna bildirim gitti (bildirimi açıksa).'}),
             h('div', {cls:'msgbox', text:metin}),
             h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'https://wa.me/?text=' + encodeURIComponent(metin), target:'_blank', rel:'noopener', text:'WhatsApp\'tan da haber ver'}), kopyalaBtn]));
         }).catch(function(e){ verBtn.disabled = false; say(); alert(e.message); });
@@ -1601,7 +1601,7 @@ function listeVer(){
       if (yeni === 'acik' && !confirm('Otomatik doldurma açılırsa sistem Arzu ve Sevilay\'ın listesini her açılışta 20\'ye kendiliğinden tamamlar. Açılsın mı?')) return;
       rpc('reos_ayar', {p:{k:'otomatik_doldurma', v:yeni}}).then(function(){ onizle(); }); });
     view.replaceChildren(
-      sec('Liste ver', null, 'Ekibe iş yalnız buradan gider. Filtreyi seç, "Ara"ya bas, listeyi gözden geçir, istemediğinin işaretini kaldır, kampanyaya ad ver ve "Ver"e bas. Verilen işler o kişinin İşlerim ekranında "Özel liste" etiketiyle, cevap verenlerin hemen altında durur. Ekipte kaydı olan ya da "Bırak" ile kapatılmış ilanlar listeye hiç gelmez.'),
+      sec('Özel görev ver', null, 'Ekibe iş yalnız buradan gider. Filtreyi seç, "Ara"ya bas, listeyi gözden geçir, istemediğinin işaretini kaldır, kampanyaya ad ver ve "Ver"e bas. Verilen işler o kişinin İşlerim ekranında "Özel görev" etiketiyle, cevap verenlerin hemen altında durur. Ekipte kaydı olan ya da "Bırak" ile kapatılmış ilanlar listeye hiç gelmez.'),
       h('div', {cls:'card', style:'display:grid;gap:10px'}, [
         h('div', {cls:'t', text:'1. Kime?'}), kimeSel,
         h('div', {cls:'t', text:'2. Satılık mı, kiralık mı?'}), h('div', {cls:'seg'}, [segBtn('tur', 'Satılık', 'Satılık'), segBtn('tur', 'Kiralık', 'Kiralık')]),
@@ -1609,7 +1609,7 @@ function listeVer(){
         h('div', {cls:'t', text:'4. Mahalle (boş bırakırsan tüm ilçe; parantezde ekipte kaydı olmayan ilan sayısı)'}), mahKutu,
         h('div', {cls:'t', text:'5. Fiyat (milyon TL)'}), h('div', {cls:'acts', style:'flex-wrap:nowrap'}, [fMin, fMax]),
         h('div', {cls:'t', text:'6. Oda'}), h('div', {cls:'seg'}, ['1+1', '2+1', '3+1', '4+'].map(function(o){ return segBtn('odalar', o, o, true); })),
-        h('div', {cls:'t', text:'7. Kaç ilan (en çok 40) ve listenin adı'}), adet, kmp,
+        h('div', {cls:'t', text:'7. Kaç ilan (en çok 40) ve görevin adı'}), adet, kmp,
         h('div', {cls:'acts'}, [h('button', {cls:'pri', type:'button', text:'Ara', onclick:onizle})]),
         otoSat, otoBtn]),
       sonucKutu);
@@ -1714,7 +1714,7 @@ function basla(){
 }
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Liste ver (ekibe özel liste)'] : null, ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
+  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
     ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {
@@ -1763,7 +1763,7 @@ var KILAVUZ_UYE = [
   ['Ekranlar ve menü', [
     'Alttaki çubukta üç ekran var: İŞLERİM, İLAN BUL, HAREKET GEÇMİŞİ. Sağ üstte ☰ Menü: Kullanım kılavuzu, Sayfayı yenile, Çıkış.',
     'İŞLERİM: sana verilen her iş burada, bitene kadar burada kalır. Üç sekme: BUGÜN (bugün yapacakların, en çok 20 iş), BEKLEYEN (sırası henüz gelmeyenler ve tarih bekleyenler), BİTEN (kapananlar, 30 gün).',
-    'BUGÜN sırası hep aynıdır: 1) Cevap verenler 2) Özkan\'ın verdiği "Özel liste" işleri 3) Takip günü gelenler, en çok geciken önce 4) Yeni işler, satıcı derecesi A+ → A → B+ → B, aynı derecede telefonu olan önce. Yukarıdan aşağı git.',
+    'BUGÜN sırası hep aynıdır: 1) Cevap verenler 2) Özkan\'ın verdiği "Özel görev" işleri 3) Takip günü gelenler, en çok geciken önce 4) Yeni işler, satıcı derecesi A+ → A → B+ → B, aynı derecede telefonu olan önce. Yukarıdan aşağı git.',
     'İŞLERİM\'in en üstündeki "İlanı bul" kutusu: ilan numarası, mahalle, isim ya da telefonun son 4 hanesini yaz, Ara\'ya bas. Bütün işlerinde arar.',
     'İLAN BUL: sana verilmemiş bir ilanı numarasıyla ya da linkiyle bulup bilgilerine bakarsın.',
     'HAREKET GEÇMİŞİ: ekibin kime ne yazdığı, kim cevap verdi. En üstteki "Bildirimleri aç" düğmesi buradadır.']],
@@ -1805,7 +1805,10 @@ var KILAVUZ_OZKAN = [
     'Kaynak RE/MAX\'in son 12 ayda gerçekleşen satışları, bugüne endekslenir. Hesap net m² üzerinden yapılır.',
     'Sıra: 1) aynı sitede 3+ satış varsa yalnız onlar. 2) Yoksa eş segment: önce aynı mahalle, yetmezse fiyat seviyesi ±%20 olan komşu mahalle; site↔site, yaş ±5, oda aynı (yetmezse ±1), net m² ±%30. Aynı siteden 1–2 satış varsa %50 ağırlık alır. 3) O da yoksa mahalle segmenti (0–10 / 11–20 / 21+ yaş × site/apartman).',
     'Aralık: önerilen fiyatın ±%5\'i. Emsaller birbirinden çok uzaksa (üst/alt > 1,35) güven bir kademe düşer ve "KONTROL ET: emsaller dağınık" uyarısı çıkar. 3\'ten az emsal: "GÜVEN DÜŞÜK", rakam yok.',
-    'Yalnız ilana özgü düzeltme: kat irtifaklı ×0,95, tadilat ihtiyacı ×0,925, tadilatlı ×1,04, kiracılı ×0,925. Kat (yüksek kat / bahçe) düzeltmesi henüz yok.',
+    'Satılık ve kiralık aynı kuralla değerlenir (kiralıkta RE/MAX gerçekleşen kiralamaları). Emsaller ara kata çekilir (bahçe/giriş ×0,90, bodrum ×0,85, üst katlar +%0,3/kat); küçük daire m² başına daha pahalı olduğu için büyüklük farkı düzeltilir; yaş farkı yılda %2 yıpranmayla düzeltilir (ilk 3 yıl yok, en çok ±%15; Büyükduman). Kiralıkta eşyalı emsal %15 düşülür.',
+    'Emsal yetmezse: 4) ilçedeki benzer siteler, mahalle fiyat seviyesi farkı kadar düzeltilerek; o da yoksa 5) mahallenin kira çarpanı (birim satış ÷ birim kira) ile kiradan değer ya da değerden kira.',
+    'Yalnız ilana özgü düzeltme: kat irtifaklı ×0,95, tadilat ihtiyacı ×0,925, tadilatlı ×1,04, kiracılı ×0,925 (satılıkta).',
+    'Geçmiş test (01.12): satışta 215 işlemin 210\'una rakam, ortalama hata %17; kirada 200 işlemin 197\'sine rakam, ortalama hata %14. Hedef %12\'nin altı.',
     'Fizbot öneriye karışmaz; yalnız %20\'den fazla fark varsa "KONTROL ET" uyarısı çıkarır.']],
   ['Puanlar', [
     'Fırsat puanı 50\'den başlar: fiyat konumu ±25, kullanım, kat, bina yaşı, bölge, yayın süresi, fiyat düşüşü, FSBO +10. Kartta "Neden?"e bas.',

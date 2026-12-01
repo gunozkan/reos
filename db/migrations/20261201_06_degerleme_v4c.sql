@@ -1,0 +1,6 @@
+-- 01.12.2026 akşam: değerleme v4c
+-- private.v4_emsal (RE/MAX satış+kiralama temiz kopya, private.v4_emsal_yenile() ile ekle/güncelle), private.v4_seviye (mahalle birim fiyat medyanı)
+-- private.kira_endeks (ilçe çeyrek kira endeksi), private.m_tl (M / bin biçimi)
+-- private.deger_v4c(town, mah, hay, site, rooms, gross, net, age, asof, excl, op 'Satılık'|'Kiralık', floor): kat, büyüklük esnekliği (kira 0,5 / satış 0,2), yıpranma %2 (±%15), eşyalı %15, halka a/b/c/c2/d
+-- private.deger_v4_hesapla: v4c + kira çarpanı yedeği (halka 'k'); deger_v4_l önbellek sürüm 'v4c'; app.yorum aralık yuvarlaması kirada 1.000
+-- Yedekler: private.fn_backup tag 'v4b_once_20261201', 'v4c_once_20261201'. Testler: private.backtest_20261126 (satış), private.bt_kira_20261201 (kira)
