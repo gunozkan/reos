@@ -3,6 +3,13 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01g · etiket `s2026.12.01g`
+- Telefonu olan her kartta "Sahip: ad · numara" satırı (ad CRM'den ya da ilandan). ARA yoksa ARA + WhatsApp; ilan kalkmışsa hazır "Sattınız mı, ara mı verdiniz?" mesajı. (Kalkmış ilanlarda telefon görünmüyordu: hata.)
+- Değerleme aralığı önerilenin ±%5'i. Emsaller dağınıksa (üst/alt > 1,35) güven bir kademe düşer, "KONTROL ET: emsaller dağınık".
+- Emsal satırında ofis ve danışman (danışman CRM'de kayıtlıysa telefonu).
+- B2: BUGÜN sabit sıra: cevap verenler → Özel liste → takibi gelenler (en çok geciken önce) → yeni işler (satıcı A+ → C, telefonu olan önce). Kişi başı en çok 20; fazlası BEKLEYEN'de.
+- "Kampanya" adı "Özel liste" oldu. Kılavuz güncellendi.
+
 ## 01.12.2026 · s2026.12.01f · etiket `s2026.12.01f`
 - "Liste ver" (Özkan): ☰ Menü ve Ekip ekranında. Kime + Satılık/Kiralık + ilçe + mahalle (ekipte kaydı olmayan ilan sayısıyla) + fiyat + oda + adet + kampanya adı → önizleme (önerilen fiyat, satıcı derecesi, telefon, puan; C dereceli işaretsiz) → "N ilanı X'e ver". Verilen işler kişinin İşlerim ekranında "Kampanya: …" etiketiyle en üstte; bildirim + hazır WhatsApp mesajı. Seçilen filtre sayfa yenilenince korunur.
 - Otomatik doldurma KAPALI (Liste ver ekranından açılıp kapanır). Ekipte kaydı olan ya da "Bırak" ile kapatılan ilan listeye gelmez.

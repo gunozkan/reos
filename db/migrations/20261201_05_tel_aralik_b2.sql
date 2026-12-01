@@ -1,0 +1,5 @@
+-- 01.12.2026: is_kart 'ad' (pipeline.owner_name → contacts.full_name (phone_norm) → listings.contact_name → sahibinden ilan_sahibi)
+-- deger_v4: emsallerde 'danisman' (remax_listings.agent); deger_v4_hesapla: alt/ust = öneri ±%5, alt_ham/ust_ham saklanır, dağınık emsalde güven yüksek→orta + uyarı
+-- reos_emsal_liste: 'danisman_tel' (contacts.full_name eşleşmesi). deger_cache temizlendi ve yeniden dolduruldu.
+-- reos_islerim B2: sıra cevap(0) → Özel liste(1) → takip(2) → yeni(3; seller_grade A+..C, telefon) ; kişi başı 20 (_is_sira geçici tablo)
+-- Yedekler: private.fn_backup tag 'kart_tel_once_20261201', 'aralik5_once_20261201', 'b2_once_20261201'.
