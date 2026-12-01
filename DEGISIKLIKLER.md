@@ -3,6 +3,14 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 02.12.2026 · s2026.12.02d · etiket `s2026.12.02d`
+- Sade kart (Özkan 02.12): "Sahibi:" yok, ekip üyesinin adı; ekipteki iş Özkan'ı bekliyorsa tek etiket "Özkan bekleniyor" (üyede "Özkan'a geçti"). "SENİ BEKLİYOR", "N GÜN GECİKTİ", "BUGÜN" bantları kalktı (renk + üst satır); bant yalnız MS cevap verdiğinde. Mülk sahibi her yerde "MS". "Son temas", "İlan sahibi", ayrı satış baskısı bandı, "İLAN KALKTI" / "fiyatı düştü" çipleri kalktı; gün + baskı tek satır. Bırak, Özkan'a sor / yaz, Değerle, İşi ver, Yeniden aç → "Diğer işlemler".
+- "Ayrıntı: öneri ve tarihçe": tek Tarihçe tablosu (Zaman · Kim · Ne oldu); temas kayıtları ile aşama/atama kayıtları birleşir, aynı olay bir kez yazılır; çipler, "Sonraki adım", ikinci tablo ve Notlar kalktı. İş başkasına verildiyse eski Claude önerisi gösterilmez. Öneri sınırı 600 → 2000 karakter (app.ai_yaz).
+- Bırak: üstte "Bırakma, başkasına ver" (Özkan: Arzu'ya / Sevilay'a ver; ekip: Özkan'a geri ver). Yeni "Kendisi satacak (emlakçı istemiyor, sözleşmeye yanaşmıyor)": kapanır; 60 gün sonra hâlâ yayındaysa ya da fiyat %10 düşerse bir kez geri gelir (huni_bakim 1c). "Ne oldu? → Emlakçı istemiyor" da aynı kurala bağlandı (eskiden kalıcıydı).
+- Site adı: sahibinden'in "Belirtilmemiş" değeri site adı sayılmaz (tetikleyici trg_site_adi; 71 kayıt temizlendi). Site yoksa kart ve mesajlar mahalle + m² kullanır ("Şerifali'deki 140 m² 3+1 ilanınız").
+- Eski sonuç kutusu: ARA'dan sonra sonuçsuz kapanmaz; "Arandı (sonuç girilmedi)" kaydı yok. Kapat → "Açmadı" (kaydedilir) ya da "Aramadım, kapat".
+- Veritabanı (01.12 gece): ilan yaşı ilan tarihinden canlı hesaplanır (trg_ilan_yasi + gece görevi ilan-yasi); "İşi ver" ekibe geçen işte "Özkan'da" durumunu sıfırlar.
+
 ## 02.12.2026 · s2026.12.02c · etiket `s2026.12.02c`
 - RE/MAX danışman telefonları: eklenti v4.11.0 (remax.js) Pazaryeri kayıtlarındaki telefon/GSM alanlarını 'Contact' olarak gönderir; ingest_remax bunları private.remax_danisman'a yazar; emsal satırında danışman telefonu önce buradan, yoksa CRM rehberinden. Özkan Gün (agent 33676) eklendi; kendi satışlarında "(sen)". Yedek: fizbot-crm-eklenti\remax.v4.10.1.yedek.js, manifest.v4.10.1.yedek.json.
 

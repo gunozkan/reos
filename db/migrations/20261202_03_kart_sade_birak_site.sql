@@ -1,0 +1,7 @@
+-- 01.12 gece – 02.12: Supabase'e doğrudan uygulanan göçler (tam SQL: supabase_migrations.schema_migrations, aynı adlarla)
+--  ilan_yasi_canli_hesap            : days_on_market = (removed_at|bugün) − published_at; tetikleyici trg_ilan_yasi + cron 'ilan-yasi' 01:30 UTC (private.ilan_yasi_tazele)
+--  reos_ata_durum_sifirla           : ekibe verilen işte 'liderde' → temas/atandi, takip bugün, ai_at null   (yedek fn_backup 'oncesi_ata_durum_20261201')
+--  kart_sade_oneri_tarihce          : app.ai_yaz 600 → 2000 karakter; reos_gecmis 'ai_at','atandi_at','ts' alanları   (yedek 'kart_sade_once_20261202')
+--  birak_kendisi_satacak_ve_site_adi: is_gecis 'birak_kendi' + 'istemiyor' → birak='kendi'; huni_bakim 1c (60 gün / fiyat %10 → bir kez geri);
+--                                     birakilmis_ev 'kendi' 60 gün; trg_site_adi ("Belirtilmemiş" → null)   (yedek 'birak_kendi_once_20261202')
+-- Geri alma: private.fn_backup'tan ilgili etiketin def'i çalıştırılır.

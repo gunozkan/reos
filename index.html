@@ -368,7 +368,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.02c';
+var SURUM = '2026.12.02d';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -440,13 +440,23 @@ function kaydetAc(ref, baslik, phone, name, tur){
   document.getElementById('ksave').disabled = false;
   try { dlg.showModal(); } catch(e) { dlg.setAttribute('open', ''); }
 }
-document.getElementById('kclose').addEventListener('click', function(){ dlg.close(); });
-/* ARA'ya basılıp sonuç girilmeden kutu kapatılırsa arama yine de kaydolur (Pano'da görünsün diye). */
-dlg.addEventListener('close', function(){
-  var c = curRef; if (!c || !c.arama || c.kaydedildi) return; c.kaydedildi = true;
-  rpc('reos_kaydet', {p:{ref:c.ref, phone:c.phone || undefined, name:c.name || undefined, summary:'Arandı (sonuç girilmedi)', channel:'arama', sonuc:'ulasilamadi', tur:c.tur}})
-    .then(function(){ if (['#pano','#takip','#sevilay'].indexOf(location.hash) >= 0) route(); }).catch(function(){});
-});
+/* 02.12 Özkan: ARA'dan sonra kutu sonuçsuz kapanmaz; "Arandı (sonuç girilmedi)" kaydı artık yok.
+   Kapat'a basılınca iki net seçenek: "Açmadı" (kaydedilir, deneme sayılır) ya da "Aramadım" (hiçbir şey kaydedilmez). */
+function aramaKapat(ev){
+  var c = curRef;
+  if (!c || !c.arama || c.kaydedildi) { dlg.close(); return; }
+  if (ev) ev.preventDefault();
+  var kres = document.getElementById('kres');
+  var acmadi = h('button', {type:'button', cls:'pri', text:'Açmadı'}), aramadim = h('button', {type:'button', text:'Aramadım, kapat'});
+  acmadi.addEventListener('click', function(){ acmadi.disabled = aramadim.disabled = true; c.kaydedildi = true;
+    rpc('reos_kaydet', {p:{ref:c.ref, phone:c.phone || undefined, name:c.name || undefined, summary:'Aradım, açmadı', channel:'arama', sonuc:'ulasilamadi', tur:c.tur}})
+      .then(function(){ dlg.close(); if (['#pano','#takip','#sevilay'].indexOf(location.hash) >= 0) route(); })
+      .catch(function(e){ kres.textContent = e.message; acmadi.disabled = aramadim.disabled = false; c.kaydedildi = false; }); });
+  aramadim.addEventListener('click', function(){ c.kaydedildi = true; dlg.close(); });
+  kres.replaceChildren(h('b', {text:'Aradıysan sonucu kaydet. Konuştuysan yukarıda ne dediğini yaz ve Kaydet\'e bas.'}), h('div', {cls:'acts'}, [acmadi, aramadim]));
+}
+document.getElementById('kclose').addEventListener('click', aramaKapat);
+dlg.addEventListener('cancel', aramaKapat);
 document.getElementById('kform').addEventListener('submit', function(ev){
   ev.preventDefault();
   var p = {ref: curRef.ref, phone: curRef.phone, name: curRef.name,
@@ -787,9 +797,9 @@ function deki(w){
 }
 function gunSonra(n){ var d = new Date(Date.now() + n * 864e5 + 3 * 36e5); return d.toISOString().slice(0, 10); }
 function mah(m){ return String(m || '').replace(/ Mahallesi$/i, ''); }
-function yerAdi(x){ return x.site ? x.site : mah(x.mahalle); }
+function yerAdi(x){ return siteAdi(x) || mah(x.mahalle); }
 function takipMesaj(x){
-  var kira = /kiral/i.test(x.tur || ''), yer = deki(yerAdi(x)), ilan = yer + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınız';
+  var kira = /kiral/i.test(x.tur || ''), ilan = ilanYer(x) + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınız';
   var ben = kimim();
   if (x.adim === 'ulasamadim') return fsboMesaj(x, true);
   if (x.adim === 'son_mesaj') return sonMesaj(x, true);
@@ -801,8 +811,8 @@ function takipMesaj(x){
 }
 var ADIM = {ulasamadim:['"aradım, ulaşamadım" mesajı', null], ara2:['başka saatte ARA', 'bad'], ikinci_mesaj:['2. mesaj', null], fiyat_dustu:['fiyatı düştü: yeni fırsat', 'warn'], ilan_kalkti:['ilan kalktı: sor', 'warn'], ara:['ARA (mesaja dönmedi)', 'bad'], birak:['5 deneme: 30 gün beklemeye al', null]};
 function aliciMesaj(x){
-  var kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
-  return kimim().giris + deki(yer) + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınızı gördüm. Bu bölgede bütçesi uygun, aktif olarak ' + (kira ? 'ev arayan kiracı adayımız' : 'ev arayan alıcımız') + ' var. Daireyi onlara gösterebilmemiz için kısaca görüşebilir miyiz?';
+  var kira = /kiral/i.test(x.tur || '');
+  return kimim().giris + ilanYer(x) + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınızı gördüm. Bu bölgede bütçesi uygun, aktif olarak ' + (kira ? 'ev arayan kiracı adayımız' : 'ev arayan alıcımız') + ' var. Daireyi onlara gösterebilmemiz için kısaca görüşebilir miyiz?';
 }
 function aliciKutu(x, lider){
   if (!x.alici_sayi || x.durum === 'kapandi') return null;
@@ -811,22 +821,25 @@ function aliciKutu(x, lider){
   return h('div', {cls:'kural', style:'display:grid;gap:6px'}, [
     h('b', {text:'Bu ilana uyan ' + x.alici_sayi + ' ' + (kira ? 'kiracı adayı' : 'alıcı') + ' var (bütçe, bölge ve oda uyuyor).'}),
     lider && (x.alicilar || []).length ? h('div', {cls:'m', text:x.alicilar.map(function(a){ return a.kisi + (a.butce ? ' (bütçe ' + (isNaN(+a.butce) ? a.butce : tl(+a.butce)) + ')' : '') + (a.puan ? ' · uyum ' + a.puan : ''); }).join(' · ')}) : null,
-    h('div', {cls:'m', text:'Sahibe ilk mesajda bunu söyle: en güçlü açılış budur.'}),
+    h('div', {cls:'m', text:'MS\'ye ilk mesajda bunu söyle: en güçlü açılış budur.'}),
     h('div', {cls:'acts'}, [b])]);
 }
+/* 02.12 Özkan: site adı varsa site; yoksa ("Belirtilmemiş", site dışı, bilinmiyor) mahalle + m². "Belirtilmemiş" hiçbir yerde yazılmaz. */
+function siteAdi(x){ var s = String(x.site || '').trim(); return /^(belirtilmemi[şs]|-)?$/i.test(s) ? '' : s; }
+function ilanYer(x){ var s = siteAdi(x); return s ? deki(s) + ' ' + (x.oda || '') : deki(mah(x.mahalle)) + ' ' + [x.m2 ? x.m2 + ' m²' : '', x.oda || ''].filter(Boolean).join(' '); }
 function fsboMesaj(x, arandi){
   /* 1. mesaj. arandi: az önce aranıp ulaşılamadıysa */
-  var ben = kimim(), kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
+  var ben = kimim(), kira = /kiral/i.test(x.tur || '');
   var giris = ben.giris + (arandi ? 'Az önce sizi aradım, ulaşamadım. ' : '');
   if (x.emlakci_istemez) return giris + 'İlanınızda emlakçıyla çalışmak istemediğinizi gördüm, saygı duyuyorum. Yalnızca şunu sormak istedim: ' + (kira ? 'hızlı kiralamak mı, iyi kira mı' : 'hızlı satmak mı, iyi fiyat mı') + ', sizin için hangisi daha önemli?';
-  return giris + deki(yer) + ' ' + (x.oda || '') + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınızı gördüm. ' +
+  return giris + ilanYer(x) + ' ' + (kira ? 'kiralık' : 'satılık') + ' ilanınızı gördüm. ' +
     (kira ? 'Bölgedeki gerçekleşen kiralamaları yakından takip ediyoruz; bugünkü piyasada kiralar çoğu zaman ilan fiyatlarının altında kapanıyor. '
           : 'Bölgedeki gerçekleşen satışları tapu verileriyle birlikte takip ediyoruz; bugünkü piyasada satışlar çoğu zaman ilan fiyatlarının belirgin şekilde altında kapanıyor. ') +
     'Sizin için öncelik hangisi: ' + (kira ? 'hızlı kiralamak mı, iyi kira mı?' : 'hızlı satmak mı, iyi fiyat mı?');
 }
 function sonMesaj(x, arandi){
   /* son mesaj: Ön RPA'yı göndermez, teklif eder */
-  var kira = /kiral/i.test(x.tur || ''), yer = x.site ? x.site : mah(x.mahalle);
+  var kira = /kiral/i.test(x.tur || ''), yer = siteAdi(x) || mah(x.mahalle);
   return 'Merhaba, birkaç gün önce ' + (arandi ? 'aramış, mesaj da atmıştım' : 'yazmıştım') + '; görmemiş olabilirsiniz. Son bir şey sorayım: ' + deki(yer) +
     ' benzer evlerin son aylarda hangi fiyatlarla ve kaç günde ' + (kira ? 'kiralandığını' : 'satıldığını') + ' özetleyip göndermemi ister misiniz? İstemezseniz bir daha rahatsız etmem.';
 }
@@ -867,7 +880,7 @@ function yeniKart(x, i){
     card.replaceChildren.apply(card, [
       h('div', {cls:'row'}, [chip(String(i + 1)), chip(x.tur || 'Satılık'), x.gun != null ? chip(x.gun + ' gündür yayında') : null,
         x.eski_fiyat ? chip('fiyatı düştü', 'warn') : null, x.emlakci_istemez ? chip('emlakçı istemiyor: kibar bilgi teklifi', 'warn') : null, x.derece ? chip('satıcı ' + x.derece) : null]),
-      h('div', {cls:'t', text:[mah(x.mahalle), x.site, x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ')}),
+      h('div', {cls:'t', text:[mah(x.mahalle), siteAdi(x), x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ')}),
       x.fid ? (yeniFiyat[x.fid] = yeniFiyat[x.fid] || fiyatYeri()) : h('div', {cls:'price', text:(x.eski_fiyat ? tl(x.eski_fiyat) + ' → ' : '') + tl(x.fiyat)}),
       h('div', {cls:'msgbox', text:msg}),
       x.tel ? null : h('div', {cls:'m', text:'Telefon kayıtlı değil: ilanı aç, numarayı buraya yapıştır; WhatsApp düğmesi çıkar. Numara yoksa sahibinden\'den mesaj gönder.'}),
@@ -946,13 +959,13 @@ function takip(){
       h('div', {cls:'m', text:'Bugün ' + (say.bugun_yazilan || 0) + ' temas kaydedildi. Sıra: önce cevap verenler, sonra takip tarihi gelenler. Sonraki tarih ve adım sonuçtan otomatik doluyor.'})];
     if (!d.rows.length) out.push(empty(takipFiltre.ara ? 'Bu aramayla kayıt yok. İlan numarasını kontrol et; mesajı uygulamadan göndermediysen kayıt açılmamış olabilir: "Bugün aranacaklar"da ilanı bulup "Sahibinden\'den gönderdim"e bas.' : 'Bu filtrede kayıt yok.'));
     d.rows.forEach(function(x){
-      var adim = takipAdim(x), msg = adim && adim !== 'birak' ? takipMesaj({adim:adim, tur:x.tur, mahalle:x.mahalle, site:x.site, oda:x.oda}) : '';
+      var adim = takipAdim(x), msg = adim && adim !== 'birak' ? takipMesaj({adim:adim, tur:x.tur, mahalle:x.mahalle, site:siteAdi(x), oda:x.oda, m2:x.m2}) : '';
       var ref = x.id, gec = x.kalan != null && x.kalan < 0;
       var kids = [
         h('div', {cls:'row'}, [noChip(x.no), chip(x.kim, x.kim === 'Özkan' ? 'good' : null), chip(x.asama), x.cevap ? chip('CEVAP VERDİ', 'solid good') : null,
           x.ilan_kalkti ? chip('YAYINDAN KALKTI' + (x.kalkti_tarih ? ' ' + fmtDate(x.kalkti_tarih) : ''), 'solid bad') : null, x.eski_fiyat ? chip('fiyatı düştü', 'warn') : null,
           x.takip ? chip((gec ? 'gecikti ' : (x.kalan === 0 ? 'bugün ' : 'takip ')) + fmtDate(x.takip), gec ? 'bad' : (x.kalan === 0 ? 'warn' : null)) : null]),
-        h('div', {cls:'t', text:[mah(x.mahalle), x.site, x.oda].filter(Boolean).join(' · ') || x.baslik}),
+        h('div', {cls:'t', text:[mah(x.mahalle), siteAdi(x), x.oda].filter(Boolean).join(' · ') || x.baslik}),
         x.fid ? (takipFiyat[x.fid] = fiyatYeri()) : h('div', {cls:'price', text:tl(x.fiyat)}),
         h('div', {cls:'m', text:'Son temas ' + (x.son || '?') + (x.kanal ? ' · ' + x.kanal : '') + ' · ' + (x.deneme || 0) + ' deneme' + (x.ozet ? ' · "' + x.ozet + '"' : '')}),
         x.ilan_kalkti ? h('div', {cls:'m kalktiNot', text:'İlan yayında değil' + (x.tel ? ': linke gerek yok, telefondan sor (sattı mı, ara mı verdi).' : ' ve telefon yok: sahibinden mesaj kutusundaki eski yazışmadan yaz ya da numarayı ekle; ulaşılamıyorsa "Sonucu kaydet" ile kapat.')}) : null,
@@ -1117,23 +1130,47 @@ function gecmisPanel(id, baslik){
   det.addEventListener('toggle', function(){ if (!det.open || yuklendi) return; yuklendi = true;
     rpc('reos_gecmis', {p_id:id}).then(function(g){
       if (!g) { body.replaceChildren(empty('Kayıt bulunamadı.')); return; }
-      var k = [h('div', {cls:'row'}, [noChip(g.no), chip(g.kim), chip(g.asama), chip((g.deneme || 0) + ' deneme'), g.takip ? chip('takip ' + fmtDate(g.takip)) : null])];
-      if (g.adim) k.push(h('div', {cls:'m', text:'Sonraki adım: ' + g.adim}));
+      /* 02.12 Özkan: tek "Tarihçe" (Zaman · Kim · Ne oldu); çipler, "Sonraki adım", ikinci tablo ve Notlar tekrarı kaldırıldı */
+      var k = [];
       if (g.kayip_neden) k.push(h('div', {cls:'m', text:'Kayıp nedeni: ' + g.kayip_neden}));
-      if (g.ai) k.push(h('div', {cls:'ai', text:'Claude önerisi: ' + g.ai}));
-      k.push(h('div', {cls:'tw'}, [h('table', {cls:'em'}, [h('tr', null, ['Zaman','Kim','Kanal','Ne oldu'].map(function(t){ return h('th', {text:t}); }))].concat(
-        (g.olaylar || []).map(function(o){ return h('tr', null, [h('td', {text:o.t}), h('td', {text:o.kim}), h('td', {text:KANAL[o.kanal] || o.kanal || ''}), h('td', {text:o.not || ''})]); })))]));
-      var as = g.asamalar || [];
-      if (as.length) k.push(h('div', null, [h('div', {cls:'t', style:'font-size:14px', text:'Atama ve aşama geçmişi'}), h('div', {cls:'tw'}, [h('table', {cls:'em'}, [h('tr', null, ['Zaman','Kim yaptı','Ne oldu'].map(function(t){ return h('th', {text:t}); }))].concat(
-        as.map(function(z){ var atama = /^Atama:/.test(z.not || ''); return h('tr', null, [h('td', {text:z.t}), h('td', {text:z.kim || ''}),
-          h('td', {text:atama ? z.not.replace(/^Atama: /, 'İş verildi: ') : ((z.den ? z.den + ' → ' : '') + (z.e || '') + (z.not ? ' · ' + z.not : ''))})]); })))])]));
-      if (g.notlar) k.push(h('details', null, [h('summary', {cls:'m', text:'Notlar'}), h('div', {cls:'msgbox', text:g.notlar})]));
+      var aiEski = g.ai && g.atandi_at && (!g.ai_at || g.ai_at < g.atandi_at);
+      if (g.ai) k.push(h('div', {cls:'ai', text:aiEski ? 'Claude önerisi: iş ' + yonelme(g.kim) + ' verildi; yeni öneri hazırlanacak.' : 'Claude önerisi: ' + g.ai + (g.ai.length === 600 ? '…' : '')}));
+      var satir = tarihce(g);
+      k.push(h('div', {cls:'t', style:'font-size:14px', text:'Tarihçe'}));
+      k.push(satir.length ? h('div', {cls:'tw'}, [h('table', {cls:'em'}, [h('tr', null, ['Zaman','Kim','Ne oldu'].map(function(t){ return h('th', {text:t}); }))].concat(
+        satir.map(function(s){ return h('tr', null, [h('td', {text:s.t}), h('td', {text:s.kim || ''}), h('td', {text:s.ne})]); })))]) : empty('Henüz kayıt yok.'));
       body.replaceChildren.apply(body, k);
     }).catch(function(e){ body.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
   });
   return det;
 }
 function noChip(no){ return null; } /* ilan no artık yalnız kopyala düğmesinde */
+/* 02.12: temas kayıtları (interactions) + durum/atama kayıtları (pipeline_history) tek listede; aynı olay iki kez yazılmaz */
+var DURUM_ADI = {atandi:'Atandı', temas:'Temas', cevap:'Cevap geldi', liderde:'Özkan\'a geçti', randevu:'Randevu', yetki:'Yetki alındı', beklemede:'Beklemeye alındı', kapandi:'Kapandı',
+  Aday:'Aday', Temas:'Temas', 'Görüşme':'Görüşme', Yetki:'Yetki', Beklemede:'Beklemede', 'Kayıp':'Kayıp'};
+var ADIM_ADI = {olumlu:'olumlu', alici_getir:'alıcı getir', gorusme:'görüşme', fiyat:'fiyat soruyor', ozet:'özet istedi', cevap:'', konustu:'konuştu', acmadi:'açmadı', mesaj:'', not:''};
+function msYaz(t){ return String(t || '').replace(/\bSahip\b/g, 'MS'); }
+function tarihce(g){
+  var as = (g.asamalar || []).map(function(z){
+    var not = z.not || '', ne;
+    if (/^Atama:/.test(not)) ne = 'İş verildi: ' + not.replace(/^Atama:\s*/, '');
+    else {
+      var m = /^([a-z_]+)(?::\s*|$)/.exec(not), kod = m ? m[1] : null;
+      if (kod && kod in ADIM_ADI) not = (ADIM_ADI[kod] ? ADIM_ADI[kod] + (not.length > m[0].length ? ': ' : '') : '') + not.slice(m[0].length);
+      var degisti = z.e && z.e !== z.den ? (DURUM_ADI[z.e] || z.e) : '';
+      ne = [degisti, msYaz(not)].filter(Boolean).join(': ');
+    }
+    return {ts:z.ts, t:z.t, kim:z.kim, ne:ne, kaynak:'a'};
+  });
+  var ol = [];
+  (g.olaylar || []).forEach(function(o){
+    var kanal = KANAL[o.kanal] || o.kanal || '', esi = null;
+    as.forEach(function(a){ if (!esi && a.kim === o.kim && Math.abs(new Date(a.ts) - new Date(o.ts)) <= 180000) esi = a; });
+    if (esi) { if (kanal && esi.ne.indexOf('(' + kanal + ')') < 0) esi.ne = esi.ne.replace(/^([^:]*)/, '$1 (' + kanal + ')'); return; }
+    ol.push({ts:o.ts, t:o.t, kim:o.kim, ne:(kanal ? kanal + ': ' : '') + msYaz(o.not || ''), kaynak:'o'});
+  });
+  return as.concat(ol).sort(function(a, b){ return new Date(b.ts) - new Date(a.ts); });
+}
 function ataSec(id, sahip, no, baslik, slot, onDone){
   if (ROL !== 'ozkan' || !EKIP.length) return null;
   var sel = h('select', {'aria-label':'İşi ver', style:'width:auto'}, [h('option', {value:'', text:'İşi ver' + (sahip ? ' (şu an ' + sahip + ')' : '')})].concat(
@@ -1308,7 +1345,7 @@ function isHareket(x, olay, not, ek){
 
 var SONUC_UYE = [['acmadi','Ulaşamadım (açmadı / cevap yok)'], ['gorusmek','Görüşmek istiyor → Özkan','pri'], ['ozet','Özet / bilgi istedi (Ön RPA)','pri'],
   ['alici_getir','"Müşteri getirin" diyor → Özkan','pri'], ['fiyat_soruyor','Fiyat / pazarlık soruyor → Özkan','pri'], ['dusunecek','Düşünecek / sonra ara'],
-  ['istemiyor','Emlakçı istemiyor'], ['satti','Sattı / kiraladı'], ['yanlis','Yanlış numara'], ['kalkti','İlan kalkmış']];
+  ['istemiyor','Emlakçı istemiyor / kendisi satacak'], ['satti','Sattı / kiraladı'], ['yanlis','Yanlış numara'], ['kalkti','İlan kalkmış']];
 var SONUC_KURAL = [['satti', /satt[ıi]m|satt[ıi]k|sat[ıi]ld[ıi]|kiralad[ıi]m|kiraland[ıi]|kiraya verd/],
   ['istemiyor', /istemiyorum|emlak[çc][ıi] istem|aramay[ıi]n|rahats[ıi]z etmey|ilgilenmiyorum/], ['yanlis', /yanl[ıi][şs] numara|tan[ıi]m[ıi]yor/],
   ['alici_getir', /m[üu][şs]teri|al[ıi]c[ıi]|getirin|getirirsen/], ['fiyat_soruyor', /ka[çc]a|ka[çc] para|ne kadar|fiyat|pazarl[ıi]k|indirim/],
@@ -1367,7 +1404,8 @@ function neOldu(x, kutu, yenile){
   if (x.sahip_dedi && x.durum === 'cevap') { not.value = x.sahip_dedi; oner(); }
 }
 var BIRAK = [['birak_fiyat','Fiyat olmaz','Kapanır. Fiyat %10 ya da daha fazla düşerse bir kez geri gelir.'],
-  ['birak_ters','Sahibi ters / konuşulmaz','Kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.'],
+  ['birak_kendi','Kendisi satacak (emlakçı istemiyor, sözleşmeye yanaşmıyor)','Kapanır. 60 gün sonra ilan hâlâ yayındaysa ya da fiyat %10 düşerse bir kez geri gelir.'],
+  ['birak_ters','MS ters / konuşulmaz','Kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.'],
   ['birak_uygun','Bize uygun değil (bölge, tip, kalite)','Kalıcı kapanır. Aynı ev bir daha listeye girmez.'],
   ['kalkti','İlan kalktı','Kapanır. Aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.']];
 function birakSec(x, kutu, yenile){
@@ -1386,13 +1424,26 @@ function birakSec(x, kutu, yenile){
     });
     return d;
   });
+  /* 02.12 Özkan: önce el değiştirme seçeneği: Özkan ekipten birine verir, ekip Özkan'a geri verir */
+  var verAcs = [];
+  if (!uyeMi()) EKIP.filter(function(e){ return e.ad !== 'Özkan' && e.ad !== x.sahip; }).forEach(function(e){
+    var b = h('button', {text:yonelme(e.ad) + ' ver'});
+    b.addEventListener('click', function(){ [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
+      rpc('reos_ata', {p_id:x.id, p_kime:e.ad}).then(function(r){ if (!r || !r.ok) { sonuc.textContent = (r && r.neden) || 'Verilemedi'; [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = false; }); return; }
+        sonuc.textContent = '✓ ' + yonelme(e.ad) + ' verildi.'; setTimeout(yenile, 900); }).catch(function(er){ sonuc.textContent = er.message; }); });
+    verAcs.push(b); });
+  else if (x.durum !== 'liderde') { var gb = h('button', {text:'Özkan\'a geri ver'});
+    gb.addEventListener('click', function(){ [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
+      isHareket(x, 'devret', not.value.trim() || 'Bende yürümedi, Özkan\'a geri verdim').then(function(r){ sonuc.textContent = r.ok ? '✓ Özkan\'a geri verildi.' : (r.neden || 'Verilemedi'); setTimeout(yenile, 900); }); });
+    verAcs.push(gb); }
   kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:8px'}, [
+    verAcs.length ? h('div', {cls:'t', text:'Bırakma, başkasına ver'}) : null, verAcs.length ? h('div', {cls:'acts'}, verAcs) : null,
     h('div', {cls:'t', text:'Bu işi bırak: neden?'}), not, h('div', {style:'display:grid;gap:6px'}, butonlar),
     h('button', {text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }}), sonuc]));
 }
 function telYaz(p){ var d = digits(p); return d ? '0' + d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6,8) + ' ' + d.slice(8) : ''; }
-function kalktiMesaj(x){ return kimim().giris + [mah(x.mahalle), x.oda].filter(Boolean).join(' ') + ' ilanınızı yayında göremedim. Sattınız mı, yoksa bir süre ara mı verdiniz? Ara verdiyseniz uygun bir zamanda kısaca görüşebiliriz.'; }
-function isBaslik(x){ return [mah(x.mahalle), x.site, x.oda].filter(Boolean).join(' ') + (x.no ? ' (ilan ' + x.no + ')' : ''); }
+function kalktiMesaj(x){ return kimim().giris + ilanYer(x) + ' ilanınızı yayında göremedim. Sattınız mı, yoksa bir süre ara mı verdiniz? Ara verdiyseniz uygun bir zamanda kısaca görüşebiliriz.'; }
+function isBaslik(x){ return [mah(x.mahalle), siteAdi(x), x.oda].filter(Boolean).join(' ') + (x.no ? ' (ilan ' + x.no + ')' : ''); }
 
 function ozetGoster(kutu, r){
   var cp = h('button', {text:'Özeti kopyala'}); cp.addEventListener('click', function(){ kopyala(r.metin, cp); });
@@ -1406,18 +1457,19 @@ function ozetGoster(kutu, r){
 function aciliyet(x){
   if (x.durum === 'kapandi') return ['u-kapali', null];
   if (x.durum === 'yetki' || x.durum === 'randevu') return ['u-yesil', null];
-  if (x.durum === 'liderde') return [uyeMi() ? 'u-yesil' : 'u-kirmizi', uyeMi() ? ['yesil', 'Özkan\'a geçti: o arayacak'] : ['kirmizi', 'SENİ BEKLİYOR: bugün ara, randevu al']];
-  if (x.durum === 'cevap') return ['u-kirmizi', ['kirmizi', 'SAHİP CEVAP VERDİ: ne dediğini işaretle']];
-  if (x.gecikme > 0 && ['temas','beklemede','atandi'].indexOf(x.durum) >= 0) return ['u-kirmizi', ['kirmizi', x.gecikme + ' GÜN GECİKTİ']];
-  if (x.durum === 'atandi' || x.gecikme === 0) return ['u-turuncu', ['turuncu', 'BUGÜN']];
+  /* 02.12 Özkan: kart rengi + üst satır yeter; bant yalnız MS cevap verdiğinde (yapılacak iş var) */
+  if (x.durum === 'liderde') return [uyeMi() ? 'u-yesil' : 'u-kirmizi', null];
+  if (x.durum === 'cevap') return ['u-kirmizi', ['kirmizi', 'MS CEVAP VERDİ: ne dediğini işaretle']];
+  if (x.gecikme > 0 && ['temas','beklemede','atandi'].indexOf(x.durum) >= 0) return ['u-kirmizi', null];
+  if (x.durum === 'atandi' || x.gecikme === 0) return ['u-turuncu', null];
   if (x.gecikme === -1) return ['u-sari', null];
   return ['u-gri', null];
 }
 function isKart(x, yenile, fiyatYer){
   var kod = (x.sonraki || {}).kod, kutu = h('div'), lider = !uyeMi(), ac = aciliyet(x);
-  var baslik = [mah(x.mahalle), x.site, x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ') || ('Kayıt ' + x.id);
+  var baslik = [mah(x.mahalle), siteAdi(x), x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ') || ('Kayıt ' + x.id);
   var gec = x.gecikme > 0 && ['temas','beklemede','liderde'].indexOf(x.durum) >= 0;
-  var bilgi = {mahalle:x.mahalle, site:x.site, oda:x.oda, tur:x.tur, emlakci_istemez:x.emlakci_istemez, eski_fiyat:(x.ilk_fiyat && x.fiyat < x.ilk_fiyat) ? x.ilk_fiyat : null};
+  var bilgi = {mahalle:x.mahalle, site:siteAdi(x), oda:x.oda, m2:x.m2, tur:x.tur, emlakci_istemez:x.emlakci_istemez, eski_fiyat:(x.ilk_fiyat && x.fiyat < x.ilk_fiyat) ? x.ilk_fiyat : null};
   var ana = [], smetin = null;
   function araBtn(){ if (!x.tel) return null; var a = h('a', {cls:'btn ara', href:'tel:+90' + digits(x.tel), text:'ARA'}); a.addEventListener('click', function(){ setTimeout(function(){ neOldu(x, kutu, yenile); }, 900); }); return a; }
   function mesajBtn(metin, etiket){ if (!x.tel || !metin) return null;
@@ -1458,9 +1510,9 @@ function isKart(x, yenile, fiyatYer){
       if (x.yayinda === false) kAcs.push(mesajBtn(kalktiMesaj(x), 'WhatsApp: "Sattınız mı?"'));
       else if (x.mesaj_serbest) kAcs.push(h('a', {cls:'btn', href:waLink(x.tel), target:'_blank', rel:'noopener', text:'WhatsApp'}));
     }
-    kisiSatir = h('div', {cls:'kisi'}, [h('div', {style:'font-weight:700', text:'Sahip: ' + (x.ad || 'adı kayıtlı değil') + ' · ' + telYaz(x.tel)}),
+    kisiSatir = h('div', {cls:'kisi'}, [h('div', {style:'font-weight:700', text:'MS: ' + (x.ad || 'adı kayıtlı değil') + ' · ' + telYaz(x.tel)}),
       kAcs.filter(Boolean).length ? h('div', {cls:'acts'}, kAcs.filter(Boolean)) : null]);
-  }
+  } else if (x.ad) kisiSatir = h('div', {cls:'kisi'}, [h('div', {style:'font-weight:700', text:'MS: ' + x.ad})]);
   /* Hazır mesaj her zaman görünür: kopyala, numarayı kopyala, WhatsApp'ta gönder (Sevilay'ın sevdiği akış) */
   var hazirMetin = kod === 'ilk' && x.tel ? fsboMesaj(bilgi) : (kod === 'ulasamadim' ? fsboMesaj(bilgi, true) : (kod === 'son_mesaj' ? sonMesaj(bilgi, true) : (kod === 'sahibinden' ? smetin : null)));
   var mesajKutusu = null;
@@ -1482,10 +1534,17 @@ function isKart(x, yenile, fiyatYer){
   var birakBtn = h('button', {cls:'birak', text:'Bırak'}); birakBtn.addEventListener('click', function(){ birakSec(x, kutu, yenile); });
   var geriBtn = null;
   if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
-  var ust = [lider ? chip('Sahibi: ' + (x.sahip || '?'), 'sahip') : null,
-    chip(x.durum_ad, DURUM_RENK[x.durum]), x.kampanya && x.durum !== 'kapandi' ? chip('Özel görev: ' + x.kampanya, 'solid') : null, x.deneme ? chip('Deneme: ' + x.deneme) : null,
-    x.takip && x.durum !== 'kapandi' ? chip('Sonraki takip: ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null,
-    x.yayinda === false ? chip('İLAN KALKTI', 'solid bad') : null, bilgi.eski_fiyat ? chip('fiyatı düştü', 'warn') : null];
+  /* 02.12 Özkan: "Sahibi:" kelimesi yok, ekipteki kişinin adı; ekipteki iş Özkan'ı bekliyorsa tek etiket "Özkan bekleniyor" */
+  var ekiptenOzkana = x.durum === 'liderde' && x.sahip && x.sahip !== 'Özkan';
+  var durumYazi = ekiptenOzkana ? (lider ? 'Özkan bekleniyor' : 'Özkan\'a geçti: o arayacak') : x.durum_ad;
+  var ust = [lider && x.sahip ? chip(x.sahip, 'sahip') : null,
+    chip(durumYazi, DURUM_RENK[x.durum]), x.kampanya && x.durum !== 'kapandi' ? chip('Özel görev: ' + x.kampanya, 'solid') : null, x.deneme ? chip(x.deneme + ' deneme') : null,
+    x.takip && x.durum !== 'kapandi' ? chip('takip ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null];
+  var msDedi = x.sahip_dedi ? String(x.sahip_dedi).replace(/^Sahip\s*/, '') : '';
+  var meta = [x.gun != null ? x.gun + ' gündür yayında' : '', (x.baski ? String(x.baski).replace(/(\d),(?=\d{3})/g, '$1.') : '') || (bilgi.eski_fiyat ? 'fiyatı ' + tl(x.ilk_fiyat) + '\'den indi' : '')].filter(Boolean).join(' · ');
+  var digerAcs = [x.durum !== 'kapandi' ? birakBtn : null, sorBtn, lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
+    lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
+    x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null].filter(Boolean);
   var kids = [
     h('div', {cls:'row'}, ust),
     h('div', {cls:'t', text:baslik}),
@@ -1493,26 +1552,21 @@ function isKart(x, yenile, fiyatYer){
     ac[1] ? h('div', {cls:'uyari ' + ac[1][0], text:ac[1][1]}) : null,
     kisiSatir,
     fiyatYer || h('div', {cls:'price', style:'font-size:14px', text:x.fiyat ? tl(x.fiyat) : ''}),
-    x.gun != null ? h('div', {cls:'m', text:x.gun + ' gündür yayında' + (bilgi.eski_fiyat ? ' · fiyatı ' + tl(x.ilk_fiyat) + '\'den indi' : '')}) : null,
-    x.sahip_dedi ? h('div', {cls:'m', text:'Sahip dedi: ' + x.sahip_dedi}) : null,
-    x.son ? h('div', {cls:'m', text:'Son temas: ' + x.son + (x.kanal ? ' · ' + ({whatsapp:'WhatsApp mesajı', arama:'telefon', sahibinden:'sahibinden mesajı'}[x.kanal] || x.kanal) : '')}) : null,
-    x.ilan_sahibi ? h('div', {cls:'m', text:'İlan sahibi: ' + x.ilan_sahibi}) : null,
+    meta ? h('div', {cls:'m', text:meta}) : null,
+    msDedi ? h('div', {cls:'m', text:'MS dedi' + (/^\(/.test(msDedi) ? ' ' : ': ') + msYaz(msDedi)}) : null,
     x.kapanis ? h('div', {cls:'m', text:'Kapanış: ' + x.kapanis}) : null,
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
     x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
-    x.baski ? h('div', {cls:'uyari turuncu', text:x.baski}) : null,
     aliciKutu(x, lider),
     x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
     mesajKutusu,
     ilkNot,
-    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn, birakBtn]).concat([sorBtn])) : null,
+    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn]).filter(Boolean)) : null,
     telKutu,
     kutu,
     x.yayinda === false ? h('div', {cls:'uyari turuncu', text:'İlan yayından kalktı. sahibinden sayfası açılmaz; bilgiler ve geçmiş bu kartta.' + (x.tel && x.durum !== 'kapandi' ? ' Tek soru: "Sattınız mı, ara mı verdiniz?" Ara verdiyse işi Özkan\'a geçir.' : '')}) : null,
-    h('div', {cls:'acts'}, [lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
-      lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
-      x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null]),
-    gecmisPanel(x.id, 'Geçmiş')];
+    digerAcs.length ? h('details', {cls:'diger'}, [h('summary', {cls:'m', text:'Diğer işlemler'}), h('div', {cls:'acts', style:'margin-top:6px'}, digerAcs)]) : null,
+    gecmisPanel(x.id, 'Ayrıntı: öneri ve tarihçe')];
   var c = h('div', {cls:'card is ' + ac[0]}, kids.filter(Boolean));
   if (kod === 'isaretle') setTimeout(function(){ neOldu(x, kutu, yenile); }, 0);
   return c;
@@ -1528,7 +1582,7 @@ function isler(){
     araInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); araYap(); } });
     araInp.addEventListener('search', function(){ if (!araInp.value) araYap(); });
     var out = [
-      sec(lider ? 'İşler' : 'İşlerim', null, 'Sana atanan her ilan burada, bitene kadar burada kalır. "Bugün": bugün yapman gerekenler. "Bekleyen": cevabını ya da tarihini beklediklerin. "Biten": kapananlar. Ne olursa olsun kartta "Ne oldu?"ya basıp işaretle; gerisini sistem ayarlar.'),
+      sec(lider ? 'İşler' : 'İşlerim', null, 'Sana atanan her ilan burada, bitene kadar burada kalır. "Bugün": bugün yapman gerekenler. "Bekleyen": cevabını ya da tarihini beklediklerin. "Biten": kapananlar. Ne olursa olsun kartta "Ne oldu?"ya basıp işaretle; gerisini sistem ayarlar. Kart rengi: kırmızı = hemen (gecikti / cevap geldi), turuncu = bugün, sarı = yarın, yeşil = Özkan\'da / randevu, gri = bekliyor.'),
       h('label', {'for':'isAra', style:'font-weight:700'}, ['İlanı bul (yaz, sonra Ara\'ya bas)', h('div', {cls:'acts', style:'flex-wrap:nowrap'}, [araInp, h('button', {cls:'pri', type:'button', text:'Ara', onclick:araYap})])]),
       h('div', {cls:'seg'}, [sek('bugun', 'Bugün (' + (say.bugun || 0) + ')'), sek('bekleyen', 'Bekleyen (' + (say.bekleyen || 0) + ')'), sek('biten', 'Biten (' + (say.biten || 0) + ')')]),
       lider ? h('label', {'for':'isKim'}, ['Kimin işleri', (function(){ var s = h('select', {id:'isKim'}, [h('option', {value:'hepsi', text:'Herkes'})].concat(EKIP.map(function(e){ return h('option', {value:e.ad, text:e.ad === 'Özkan' ? 'Bende olanlar' : e.ad}); })));
@@ -1536,13 +1590,11 @@ function isler(){
       h('div', {cls:'m', text:'Bugün ' + (say.bugun_yapilan || 0) + ' hareket kaydedildi' + (say.cevap ? ' · ' + say.cevap + ' cevap işaretlenmeyi bekliyor' : '') + (d.yeni_atanan ? ' · bugün sana ' + d.yeni_atanan + ' yeni ilan atandı' : '') + '.'})];
     if (isFiltre.ara) out.push(h('div', {cls:'row'}, [chip('"' + isFiltre.ara + '": ' + d.rows.length + ' sonuç (tüm işlerde)'), h('button', {text:'Aramayı temizle', onclick:function(){ isFiltre.ara = ''; isler(); }})]));
     if (!d.rows.length) out.push(empty(isFiltre.ara ? 'Bu aramayla iş yok. İlan numarasını kontrol et.' : (isFiltre.sekme === 'bugun' ? 'Bugün yapılacak iş kalmadı.' : 'Burada iş yok.')));
-    out.push(h('div', {cls:'renkler'}, [h('span', {style:'border-color:#c8102e', text:'kırmızı: hemen (gecikti / cevap geldi)'}), h('span', {style:'border-color:#e8710a', text:'turuncu: bugün'}),
-      h('span', {style:'border-color:#d4a400', text:'sarı: yarın'}), h('span', {style:'border-color:#0f7a4a', text:'yeşil: Özkan\'da / randevu'}), h('span', {style:'border-color:#9aa6bb', text:'gri: bekliyor'})]));
     var fs = {}, kiraMi = function(x){ return /kiral/i.test(x.tur || ''); };
     var nK = d.rows.filter(kiraMi).length, nS = d.rows.length - nK;
     if (nK && nS) {
       var turB = function(v, t){ return h('button', {'aria-pressed':String((isFiltre.tur || 'hepsi') === v), text:t, onclick:function(){ isFiltre.tur = v; isler(); }}); };
-      out.splice(out.length - 1, 0, h('div', {cls:'seg'}, [turB('hepsi', 'Hepsi (' + d.rows.length + ')'), turB('Satılık', 'Satılık (' + nS + ')'), turB('Kiralık', 'Kiralık (' + nK + ')')]));
+      out.push(h('div', {cls:'seg'}, [turB('hepsi', 'Hepsi (' + d.rows.length + ')'), turB('Satılık', 'Satılık (' + nS + ')'), turB('Kiralık', 'Kiralık (' + nK + ')')]));
     }
     d.rows.filter(function(x){ return !isFiltre.tur || isFiltre.tur === 'hepsi' || (isFiltre.tur === 'Kiralık') === kiraMi(x); })
       .forEach(function(x){ out.push(isKart(x, isler, fiyatBagla(fs, x.id))); });

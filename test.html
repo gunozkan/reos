@@ -369,7 +369,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.02c';
+var SURUM = '2026.12.02d';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1135,7 +1135,7 @@ function gecmisPanel(id, baslik){
       var k = [];
       if (g.kayip_neden) k.push(h('div', {cls:'m', text:'Kayıp nedeni: ' + g.kayip_neden}));
       var aiEski = g.ai && g.atandi_at && (!g.ai_at || g.ai_at < g.atandi_at);
-      if (g.ai) k.push(h('div', {cls:'ai', text:aiEski ? 'Claude önerisi: iş ' + yonelme(g.kim) + ' verildi; yeni öneri hazırlanacak.' : 'Claude önerisi: ' + g.ai}));
+      if (g.ai) k.push(h('div', {cls:'ai', text:aiEski ? 'Claude önerisi: iş ' + yonelme(g.kim) + ' verildi; yeni öneri hazırlanacak.' : 'Claude önerisi: ' + g.ai + (g.ai.length === 600 ? '…' : '')}));
       var satir = tarihce(g);
       k.push(h('div', {cls:'t', style:'font-size:14px', text:'Tarihçe'}));
       k.push(satir.length ? h('div', {cls:'tw'}, [h('table', {cls:'em'}, [h('tr', null, ['Zaman','Kim','Ne oldu'].map(function(t){ return h('th', {text:t}); }))].concat(
@@ -1406,7 +1406,7 @@ function neOldu(x, kutu, yenile){
 }
 var BIRAK = [['birak_fiyat','Fiyat olmaz','Kapanır. Fiyat %10 ya da daha fazla düşerse bir kez geri gelir.'],
   ['birak_kendi','Kendisi satacak (emlakçı istemiyor, sözleşmeye yanaşmıyor)','Kapanır. 60 gün sonra ilan hâlâ yayındaysa ya da fiyat %10 düşerse bir kez geri gelir.'],
-  ['birak_ters','Sahibi ters / konuşulmaz','Kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.'],
+  ['birak_ters','MS ters / konuşulmaz','Kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.'],
   ['birak_uygun','Bize uygun değil (bölge, tip, kalite)','Kalıcı kapanır. Aynı ev bir daha listeye girmez.'],
   ['kalkti','İlan kalktı','Kapanır. Aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.']];
 function birakSec(x, kutu, yenile){
