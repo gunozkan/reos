@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01l · etiket `s2026.12.01l`
+- Telefon turu: en üstte "Otomatik tur" kutusu. Eklentinin (v4.10.1) günlük arka plan turu ekipteki numarasız işlere ek olarak artık yakın bölgenin puanlı, hiç açılmamış FSBO adaylarını da okur (en çok 60; toplam günde ≤200). "Turu şimdi başlat" düğmesi turu hemen arka planda başlatır (#crm-telefon-N). Elle tek tek açma aşağıda.
+- Veritabanı: public.sb_tel_kuyrugu adayları da verir (yedek: fn_backup 'telkuyruk_once').
+
 ## 01.12.2026 · s2026.12.01k · etiket `s2026.12.01k`
 - Kartta "Bu ilana uyan N alıcı var" kutusu (bütçe, bölge, oda uyan aktif alıcılar; uyum ≥70) ve "Alıcımız var / Kiracımız var" mesajını kopyala düğmesi. Özkan alıcı adlarını, bütçesini ve uyum puanını görür; ekip yalnız sayıyı. Veritabanı: private.alici_l (20 saat önbellek, private.alici_esles), private.is_kart 'alici_sayi'.
 - Değerleme kaynağında "kira karşılığı ~X (N ay; mahallede M)" ve satış–kira çapraz kontrol uyarısı (veritabanı, 01.12 gece).
