@@ -1627,18 +1627,21 @@ function telefonTuru(){
   function satir(x){
     var durum = x.tel ? h('div', {cls:'kisi', style:'font-weight:700', text:'✓ Numara geldi: ' + telYaz(x.tel)})
       : (x.acildi === 'evet' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Açıldı ama sahip numarayı göstermiyor: tek kanal sahibinden mesajı.'}) : null);
-    var ac = x.url && !x.tel ? h('a', {cls:'btn pri', href:x.url, target:'_blank', rel:'noopener', text:'Aç'}) : null;
+    var shb = /sahibinden\.com/.test(x.url || '');
+    var ac = x.url && !x.tel ? h('a', {cls:'btn' + (shb ? ' pri' : ''), href:x.url, target:'_blank', rel:'noopener', text:shb ? 'Aç' : 'Hepsiemlak\'ta aç'}) : null;
+    if (!x.tel && x.url && !shb) durum = h('div', {style:'display:grid;gap:4px'}, [h('div', {cls:'m', text:'Hepsiemlak ilanı: eklenti okumaz. Sayfada "Telefonu göster"e bas, numarayı buraya yaz.'}), telEkle(x.id || x.fid || x.url, function(){ yukle(); })]);
     if (ac) ac.addEventListener('click', function(){ var k = x.id || x.fid; if (TT_IZLE.indexOf(k) < 0) TT_IZLE.push(k); setTimeout(yukle, 6000); });
     return h('div', {cls:'card', style:'display:grid;gap:4px'}, [
       h('div', {cls:'t', text:(x.baslik || '') + (x.fiyat ? ' · ' + tl(x.fiyat) : '')}),
       h('div', {cls:'row'}, [x.sahip ? chip('Sahibi: ' + x.sahip, 'sahip') : null, x.puan != null ? chip('puan ' + x.puan) : null, x.acildi === 'evet' ? chip('açıldı') : chip('hiç açılmadı', 'warn')]),
       durum, h('div', {cls:'acts'}, [ac, noKopya(x.no)])]);
   }
+  function sk(x){ return x.tel ? 3 : (x.acildi === 'evet' ? 2 : (/sahibinden\.com/.test(x.url || '') ? 0 : 1)); }
   function yukle(){
     rpc('reos_telefon_turu', {p:{aday:20, izle:TT_IZLE}}).then(function(d){
       var o = d.ozet || {};
       ozet.textContent = 'Yayındaki FSBO: ' + o.fsbo_aktif + ' · numarası bilinen: ' + o.fsbo_tel + ' (%' + Math.round(100 * o.fsbo_tel / Math.max(1, o.fsbo_aktif)) + ') · bugün okunan sayfa: ' + o.bugun_okunan + (o.son_okuma ? ' · son okuma ' + o.son_okuma : '');
-      var isler = (d.isler || []).slice().sort(function(a, b){ return (a.tel ? 2 : (a.acildi === 'evet' ? 1 : 0)) - (b.tel ? 2 : (b.acildi === 'evet' ? 1 : 0)); });
+      var isler = (d.isler || []).slice().sort(function(a, b){ return sk(a) - sk(b); });
       isK.replaceChildren.apply(isK, isler.length ? isler.map(satir) : [empty('Ekipteki her işin numarası var.')]);
       adK.replaceChildren.apply(adK, (d.adaylar || []).length ? d.adaylar.map(satir) : [empty('Yakın bölgede açılmamış puanlı aday kalmadı.')]);
     }).catch(function(e){ isK.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
