@@ -1703,7 +1703,7 @@ function ilanBul(){
         var fo = r.fiyat_ozet || {}, f = {}; for (var k in fo) f[k] = fo[k]; f.fiyat = r.fiyat; f.ilk_fiyat = r.ilk_fiyat; f.kalkti = r.durum_ilan !== 'Aktif';
         var fsl = h('div'); fiyatSatiri(f, fsl);
         var c = r.kart, benim = c && (ROL === 'ozkan' || c.sahip === AD);
-        var atama = c ? h('div', {cls:'uyari ' + (c.durum === 'kapandi' ? 'turuncu' : 'yesil'), text:'Ekipte: Sahibi ' + c.sahip + ' · ' + c.durum_ad + ' · Sıradaki: ' + ((c.sonraki || {}).ad || '-')})
+        var atama = c ? h('div', {cls:'uyari ' + (c.durum === 'kapandi' ? 'turuncu' : 'yesil'), text:'Ekipte: Sahibi ' + c.sahip + (c.durum_ad ? ' · ' + c.durum_ad : (c.durum === 'kapandi' ? ' · kapandı' : '')) + (c.durum === 'kapandi' ? '' : ' · Sıradaki: ' + ((c.sonraki || {}).ad || '-'))})
           : (r.kural_kime ? h('div', {cls:'uyari turuncu', text:'Henüz kimseye atanmadı. Kurala göre atanacağı kişi: ' + r.kural_kime + '.'}) : h('div', {cls:'m', text:'Ekipte kaydı yok' + (/FSBO/.test(r.sahiplik || '') ? '' : ' (danışman ilanı)') + '.'}));
         kids.push(h('div', {cls:'card' + (r.durum_ilan !== 'Aktif' ? ' kalkti' : '')}, [
           h('div', {cls:'row'}, [chip(r.durum_ilan, r.durum_ilan === 'Aktif' ? 'good' : 'bad'), chip(/FSBO/.test(r.sahiplik || '') ? 'Sahibinden' : (r.sahiplik || '')), r.emlakci_istemez ? chip('emlakçı aramasın yazıyor', 'warn') : null, r.fizbot_etiket ? chip('Fizbot: ' + r.fizbot_etiket) : null]),
