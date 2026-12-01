@@ -38,6 +38,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);-webkit-text-size-adjust:100%}
 header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;border-bottom:3px solid var(--red);padding:10px 16px 8px}
 body.gozuyle header{background:#8a0f1f;border-bottom-color:#ffd23f}
+button.birak{border-color:var(--bad, #c8102e);color:var(--bad, #c8102e);font-weight:700}
 .gozdon{margin-top:4px;background:#fff;color:#8a0f1f;border:0;border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px}
 header h1{margin:0;font:800 19px/1.1 var(--display);letter-spacing:.3px}
 header .fresh{color:#fff;font-size:13px;margin-top:2px}
@@ -343,7 +344,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01b';
+var SURUM = '2026.12.01c';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1324,6 +1325,30 @@ function neOldu(x, kutu, yenile){
     h('button', {text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }}), sonuc]));
   if (x.sahip_dedi && x.durum === 'cevap') { not.value = x.sahip_dedi; oner(); }
 }
+var BIRAK = [['birak_fiyat','Fiyat olmaz','Kapanır. Fiyat %10 ya da daha fazla düşerse bir kez geri gelir.'],
+  ['birak_ters','Sahibi ters / konuşulmaz','Kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.'],
+  ['birak_uygun','Bize uygun değil (bölge, tip, kalite)','Kalıcı kapanır. Aynı ev bir daha listeye girmez.'],
+  ['kalkti','İlan kalktı','Kapanır. Aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.']];
+function birakSec(x, kutu, yenile){
+  /* 01.12 Özkan: bizim vazgeçtiğimiz iş bir daha karşımıza çıkmasın */
+  var not = h('textarea', {placeholder:'Kısa not (isteğe bağlı): ne oldu, neden bırakıyoruz?', style:'min-height:44px'});
+  var sonuc = h('div', {cls:'m'});
+  var butonlar = BIRAK.map(function(b){
+    var d = h('button', {style:'display:grid;text-align:left;gap:2px;width:100%'}, [h('b', {text:b[1]}), h('span', {cls:'m', text:b[2]})]);
+    d.addEventListener('click', function(){
+      [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = true; });
+      sonuc.textContent = 'Kaydediliyor…';
+      isHareket(x, b[0], not.value.trim()).then(function(r){
+        if (!r.ok) { sonuc.textContent = r.neden || 'Kaydedilemedi'; [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = false; }); return; }
+        sonuc.textContent = 'Bırakıldı: ' + b[1] + '. Bu iş listeden çıktı.'; setTimeout(yenile, 900);
+      }).catch(function(e){ sonuc.textContent = e.message; [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = false; }); });
+    });
+    return d;
+  });
+  kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:8px'}, [
+    h('div', {cls:'t', text:'Bu işi bırak: neden?'}), not, h('div', {style:'display:grid;gap:6px'}, butonlar),
+    h('button', {text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }}), sonuc]));
+}
 function isBaslik(x){ return [mah(x.mahalle), x.site, x.oda].filter(Boolean).join(' ') + (x.no ? ' (ilan ' + x.no + ')' : ''); }
 
 function ozetGoster(kutu, r){
@@ -1396,6 +1421,9 @@ function isKart(x, yenile, fiyatYer){
     telKutu = h('div', {cls:'acts', style:'flex-wrap:nowrap'}, [ti, tb]);
   }
   var noBtn = h('button', {text:'Ne oldu?', cls:kod === 'isaretle' ? 'pri' : ''}); noBtn.addEventListener('click', function(){ neOldu(x, kutu, yenile); });
+  var birakBtn = h('button', {cls:'birak', text:'Bırak'}); birakBtn.addEventListener('click', function(){ birakSec(x, kutu, yenile); });
+  var geriBtn = null;
+  if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
   var ust = [lider ? chip('Sahibi: ' + (x.sahip || '?'), 'sahip') : null,
     chip(x.durum_ad, DURUM_RENK[x.durum]), x.deneme ? chip('Deneme: ' + x.deneme) : null,
     x.takip && x.durum !== 'kapandi' ? chip('Sonraki takip: ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null,
@@ -1417,7 +1445,7 @@ function isKart(x, yenile, fiyatYer){
     x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
     mesajKutusu,
     ilkNot,
-    ana.length || x.durum !== 'kapandi' ? h('div', {cls:'acts'}, ana.concat([x.durum === 'kapandi' ? null : noBtn])) : null,
+    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn, birakBtn])) : null,
     telKutu,
     kutu,
     x.yayinda === false ? h('div', {cls:'uyari turuncu', text:'İlan yayından kalktı. sahibinden sayfası açılmaz; bilgiler ve geçmiş bu kartta.' + (x.tel && x.durum !== 'kapandi' ? ' Tek soru: "Sattınız mı, ara mı verdiniz?" Ara verdiyse işi Özkan\'a geçir.' : '')}) : null,
@@ -1611,6 +1639,11 @@ var KILAVUZ_UYE = [
     'Düşünecek: 1 hafta sonra tekrar karşına çıkar. Not kutusuna "2 hafta sonra" yazarsan o tarihe atar.',
     'Emlakçı istemiyor, Sattı, Yanlış numara, İlan kalkmış: İş kapanır. Not kutusuna yazdıkça sistem doğru sonucu yeşil çerçeveyle önerir.',
     'Not kutusuna sahibin ne dediğini bir cümleyle yaz ya da mikrofonla söyle. Özkan bunu görür.']],
+  ['"Bırak" düğmesi: bizim vazgeçtiğimiz iş', [
+    'Fiyat olmaz: iş kapanır. Fiyat %10 ya da daha fazla düşerse bir kez geri gelir.',
+    'Sahibi ters / konuşulmaz: kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.',
+    'Bize uygun değil: kalıcı kapanır. İlan kalktı: kapanır; aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.',
+    'Neden seçmek zorunlu. Özkan Hareket geçmişinde görür, gerekirse "Geri aç"ar.']],
   ['Yapma', [
     'Mesajı WhatsApp\'tan elle atma, kartın içindeki düğmeyi kullan. Elle atarsan sistem bilmez.',
     'Fiyat, değer, komisyon, yetki konuşma. Sahip sorarsa: "Özkan Bey size gerçekleşen satışlarla yüz yüze anlatacak."']],
