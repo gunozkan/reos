@@ -344,7 +344,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01c';
+var SURUM = '2026.12.01d';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1604,7 +1604,7 @@ function basla(){
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
   var items = [['grp', 'Çalışma'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
-    ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu'], ['grp', 'Hesap']].filter(Boolean);
+    ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {
     gozler.push(h('div', {cls:'grp', text:'Kişinin gözüyle bak (yalnız bakış)'}));
@@ -1612,7 +1612,7 @@ function menuKur(){
       gozler.push(h('a', {href:'#', text:ilgiEki(e.ad) + ' ekranı', onclick:function(ev){ ev.preventDefault(); gozuyleAc(e.ad); }})); });
   }
   if (GOZUYLE) gozler.push(h('a', {href:'#', text:'Kendi ekranıma dön', onclick:function(ev){ ev.preventDefault(); gozuyleAc(''); }}));
-  m.replaceChildren.apply(m, items.map(function(x){ return x[0] === 'grp' ? h('div', {cls:'grp', text:x[1]}) : h('a', {href:x[0], text:x[1]}); }).concat(gozler).concat([
+  m.replaceChildren.apply(m, items.map(function(x){ return x[0] === 'grp' ? h('div', {cls:'grp', text:x[1]}) : h('a', {href:x[0], text:x[1]}); }).concat(gozler).concat([h('div', {cls:'grp', text:'Hesap'}),
     h('a', {href:'#', text:'Sayfayı yenile', onclick:function(e){ e.preventDefault(); location.reload(); }}),
     h('a', {href:'#', text:'Çıkış', onclick:function(e){ e.preventDefault(); m.hidden = true; cikis(); }})]));
   b.hidden = false;

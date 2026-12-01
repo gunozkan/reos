@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01d · etiket `s2026.12.01d`
+- Menü sırası: "Kişinin gözüyle bak" bölümü "Hesap"tan önce. Emsal tablosundaki "column reference e is ambiguous" hatası düzeltildi (veritabanı).
+
 ## 01.12.2026 · s2026.12.01c · etiket `s2026.12.01c`
 - Her kartta "Bırak" düğmesi (Özkan 01.12): Fiyat olmaz (fiyat %10+ düşerse bir kez geri gelir) · Sahibi ters (kalıcı; aynı telefon/ev bir daha gelmez) · Bize uygun değil (kalıcı) · İlan kalktı. Kapanmış kartta Özkan için "Geri aç". Kılavuza eklendi.
 - Veritabanı: pipeline.birak / birak_fiyat; private.birakilmis_ev; is_gecis, yeni_isler, huni_bakim güncellendi (yedek tag 'birak_once_20261201').
