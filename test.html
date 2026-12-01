@@ -108,6 +108,7 @@ label{font-size:14px;font-weight:600;color:var(--ink);display:grid;gap:4px}
 .stat span{font-size:13px;color:var(--muted)}
 .msg{padding:12px;border-radius:10px;background:var(--chip);font-size:14px}
 .msg.err{background:color-mix(in srgb,var(--bad) 14%,var(--panel));color:var(--bad)}
+.msg.ok{background:color-mix(in srgb,var(--good) 14%,var(--panel));color:var(--good)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:14px}
 .kv dt{color:var(--muted)} .kv dd{margin:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 details summary{cursor:pointer;font-weight:600}
@@ -1620,39 +1621,66 @@ function listeVer(){
 }
 
 /* ---------- Telefon turu (01.12 Özkan): masaüstü Chrome + eklenti; açılan ilandan numara kendiliğinden gelir ---------- */
-var TT_IZLE = [];
 function telefonTuru(){
   if (ROL !== 'ozkan') { location.hash = '#isler'; return; }
-  var ozet = h('div', {cls:'m'}), isK = h('div', {style:'display:grid;gap:8px'}), adK = h('div', {style:'display:grid;gap:8px'}), zam = null;
-  function satir(x){
-    var durum = x.tel ? h('div', {cls:'kisi', style:'font-weight:700', text:'✓ Numara geldi: ' + telYaz(x.tel)})
-      : (x.acildi === 'evet' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Açıldı ama sahip numarayı göstermiyor: tek kanal sahibinden mesajı.'}) : null);
-    var shb = /sahibinden\.com/.test(x.url || '');
-    var ac = x.url && !x.tel ? h('a', {cls:'btn' + (shb ? ' pri' : ''), href:x.url, target:'_blank', rel:'noopener', text:shb ? 'Aç' : 'Hepsiemlak\'ta aç'}) : null;
-    if (!x.tel && x.url && !shb) durum = h('div', {style:'display:grid;gap:4px'}, [h('div', {cls:'m', text:'Hepsiemlak ilanı: eklenti okumaz. Sayfada "Telefonu göster"e bas, numarayı buraya yaz.'}), telEkle(x.id || x.fid || x.url, function(){ yukle(); })]);
-    if (ac) ac.addEventListener('click', function(){ var k = x.id || x.fid; if (TT_IZLE.indexOf(k) < 0) TT_IZLE.push(k); setTimeout(yukle, 6000); });
-    return h('div', {cls:'card', style:'display:grid;gap:4px'}, [
-      h('div', {cls:'t', text:(x.baslik || '') + (x.fiyat ? ' · ' + tl(x.fiyat) : '')}),
-      h('div', {cls:'row'}, [x.sahip ? chip('Sahibi: ' + x.sahip, 'sahip') : null, x.puan != null ? chip('puan ' + x.puan) : null, x.acildi === 'evet' ? chip('açıldı') : chip('hiç açılmadı', 'warn')]),
-      durum, h('div', {cls:'acts'}, [ac, noKopya(x.no)])]);
+  var ozet = h('div', {cls:'m'}), alan = h('div', {style:'display:grid;gap:10px'}), log = h('div', {style:'display:grid;gap:6px'}), elle = h('div', {style:'display:grid;gap:8px'});
+  var sira = [], i = 0, sayac = {tel:0, gizli:0, atla:0}, zam = null;
+  function shb(x){ return /sahibinden\.com/.test(x.url || ''); }
+  function kimin(x){ return x.sahip ? yonelme(x.sahip) + ' işine yazıldı' : 'aday kaydına yazıldı'; }
+  function logEkle(x, t, cls){ log.insertBefore(h('div', {cls:'m', style:cls === 'ok' ? 'color:var(--good);font-weight:700' : '', text:(x.baslik || '') + ' — ' + t}), log.firstChild); }
+  function ciz(){
+    clearInterval(zam);
+    if (i >= sira.length) { alan.replaceChildren(h('div', {cls:'kural'}, [h('b', {text:'Tur bitti.'}), h('div', {text:'Numara alınan: ' + sayac.tel + ' · numarasını gizleyen: ' + sayac.gizli + ' · atlanan: ' + sayac.atla}), h('a', {cls:'btn', href:'#telturu', text:'Listeyi yenile', onclick:function(e){ e.preventDefault(); basla(); }})])); return; }
+    var x = sira[i], sonuc = h('div'), ac = h('button', {cls:'pri', style:'font-size:18px;padding:14px', text:'Sahibinden\'de aç'});
+    var atla = h('button', {text:'Atla'}), sonraki = h('button', {cls:'pri', style:'font-size:18px;padding:14px', text:'Sonraki ilan →'});
+    sonraki.style.display = 'none';
+    atla.addEventListener('click', function(){ sayac.atla++; i++; ciz(); });
+    sonraki.addEventListener('click', function(){ i++; ciz(); });
+    ac.addEventListener('click', function(){
+      var t0 = Date.now(); window.open(x.url, 'sahibindenTur');
+      ac.textContent = 'Sayfa açıldı, numara okunuyor…'; ac.disabled = true;
+      sonuc.replaceChildren(h('div', {cls:'m', text:'Sahibinden sekmesine geç; sayfa yüklenince eklenti okur. Buraya dönünce sonuç burada.'}));
+      zam = setInterval(function(){
+        rpc('reos_tel_durum', {p_fid:x.fid}).then(function(d){
+          var ok = d.okundu && new Date(d.okundu).getTime() > t0 - 5000;
+          if (!ok && Date.now() - t0 < 90000) return;
+          clearInterval(zam); ac.style.display = 'none'; atla.style.display = 'none'; sonraki.style.display = '';
+          if (ok && d.tel) { sayac.tel++; sonuc.replaceChildren(h('div', {cls:'msg ok', style:'font-size:20px;font-weight:800', text:'✓ Numara alındı: ' + d.tel}), h('div', {cls:'m', text:(d.ad ? d.ad + ' · ' : '') + kimin(x)})); logEkle(x, '✓ ' + d.tel, 'ok'); }
+          else if (ok) { sayac.gizli++; sonuc.replaceChildren(h('div', {cls:'msg', style:'font-size:17px;font-weight:700', text:'Sahibi numarasını gizlemiş.'}), h('div', {cls:'m', text:'Bu ilanda sahibinden mesajıyla devam.'})); logEkle(x, 'numara gizli'); }
+          else { ac.style.display = ''; ac.disabled = false; ac.textContent = 'Tekrar aç'; atla.style.display = ''; sonraki.style.display = 'none';
+            sonuc.replaceChildren(h('div', {cls:'msg err', text:'90 saniyede okunamadı. Sahibinden sekmesi açıldı mı, eklenti açık mı? Tekrar aç ya da atla.'})); }
+        }).catch(function(){});
+      }, 3000);
+    });
+    alan.replaceChildren(
+      h('div', {cls:'m', text:'İlan ' + (i + 1) + ' / ' + sira.length + (x.grup === 'is' ? ' · ekipteki iş' : ' · aday')}),
+      h('div', {cls:'card', style:'display:grid;gap:8px'}, [
+        h('div', {cls:'t', style:'font-size:18px', text:(x.baslik || '') + (x.fiyat ? ' · ' + tl(x.fiyat) : '')}),
+        h('div', {cls:'row'}, [x.sahip ? chip('Sahibi: ' + x.sahip, 'sahip') : null, x.puan != null ? chip('puan ' + x.puan) : null, noKopya(x.no)]),
+        sonuc, h('div', {cls:'acts'}, [ac, sonraki, atla])]));
   }
-  function sk(x){ return x.tel ? 3 : (x.acildi === 'evet' ? 2 : (/sahibinden\.com/.test(x.url || '') ? 0 : 1)); }
-  function yukle(){
-    rpc('reos_telefon_turu', {p:{aday:20, izle:TT_IZLE}}).then(function(d){
+  function basla(){
+    alan.replaceChildren(h('div', {cls:'spin', text:'Liste hazırlanıyor…'})); log.replaceChildren(); sayac = {tel:0, gizli:0, atla:0}; i = 0;
+    rpc('reos_telefon_turu', {p:{aday:20, izle:[]}}).then(function(d){
       var o = d.ozet || {};
-      ozet.textContent = 'Yayındaki FSBO: ' + o.fsbo_aktif + ' · numarası bilinen: ' + o.fsbo_tel + ' (%' + Math.round(100 * o.fsbo_tel / Math.max(1, o.fsbo_aktif)) + ') · bugün okunan sayfa: ' + o.bugun_okunan + (o.son_okuma ? ' · son okuma ' + o.son_okuma : '');
-      var isler = (d.isler || []).slice().sort(function(a, b){ return sk(a) - sk(b); });
-      isK.replaceChildren.apply(isK, isler.length ? isler.map(satir) : [empty('Ekipteki her işin numarası var.')]);
-      adK.replaceChildren.apply(adK, (d.adaylar || []).length ? d.adaylar.map(satir) : [empty('Yakın bölgede açılmamış puanlı aday kalmadı.')]);
-    }).catch(function(e){ isK.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+      ozet.textContent = 'Yayındaki FSBO: ' + o.fsbo_aktif + ' · numarası bilinen: ' + o.fsbo_tel + ' (%' + Math.round(100 * o.fsbo_tel / Math.max(1, o.fsbo_aktif)) + ')' + (o.son_okuma ? ' · eklentinin son okuması ' + o.son_okuma : '');
+      var hep = (d.isler || []).concat(d.adaylar || []).filter(function(x){ return !x.tel && x.url && x.fid; });
+      var gizli = hep.filter(function(x){ return shb(x) && x.acildi === 'evet'; }).length;
+      sira = hep.filter(function(x){ return shb(x) && x.acildi !== 'evet'; });
+      var he = (d.isler || []).filter(function(x){ return !x.tel && x.url && !shb(x); });
+      elle.replaceChildren.apply(elle, he.length ? he.map(function(x){ return h('div', {cls:'card', style:'display:grid;gap:6px'}, [
+        h('div', {cls:'t', text:(x.baslik || '') + (x.fiyat ? ' · ' + tl(x.fiyat) : '')}), h('div', {cls:'row'}, [chip('Sahibi: ' + x.sahip, 'sahip'), h('a', {cls:'btn', href:x.url, target:'_blank', rel:'noopener', text:'Hepsiemlak\'ta aç'})]),
+        telEkle(x.id, function(){ basla(); })]); }) : [empty('Yok.')]);
+      if (gizli) ozet.textContent += ' · daha önce açılıp numarasını gizlediği görülen ' + gizli + ' ilan listede yok';
+      ciz();
+    }).catch(function(e){ alan.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
   }
   view.replaceChildren(
-    sec('Telefon turu', null, 'Fizbot sahibinden ilanlarında numara vermiyor. Numara, eklentinin kurulu olduğu masaüstü Chrome\'da ilan sayfası açılınca kendiliğinden okunur ve karta yazılır. Bu ekran bilgisayarda kullanılır: "Aç"a bas, sahibinden sayfası yeni sekmede açılır, birkaç saniye sonra burada "✓ Numara geldi" yazar. Sahibinden\'in bot korumasına takılmamak için ilanları tek tek aç; sistem kendi kendine sayfa açmaz.'),
-    ozet,
-    sec('1. Ekipteki telefonsuz işler', null, 'Arzu ve Sevilay telefondan çalıştığı için onların açtığı ilandan numara okunmaz. Bunları sen açınca numara onların kartına düşer.'), isK,
-    sec('2. Adaylar (yakın bölge, puanlı, henüz açılmamış)', null, 'Özel görev vermeden önce numarayı topla: numarası olan ilanda ilk temas ARA ile yapılır.'), adK);
-  yukle();
-  zam = setInterval(function(){ if (location.hash !== '#telturu') { clearInterval(zam); return; } yukle(); }, 15000);
+    sec('Telefon turu', null, 'Bilgisayarda kullan. "Sahibinden\'de aç"a bas: ilan hep aynı sahibinden sekmesinde açılır, eklenti numarayı okur. Bu ekrana dönünce sonucu büyük yazıyla görürsün (numara ya da "gizlemiş"); numara ekipteki işe kendiliğinden yazılır. Sonra "Sonraki ilan". Sahibinden\'in bot korumasına takılmamak için sistem sayfa açmaz, her ilanı sen açarsın. Önce ekipteki işler, sonra yakın bölgedeki puanlı adaylar gelir.'),
+    ozet, alan,
+    sec('Bu turda', null, 'Bu turda açtığın ilanların sonucu.'), log,
+    sec('Hepsiemlak ilanları (elle)', null, 'Eklenti yalnız sahibinden okur. Hepsiemlak\'ta "Telefonu göster"e bas, numarayı buraya yaz.'), elle);
+  basla();
 }
 
 var pendingBul = '';
