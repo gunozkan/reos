@@ -1456,7 +1456,7 @@ function isKart(x, yenile, fiyatYer){
   }
   var noBtn = h('button', {text:'Ne oldu?', cls:kod === 'isaretle' ? 'pri' : ''}); noBtn.addEventListener('click', function(){ neOldu(x, kutu, yenile); });
   var sorKime = uyeMi() ? 'Özkan' : (x.sahip && x.sahip !== AD ? x.sahip : '');
-  var sorBtn = sorKime && !GOZUYLE ? h('button', {text:uyeMi() ? 'Özkan\'a sor' : yonelme(sorKime) + ' yaz', onclick:function(){ mesajYaz(sorKime, isBaslik(x) + ': ', x.id); }}) : null;
+  var sorBtn = sorKime ? h('button', {text:uyeMi() ? 'Özkan\'a sor' : yonelme(sorKime) + ' yaz', onclick:function(){ mesajYaz(sorKime, isBaslik(x) + ': ', x.id); }}) : null;
   var birakBtn = h('button', {cls:'birak', text:'Bırak'}); birakBtn.addEventListener('click', function(){ birakSec(x, kutu, yenile); });
   var geriBtn = null;
   if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
