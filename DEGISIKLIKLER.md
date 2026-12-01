@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01j · etiket `s2026.12.01j`
+- Telefon turu yeniden: tek kart, tek düğme. "Sahibinden'de aç" ilanı hep aynı sekmede açar; eklenti okuyunca kartta büyük yazıyla "✓ Numara alındı: …" ya da "Sahibi numarasını gizlemiş"; sonra "Sonraki ilan →". Daha önce açılıp numarası gizli görülenler listeye gelmez. Hepsiemlak ilanları ayrı bölümde elle. (Eski ekranda numarası gelen satır listenin sonuna kayıyordu.)
+- Veritabanı: eklentinin okuduğu numara ekipteki işe de yazılır (tetikleyici private.tel_pipeline_kopya; 88 iş kaydı dolduruldu). public.reos_tel_durum.
+
 ## 01.12.2026 · s2026.12.01i · etiket `s2026.12.01i`
 - "Telefon turu" (yalnız Özkan, masaüstünde): ☰ Menü ve Ekip ekranında. Üstte FSBO numara kapsamı (yayında / numarası bilinen / bugün okunan sayfa). 1. Ekipteki telefonsuz işler, 2. yakın bölge puanlı adaylar. "Aç" → sahibinden sayfası yeni sekmede, eklenti numarayı okur, 15 sn içinde "✓ Numara geldi". Hepsiemlak ilanında eklenti okumaz: satırda elle "Telefonu ekle". Sahibinden olanlar önce. Veritabanı: public.reos_telefon_turu.
 
