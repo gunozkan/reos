@@ -238,7 +238,7 @@ function fiyatSatiri(f, sl){
     });
   }
   var ustSatir = f.kontrol
-    ? [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?'), h('div', {cls:'uyari turuncu', style:'margin-top:4px', text:'Kontrol gerekli: bizim ' + (o ? tl(o) : '?') + ' · Fizbot ' + tl(f.fizbot) + '. Emsal zayıf; rakamı bilmeden mal sahibine söyleme.'})]
+    ? [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?'), h('div', {cls:'uyari turuncu', style:'margin-top:4px', text:'Kontrol gerekli: bizim hesap ' + ((f.motor || o) ? tl(f.motor || o) : '?') + ' · Fizbot ' + tl(f.fizbot) + '. Emsal zayıf; rakamı bilmeden mal sahibine söyleme.'})]
     : [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?') + ' · ' + oEt + (o ? tl(o) : 'hesaplanamadı') + farkMetin];
   sl.replaceChildren.apply(sl, [
     h('div', {cls:'price', style:'font-size:14px'}, ustSatir.concat([f.kalkti ? h('span', {cls:'kalktiNot', text:' · yayından kalktı'}) : null])),
@@ -369,7 +369,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.02a';
+var SURUM = '2026.12.02b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
