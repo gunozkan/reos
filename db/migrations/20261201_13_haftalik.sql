@@ -1,0 +1,1 @@
+-- s2026.12.01o: public.reos_haftalik(p jsonb {hafta: 2..12}) — haftalık performans; kaynak interactions + pipeline_history (by_who <> 'sistem', not !~* '^(ata:|atama:|otomatik)'). (tanım veritabanında)

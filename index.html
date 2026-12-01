@@ -365,7 +365,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01n';
+var SURUM = '2026.12.01o';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -387,7 +387,7 @@ function gfetch(u, o){
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
 var OKUMA = {reos_ben:1, reos_bugun:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
-  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1};
+  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? 'n' : '') + u + 'n'; }
@@ -1780,6 +1780,33 @@ function mesajlar(){
   }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
 }
 
+var HAFTA_SEC = null;
+function haftalik(){
+  loading('Haftalık performans…');
+  rpc('reos_haftalik', {p:{hafta:6}}).then(function(d){
+    var hf = d.haftalar || [], sat = d.satirlar || [];
+    if (!HAFTA_SEC || !hf.some(function(w){ return w.bas === HAFTA_SEC; })) HAFTA_SEC = hf[0] && hf[0].bas;
+    var idx = hf.map(function(w){ return w.bas; }).indexOf(HAFTA_SEC), onceki = hf[idx + 1] && hf[idx + 1].bas;
+    function bul(ad, w){ return sat.filter(function(r){ return r.ad === ad && r.hafta === w; })[0] || {}; }
+    function fark(a, b){ if (b == null || a == null) return ''; var f = a - b; return f > 0 ? ' ▲' + f : (f < 0 ? ' ▼' + Math.abs(f) : ' ='); }
+    var adlar = []; sat.forEach(function(r){ if (adlar.indexOf(r.ad) < 0) adlar.push(r.ad); });
+    var seg = h('div', {cls:'seg', style:'flex-wrap:wrap'}, hf.map(function(w, i){ return h('button', {'aria-pressed':String(w.bas === HAFTA_SEC), text:i === 0 ? 'Bu hafta' : (i === 1 ? 'Geçen hafta' : w.bas + '–' + w.bit), onclick:function(){ HAFTA_SEC = w.bas; haftalik(); }}); }));
+    var kartlar = adlar.map(function(ad){
+      var a = bul(ad, HAFTA_SEC), b = onceki ? bul(ad, onceki) : {};
+      function kalem(t, k){ return h('div', null, [h('div', {cls:'m', text:t}), h('b', {style:'font-size:20px', text:String(a[k] || 0)}), h('span', {cls:'m', text:onceki ? fark(a[k] || 0, b[k] || 0) : ''})]); }
+      return h('div', {cls:'card', style:'display:grid;gap:8px'}, [h('div', {cls:'t', text:ad}),
+        h('div', {style:'display:grid;grid-template-columns:repeat(3,1fr);gap:8px'}, [kalem('Yeni iş', 'yeni'), kalem('Temas (ilan)', 'temas'), kalem('Mesaj', 'mesaj'), kalem('Arama', 'arama'), kalem('Cevap', 'cevap'), kalem('Özkan\'a devir', 'devir')]),
+        h('div', {cls:'m', text:'Cevap oranı: ' + (a.cevap_orani != null ? '%' + a.cevap_orani : '-') + ' · Kayıp: ' + (a.kayip || 0) + (onceki ? ' · oklar geçen haftaya göre' : '')})]);
+    });
+    var tt = d.toplam || [];
+    var tablo = h('div', {cls:'tw'}, [h('table', {cls:'em'}, [h('tr', null, ['Hafta', 'Temas', 'Mesaj', 'Arama', 'Cevap', 'Devir'].map(function(t){ return h('th', {text:t}); }))].concat(tt.map(function(r){
+      return h('tr', null, [r.hafta, r.temas, r.mesaj, r.arama, r.cevap, r.devir].map(function(v){ return h('td', {text:String(v)}); })); })))]);
+    view.replaceChildren(sec('Haftalık performans', null, 'Pazartesi–Pazar. Temas: o hafta mesaj ya da arama yapılan ilan sayısı. Mesaj/Arama: aynı ilana aynı gün bir sayılır. Cevap: sahibin cevap verdiği iş. Özkan\'a devir: sahip görüşmek istedi, iş Özkan\'a geçti. Herkes görür.'),
+      seg, h('div', {style:'display:grid;gap:10px'}, kartlar.length ? kartlar : [empty('Bu hafta kayıt yok.')]),
+      sec('Ekip toplamı (son 6 hafta)', null, 'Haftadan haftaya gidiş.'), tablo);
+  }).catch(fail);
+}
+
 var pendingBul = '';
 function ilanBul(){
   var inp = h('input', {id:'q_bul', type:'search', autocomplete:'off', placeholder:'İlan no, sahibinden linki, ilan sahibinin adı ya da telefonun bir kısmı', value:pendingBul || ''});
@@ -1839,13 +1866,13 @@ function kuralKutusu(kurallar){
   return h('div', {cls:'card'}, [kutu]);
 }
 
-var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
+var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'ekip';
   document.getElementById('menu').hidden = true;
   var k = (location.hash || '#' + def).slice(1);
-  if (!R[k] || (uyeMi() && ['pano','isler','sevilay','takip','kilavuz','ilanbul','mesaj'].indexOf(k) < 0)) k = def;
+  if (!R[k] || (uyeMi() && ['pano','isler','sevilay','takip','kilavuz','ilanbul','mesaj','hafta'].indexOf(k) < 0)) k = def;
   var mb = document.getElementById('menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false');
   if (k !== 'mesaj') mesajRozet();
   var isLink = document.querySelector('nav a[href="#isler"]'); if (isLink) isLink.textContent = uyeMi() ? 'İşlerim' : 'İşler';
@@ -1877,7 +1904,7 @@ function basla(){
 }
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
+  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#hafta', 'Haftalık performans'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
     ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {

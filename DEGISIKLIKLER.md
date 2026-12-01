@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01o · etiket `s2026.12.01o`
+- Haftalık performans (☰ Menü, herkes): Pazartesi–Pazar; kişi başı yeni iş, temas edilen ilan, mesaj, arama, cevap, Özkan'a devir, kayıp, cevap oranı; geçen haftaya göre ▲▼. Altta ekip toplamı son 6 hafta. Veritabanı: public.reos_haftalik (interactions + pipeline_history; atama/sistem kayıtları hariç).
+
 ## 01.12.2026 · s2026.12.01n · etiket `s2026.12.01n`
 - Ekran sadeleştirme: İşler'de Satılık / Kiralık sekmesi (ikisi de varsa). Dayanak satırı kısa: yalnız muhtemel aralık + güven; kural, emsal sayısı ve uyarıların tamamı "ayrıntı ▾"da. "Kontrol et" uyarısı tek kısa turuncu satır (+N, ayrıntıda).
 - Sayfa yenilenince İşler'de seçili sekme/kişi/Satılık-Kiralık ve kaydırma yeri korunur. (Üst başlık ve alt menü zaten sabit.)
