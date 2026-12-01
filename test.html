@@ -1724,8 +1724,9 @@ function mesajlar(){
     var ekip = d.ekip || [], kime = t.kime || (uyeMi() ? 'Özkan' : ((ekip[0] || {}).ad || '')), tur = 'mesaj';
     var kimeK = h('div', {cls:'seg'}), turK = h('div', {cls:'seg'});
     function kimeCiz(){ kimeK.replaceChildren.apply(kimeK, ekip.map(function(e){ return h('button', {type:'button', 'aria-pressed':String(tur === 'mesaj' && kime === e.ad), text:e.ad + (e.bildirim ? '' : ' (bildirimi kapalı)'), onclick:function(){ kime = e.ad; tur = 'mesaj'; kimeCiz(); turCiz(); }}); })); }
-    function turCiz(){ turK.replaceChildren(h('button', {type:'button', 'aria-pressed':String(tur === 'mesaj'), text:'Mesaj', onclick:function(){ tur = 'mesaj'; turCiz(); kimeCiz(); }}),
-      uyeMi() ? h('button', {type:'button', 'aria-pressed':String(tur === 'geri_bildirim'), text:'REOS için öneri / hata', onclick:function(){ tur = 'geri_bildirim'; kime = 'Özkan'; turCiz(); kimeCiz(); }}) : null); }
+    function turCiz(){ turK.hidden = !uyeMi(); if (!uyeMi()) return;
+      turK.replaceChildren(h('button', {type:'button', 'aria-pressed':String(tur === 'mesaj'), text:'Mesaj', onclick:function(){ tur = 'mesaj'; turCiz(); kimeCiz(); }}),
+      h('button', {type:'button', 'aria-pressed':String(tur === 'geri_bildirim'), text:'REOS için öneri / hata', onclick:function(){ tur = 'geri_bildirim'; kime = 'Özkan'; turCiz(); kimeCiz(); }})); }
     kimeCiz(); turCiz();
     var ta = h('textarea', {rows:4, placeholder:'Yaz…', style:'width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line)'}); ta.value = t.metin || '';
     var sonuc = h('div'), gonder = h('button', {cls:'pri', type:'button', text:'Gönder'});
@@ -1745,7 +1746,7 @@ function mesajlar(){
       h('div', {cls:'acts'}, [h('button', {type:'button', text:'Cevap yaz', onclick:function(){ kime = m.kimden; tur = 'mesaj'; kimeCiz(); turCiz(); ta.focus(); window.scrollTo(0, 0); }})])]); });
     var giden = (d.giden || []).map(function(m){ return h('div', {cls:'m', text:m.zaman + ' → ' + m.kime + (m.okundu ? ' ✓ okudu' : ' · okunmadı') + ': ' + m.metin.slice(0, 120)}); });
     view.replaceChildren(sec('Mesaj yaz', null, 'Ekipten birine yaz. Bildirimi açık olanın telefonuna bildirim düşer; kapalıysa REOS\'u açınca Menü\'de sayı görür. Arzu ve Sevilay "REOS için öneri / hata" ile Özkan\'a geri bildirim gönderir.'),
-      bildirimKutusu(), h('div', {cls:'m', text:'Kime:'}), kimeK, turK, ta, h('div', {cls:'acts'}, [gonder, hazir]), sonuc,
+      bildirimKutusu(), h('div', {cls:'m', text:'Kime:'}), kimeK, turK, ta, h('div', {cls:'acts'}, [gonder, hazir].filter(Boolean)), sonuc,
       sec('Gelen', (d.gelen || []).length, 'Sana yazılanlar. Bu ekranı açınca okundu sayılır.'), gelen.length ? h('div', {style:'display:grid;gap:8px'}, gelen) : empty('Henüz mesaj yok.'),
       sec('Gönderdiklerin', null, 'Okudu mu, okumadı mı.'), giden.length ? h('div', {style:'display:grid;gap:4px'}, giden) : empty('Yok.'));
     if (d.okunmamis) setTimeout(function(){ rpc('reos_mesaj_okundu').then(mesajRozet).catch(function(){}); }, 1500);
