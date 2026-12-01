@@ -274,7 +274,7 @@ function satisListesiBtn(f){
     rpc('reos_emsal_liste', {p_ref:f.fid}).then(function(d){
       if (!d || !d.ok) { panel.replaceChildren(h('div', {cls:'m', text:(d && d.neden) || 'Getirilemedi'})); return; }
       var rows = d.rows || [], oz = d.ozet || {};
-      if (!rows.length) { panel.replaceChildren(bas, h('div', {cls:'m', text:d.not || 'Satış bulunamadı.'})); return; }
+      if (!rows.length) { var kz = (d.ozet || {}).konum; panel.replaceChildren(bas, kz ? h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX emsali yok. 400 m çevredeki ' + kz.n + ' benzer ilan: ilan m² ' + tl(kz.ilan_m2) + ' → satış tahmini ~' + tl(kz.tahmin) + ' (ilan fiyatı × 0,94)'}) : h('div', {cls:'m', text:d.not || 'Satış bulunamadı.'})); return; }
       var kids = rows.map(function(r){
         return h('div', {cls:'satis'}, [
           h('div', {cls:'satis-ust'}, [h('b', {text:tl(r.satis)}), h('span', {text:' · ' + r.tarih})]),
@@ -282,8 +282,9 @@ function satisListesiBtn(f){
           (r.ofis || r.danisman) ? h('div', {cls:'m', style:'font-weight:600', text:[r.ofis, r.danisman, r.danisman_tel ? telYaz(r.danisman_tel) || r.danisman_tel : ''].filter(Boolean).join(' · ')}) : null,
           h('div', {cls:'m', text:(r.ilan ? 'İlan ' + tl(r.ilan) + (r.pazarlik != null ? ' · pazarlık %' + r.pazarlik : '') + ' · ' : '') + 'brüt m² ' + tl(r.m2)})]);
       });
-      kids.unshift(bas, h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · ortalama, bugüne endeksli: ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → ~' + tl(oz.beklenen) : '') : '')}));
-      kids.push(h('div', {cls:'m', text:'Kiracılı satışlar ortalamaya %10 düzeltilerek girer. Kat ve cephe düzeltmesi yok.'}));
+      kids.unshift(bas, h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · bugüne endeksli ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → emsallerin sonucu ~' + tl(oz.beklenen) : '') : '')}));
+      if (oz.konum) kids.push(h('div', {cls:'m', style:'font-weight:700', text:'400 m çevredeki ' + oz.konum.n + ' benzer ilan: ilan m² ' + tl(oz.konum.ilan_m2) + ' → satış tahmini ~' + tl(oz.konum.tahmin) + ' (ilan fiyatı × 0,94; ağırlık %' + Math.round(oz.konum.agirlik * 100) + ')'}));
+      kids.push(h('div', {cls:'m', text:'Emsallerin sonucu ile çevredeki ilanların tahmini birleştirilir; aynı sitede emsal varsa emsal ağır basar.'}));
       panel.replaceChildren.apply(panel, kids);
     }).catch(function(e){ panel.replaceChildren(h('div', {cls:'m', text:e.message})); });
   });
