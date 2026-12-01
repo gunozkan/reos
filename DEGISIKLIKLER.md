@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01m · etiket `s2026.12.01m`
+- Mesajlar (☰ Menü, herkes): ekipten birine yaz; bildirimi açıksa telefonuna bildirim düşer, kapalıysa REOS'u açınca Menü düğmesinde kırmızı sayı görür. Gelen / gönderilen (okudu mu) listesi, "Cevap yaz". Arzu ve Sevilay "REOS için öneri / hata" ile Özkan'a geri bildirim yollar; Özkan'da "Geri bildirim iste" hazır metni. Kime listesinde kimin bildirimi kapalı yazıyor.
+- Kartta "Özkan'a sor" (ekip) / "Arzu'ya yaz" (Özkan) düğmesi: ilan başlığıyla mesaj ekranını açar.
+- Veritabanı: private.ic_mesaj, public.reos_mesaj_gonder / reos_mesajlarim / reos_mesaj_okundu.
+
 ## 01.12.2026 · s2026.12.01l · etiket `s2026.12.01l`
 - Telefon turu: en üstte "Otomatik tur" kutusu. Eklentinin (v4.10.1) günlük arka plan turu ekipteki numarasız işlere ek olarak artık yakın bölgenin puanlı, hiç açılmamış FSBO adaylarını da okur (en çok 60; toplam günde ≤200). "Turu şimdi başlat" düğmesi turu hemen arka planda başlatır (#crm-telefon-N). Elle tek tek açma aşağıda.
 - Veritabanı: public.sb_tel_kuyrugu adayları da verir (yedek: fn_backup 'telkuyruk_once').

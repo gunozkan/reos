@@ -136,6 +136,7 @@ button.ipucu{padding:0;width:28px;height:28px;min-height:28px;border-radius:50%;
 header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 #menuBtn{font:700 14px var(--body);line-height:1;padding:9px 14px;background:#fff;color:var(--navy);border:0;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #menuBtn span{font-size:17px;margin-right:2px}
+#menuBtn .rozet[hidden]{display:none}
 #menuBtn .rozet{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px}
 #menuBtn[aria-expanded="true"]{background:var(--red);color:#fff}
 #menu .grp{padding:8px 12px 2px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -349,7 +350,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01l';
+var SURUM = '2026.12.01m';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
