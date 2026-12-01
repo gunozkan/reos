@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01i · etiket `s2026.12.01i`
+- "Telefon turu" (yalnız Özkan, masaüstünde): ☰ Menü ve Ekip ekranında. Üstte FSBO numara kapsamı (yayında / numarası bilinen / bugün okunan sayfa). 1. Ekipteki telefonsuz işler, 2. yakın bölge puanlı adaylar. "Aç" → sahibinden sayfası yeni sekmede, eklenti numarayı okur, 15 sn içinde "✓ Numara geldi". Hepsiemlak ilanında eklenti okumaz: satırda elle "Telefonu ekle". Sahibinden olanlar önce. Veritabanı: public.reos_telefon_turu.
+
 ## 01.12.2026 · s2026.12.01h · etiket `s2026.12.01h`
 - "Özel liste" adı "Özel görev" oldu; menü ve Ekip düğmesi "Özel görev ver".
 - Değerleme v4c (veritabanı): kiralık da emsal halkasıyla (RE/MAX gerçekleşen kiralamalar, kira endeksi); emsaller ara kata çekilir; büyüklük düzeltmesi (küçük daire m² başına pahalı); yaş farkı yılda %2 yıpranma (Büyükduman, ilk 3 yıl yok, en çok ±%15); eşyalı kira emsali %15 düşülür; ilçe segmenti (mahalle seviyesi farkıyla düzeltilmiş benzer siteler); emsal yetmezse mahalle kira çarpanı. Geçmiş test: satış 210/215 rakam, hata %17,1; kira 197/200, hata %14,3. Kılavuz güncellendi.
