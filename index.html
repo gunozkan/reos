@@ -278,7 +278,7 @@ function satisListesiBtn(f){
         return h('div', {cls:'satis'}, [
           h('div', {cls:'satis-ust'}, [h('b', {text:tl(r.satis)}), h('span', {text:' · ' + r.tarih})]),
           h('div', {cls:'m'}, [r.kullanim ? h('b', {text:r.kullanim + ' · '}) : null, [r.site || mah(r.mahalle), r.brut ? r.brut + ' m² brüt' : '', r.net ? r.net + ' net' : '', r.kat ? r.kat + '. kat' : '', r.yas != null ? r.yas + ' yaş' : ''].filter(Boolean).join(' · ')]),
-          (r.ofis || r.danisman) ? h('div', {cls:'m', style:'font-weight:600', text:[r.ofis, r.danisman, r.danisman_tel ? telYaz(r.danisman_tel) || r.danisman_tel : ''].filter(Boolean).join(' · ')}) : null,
+          (r.ofis || r.danisman) ? h('div', {cls:'m', style:'font-weight:600', text:[r.ofis, r.danisman ? r.danisman + (r.ben ? ' (sen)' : '') : '', r.danisman_tel && !r.ben ? telYaz(r.danisman_tel) || r.danisman_tel : ''].filter(Boolean).join(' · ')}) : null,
           h('div', {cls:'m', text:(r.ilan ? 'İlan ' + tl(r.ilan) + (r.pazarlik != null ? ' · pazarlık %' + r.pazarlik : '') + ' · ' : '') + 'brüt m² ' + tl(r.m2)})]);
       });
       kids.unshift(bas, h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · bugüne endeksli ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → emsallerin sonucu ~' + tl(oz.beklenen) : '') : '')}));
@@ -368,7 +368,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.02b';
+var SURUM = '2026.12.02c';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();

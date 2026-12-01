@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 02.12.2026 · s2026.12.02c · etiket `s2026.12.02c`
+- RE/MAX danışman telefonları: eklenti v4.11.0 (remax.js) Pazaryeri kayıtlarındaki telefon/GSM alanlarını 'Contact' olarak gönderir; ingest_remax bunları private.remax_danisman'a yazar; emsal satırında danışman telefonu önce buradan, yoksa CRM rehberinden. Özkan Gün (agent 33676) eklendi; kendi satışlarında "(sen)". Yedek: fizbot-crm-eklenti\remax.v4.10.1.yedek.js, manifest.v4.10.1.yedek.json.
+
 ## 02.12.2026 · s2026.12.02b · "Kontrol gerekli" uyarısı motorun kendi rakamını gösterir
 
 ## 02.12.2026 · s2026.12.02a · etiket `s2026.12.02a`
