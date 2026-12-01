@@ -1637,7 +1637,7 @@ function listeVer(){
 /* ---------- Telefon turu (01.12 Özkan): masaüstü Chrome + eklenti; açılan ilandan numara kendiliğinden gelir ---------- */
 function telefonTuru(){
   if (ROL !== 'ozkan') { location.hash = '#isler'; return; }
-  var ozet = h('div', {cls:'m'}), alan = h('div', {style:'display:grid;gap:10px'}), log = h('div', {style:'display:grid;gap:6px'}), elle = h('div', {style:'display:grid;gap:8px'});
+  var oto = h('div', {cls:'kural', style:'display:grid;gap:6px'}), ozet = h('div', {cls:'m'}), alan = h('div', {style:'display:grid;gap:10px'}), log = h('div', {style:'display:grid;gap:6px'}), elle = h('div', {style:'display:grid;gap:8px'});
   var sira = [], i = 0, sayac = {tel:0, gizli:0, atla:0}, zam = null;
   function shb(x){ return /sahibinden\.com/.test(x.url || ''); }
   function kimin(x){ return x.sahip ? yonelme(x.sahip) + ' işine yazıldı' : 'aday kaydına yazıldı'; }
@@ -1685,13 +1685,19 @@ function telefonTuru(){
       elle.replaceChildren.apply(elle, he.length ? he.map(function(x){ return h('div', {cls:'card', style:'display:grid;gap:6px'}, [
         h('div', {cls:'t', text:(x.baslik || '') + (x.fiyat ? ' · ' + tl(x.fiyat) : '')}), h('div', {cls:'row'}, [chip('Sahibi: ' + x.sahip, 'sahip'), h('a', {cls:'btn', href:x.url, target:'_blank', rel:'noopener', text:'Hepsiemlak\'ta aç'})]),
         telEkle(x.id, function(){ basla(); })]); }) : [empty('Yok.')]);
-      if (gizli) ozet.textContent += ' · daha önce açılıp numarasını gizlediği görülen ' + gizli + ' ilan listede yok';
+      if (gizli) ozet.textContent += ' · numarasını gizleyen ' + gizli + ' ilan (bunlara yalnız sahibinden mesajı)';
+      var ilk = sira[0];
+      oto.replaceChildren(h('b', {text:'Otomatik tur'}),
+        h('div', {cls:'m', text:'Eklenti her gün Chrome açıkken bir kez kendiliğinden tur atar: ekipteki numarasız işlerin ve yakın bölgedeki puanlı adayların ilan sayfalarını arka planda, 8–15 sn arayla açıp numarayı okur (günde en çok 200). ' + (o.son_okuma ? 'Son okuma: ' + o.son_okuma + '. ' : '') + 'Şu an sırada ' + sira.length + ' ilan var.'}),
+        ilk ? h('a', {cls:'btn pri', href:ilk.url + '#crm-telefon-' + Math.min(60, sira.length), target:'_blank', rel:'noopener', text:'Turu şimdi başlat (' + Math.min(60, sira.length) + ' ilan, arka planda)'}) : h('div', {cls:'m', text:'Sırada ilan yok: okunabilecek her numara okunmuş.'}),
+        ilk ? h('div', {cls:'m', text:'Bilgisayarda bas. Bir ilan sayfası açılır, sağ altta "Telefon turu başladı" yazar; o sekmeyi kapatabilirsin, tur arka planda sürer. Numaralar ekipteki işlere kendiliğinden yazılır.'}) : null);
       ciz();
     }).catch(function(e){ alan.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
   }
   view.replaceChildren(
-    sec('Telefon turu', null, 'Bilgisayarda kullan. "Sahibinden\'de aç"a bas: ilan hep aynı sahibinden sekmesinde açılır, eklenti numarayı okur. Bu ekrana dönünce sonucu büyük yazıyla görürsün (numara ya da "gizlemiş"); numara ekipteki işe kendiliğinden yazılır. Sonra "Sonraki ilan". Sahibinden\'in bot korumasına takılmamak için sistem sayfa açmaz, her ilanı sen açarsın. Önce ekipteki işler, sonra yakın bölgedeki puanlı adaylar gelir.'),
-    ozet, alan,
+    sec('Telefon turu', null, 'Eksik numaraları toplar. Asıl iş otomatik turda: eklenti ilan sayfalarını kendisi açıp numarayı okur. Aşağıdaki "Elle" bölümü, tek bir ilanı hemen görmek istersen içindir.'),
+    ozet, oto,
+    sec('Elle (istersen)', null, '"Sahibinden\'de aç"a bas: ilan hep aynı sekmede açılır, eklenti numarayı okur; bu ekrana dönünce sonuç büyük yazıyla burada. Sonra "Sonraki ilan".'), alan,
     sec('Bu turda', null, 'Bu turda açtığın ilanların sonucu.'), log,
     sec('Hepsiemlak ilanları (elle)', null, 'Eklenti yalnız sahibinden okur. Hepsiemlak\'ta "Telefonu göster"e bas, numarayı buraya yaz.'), elle);
   basla();
