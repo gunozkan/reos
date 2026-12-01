@@ -1,0 +1,6 @@
+-- 01.12 gece: satış–kira çapraz kontrolü (Büyükduman kira çarpanı)
+-- private.deger_v4_hesapla → private.deger_v4_hesapla_ic olarak yeniden adlandırıldı; yeni private.deger_v4_hesapla sarmalayıcı:
+--   karşı işlem türünün emsal tahmini (deger_v4c) ile satış ÷ aylık kira = ay_carpani; mahalle çarpanı (v4_seviye Satıldı/Kiralandı medyan oranı).
+--   ay_carpani / mahalle_carpani > 1,35 ya da < 0,74 → uyari'ya "değer, kira emsallerine göre yüksek/düşük (...)" eklenir.
+--   Çıktıya karsi_oneri, ay_carpani, mahalle_carpani eklenir.
+-- app.yorum 'kaynak' metnine " · kira karşılığı ~X (N ay; mahallede M)" eklendi (yedek: private.fn_backup tag 'capraz_once').
