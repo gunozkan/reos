@@ -348,7 +348,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01j';
+var SURUM = '2026.12.01k';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -790,7 +790,7 @@ function aliciKutu(x, lider){
   b.addEventListener('click', function(){ kopyala(aliciMesaj(x), b); });
   return h('div', {cls:'kural', style:'display:grid;gap:6px'}, [
     h('b', {text:'Bu ilana uyan ' + x.alici_sayi + ' ' + (kira ? 'kiracı adayı' : 'alıcı') + ' var (bütçe, bölge ve oda uyuyor).'}),
-    lider && (x.alicilar || []).length ? h('div', {cls:'m', text:x.alicilar.map(function(a){ return a.kisi + (a.butce ? ' (' + a.butce + ')' : '') + (a.puan ? ' · uyum ' + a.puan : ''); }).join(' · ')}) : null,
+    lider && (x.alicilar || []).length ? h('div', {cls:'m', text:x.alicilar.map(function(a){ return a.kisi + (a.butce ? ' (bütçe ' + (isNaN(+a.butce) ? a.butce : tl(+a.butce)) + ')' : '') + (a.puan ? ' · uyum ' + a.puan : ''); }).join(' · ')}) : null,
     h('div', {cls:'m', text:'Sahibe ilk mesajda bunu söyle: en güçlü açılış budur.'}),
     h('div', {cls:'acts'}, [b])]);
 }

@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01k · etiket `s2026.12.01k`
+- Kartta "Bu ilana uyan N alıcı var" kutusu (bütçe, bölge, oda uyan aktif alıcılar; uyum ≥70) ve "Alıcımız var / Kiracımız var" mesajını kopyala düğmesi. Özkan alıcı adlarını, bütçesini ve uyum puanını görür; ekip yalnız sayıyı. Veritabanı: private.alici_l (20 saat önbellek, private.alici_esles), private.is_kart 'alici_sayi'.
+- Değerleme kaynağında "kira karşılığı ~X (N ay; mahallede M)" ve satış–kira çapraz kontrol uyarısı (veritabanı, 01.12 gece).
+- İlan bul: "Ekipte: … · null" düzeltildi.
+
 ## 01.12.2026 gece · veritabanı · TCMB endeksi
 - Değerlemede eski satış/kiraları bugüne taşıyan endeks artık RE/MAX yerel çeyreklik endeks ile TCMB İstanbul KFE (satış) / YKKE (kira) aylık endeksinin ortalaması. Geçmiş testte satışta ortalama hata %32,1→%30,8, kirada ±%10 içine düşen %33→%35,5. Yeni ay: private.tcmb_endeks'e satır + private.tcmb_uygula().
 
