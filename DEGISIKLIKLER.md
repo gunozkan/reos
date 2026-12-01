@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 01.12.2026 · s2026.12.01n · etiket `s2026.12.01n`
+- Ekran sadeleştirme: İşler'de Satılık / Kiralık sekmesi (ikisi de varsa). Dayanak satırı kısa: yalnız muhtemel aralık + güven; kural, emsal sayısı ve uyarıların tamamı "ayrıntı ▾"da. "Kontrol et" uyarısı tek kısa turuncu satır (+N, ayrıntıda).
+- Sayfa yenilenince İşler'de seçili sekme/kişi/Satılık-Kiralık ve kaydırma yeri korunur. (Üst başlık ve alt menü zaten sabit.)
+
 ## 01.12.2026 · s2026.12.01m · etiket `s2026.12.01m`
 - Mesajlar (☰ Menü, herkes): ekipten birine yaz; bildirimi açıksa telefonuna bildirim düşer, kapalıysa REOS'u açınca Menü düğmesinde kırmızı sayı görür. Gelen / gönderilen (okudu mu) listesi, "Cevap yaz". Arzu ve Sevilay "REOS için öneri / hata" ile Özkan'a geri bildirim yollar; Özkan'da "Geri bildirim iste" hazır metni. Kime listesinde kimin bildirimi kapalı yazıyor.
 - Kartta "Özkan'a sor" (ekip) / "Arzu'ya yaz" (Özkan) düğmesi: ilan başlığıyla mesaj ekranını açar.
