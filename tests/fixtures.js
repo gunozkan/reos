@@ -1,0 +1,49 @@
+/* Test örnekleri: gerçek veriden değil, bilerek zor durumlar (kişi adları uydurma). Yeni bir hata türü bulunduğunda buraya bir örnek eklenir. */
+window.__FIX = {
+  ben: {
+    ozkan: {ad:'Özkan', rol:'ozkan', rol2:'ozkan', ofis:'RE/MAX DEHA', ekip_rol:'lider', ekip:[{ad:'Özkan', rol:'lider'}, {ad:'Sevilay', rol:'asistan'}, {ad:'Arzu', rol:'danisman'}]},
+    uye:   {ad:'Sevilay', rol:'uye', rol2:'uye', ofis:'RE/MAX DEHA', ekip_rol:'asistan', ekip:[{ad:'Özkan', rol:'lider'}, {ad:'Sevilay', rol:'asistan'}, {ad:'Arzu', rol:'danisman'}]}
+  },
+  rows: [
+    /* T1: ekipteki iş Özkan'ı bekliyor; site "Belirtilmemiş"; baskı metni virgüllü; sahip_dedi "Sahip" ile başlıyor */
+    {id:'T1', no:'1000000001', durum:'liderde', durum_ad:'Özkan\'da', beklenen:'Özkan', sahip:'Sevilay', sonraki:{ad:'Özkan: ara, tanışma görüşmesi iste', kod:'lider_ara'},
+     takip:'2026-11-30', gecikme:2, deneme:1, mahalle:'Şerifali Mahallesi', site:'Belirtilmemiş', oda:'3+1', m2:140, tur:'Satılık', fiyat:11750000, ilk_fiyat:12950000, gun:20,
+     tel:'05300000001', ad:'Murat N.', ilan_sahibi:'Murat N.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000001/detay',
+     baski:'Satma baskısı: 29.11\'de fiyat indirdi (12,000,000 → 11,750,000)', sahip_dedi:'Sahip (WhatsApp, Sevilay\'a): "Müşteri varsa değerlendiririm."', kanal:'mesaj', mesaj_serbest:true, alici_sayi:0},
+    /* T2: adı olmayan MS; fiyat farkı %47 → "Değer verilemedi" */
+    {id:'T2', no:'1000000002', durum:'temas', durum_ad:'Temas edildi', beklenen:'Arzu', sahip:'Arzu', sonraki:{ad:'ARA', kod:'ara'},
+     takip:'2026-12-01', gecikme:1, deneme:1, mahalle:'Şerifali Mahallesi', site:'Sarissa Sitesi', oda:'1+1', m2:170, tur:'Satılık', fiyat:9500000, ilk_fiyat:8500000, gun:38,
+     tel:'05300000002', ad:null, ilan_sahibi:null, yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000002/detay', kanal:'whatsapp', mesaj_serbest:false, alici_sayi:0},
+    /* T3: pasif ilan; emsal/Fizbot çelişkisi (kontrol) */
+    {id:'T3', no:'1000000003', durum:'temas', durum_ad:'Temas edildi', beklenen:'Arzu', sahip:'Arzu', sonraki:{ad:'ARA', kod:'ara'},
+     takip:'2026-12-04', gecikme:-2, deneme:2, mahalle:'Küçükbakkalköy Mahallesi', site:null, oda:'3+1', m2:125, tur:'Satılık', fiyat:13900000, gun:63,
+     tel:'05300000003', ad:'Ayşe K.', yayinda:false, url:'https://www.sahibinden.com/ilan/test-1000000003/detay', kanal:'arama', mesaj_serbest:true, alici_sayi:0},
+    /* T4: MS cevap verdi; güven düşük → "zayıf emsal" */
+    {id:'T4', no:'1000000004', durum:'cevap', durum_ad:'Cevap geldi', beklenen:'Sevilay', sahip:'Sevilay', sonraki:{ad:'Ne dediğini işaretle', kod:'isaretle'},
+     takip:'2026-12-02', gecikme:0, deneme:3, mahalle:'Site Mahallesi', site:'', oda:'2+1', m2:85, tur:'Satılık', fiyat:6200000, gun:12,
+     tel:'05300000004', ad:'Yeşim Ö.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000004/detay', kanal:'whatsapp', mesaj_serbest:true, alici_sayi:0}
+  ],
+  fiyatlar: {
+    T1: {v4:true, fid:'9001', kira:false, aktif:true, eksik:[], fiyat:11750000, ilk_fiyat:12950000, oneri:10930000, motor:10930000, guven:'orta', emsal_n:3, kontrol:false, ozkan:null, fizbot:null, kalkti:false,
+         baz:'muhtemel işlem aralığı 10,4 M–11,5 M · eş segment · 3 emsal · güven orta'},
+    T2: {v4:true, fid:'9002', kira:false, aktif:true, eksik:[], fiyat:9500000, ilk_fiyat:8500000, oneri:13950000, motor:13950000, guven:'orta', emsal_n:6, kontrol:false, ozkan:null, fizbot:null, kalkti:false,
+         baz:'muhtemel işlem aralığı 13,25 M–14,65 M · 400 m çevredeki 52 benzer ilan · 6 emsal · güven orta · KONTROL ET: ilan fiyatı 9,5 M (fark %47)'},
+    T3: {v4:true, fid:'9003', kira:false, aktif:false, eksik:[], fiyat:13900000, oneri:13400000, motor:13400000, guven:'orta', emsal_n:3, kontrol:true, ozkan:null, fizbot:10873250, kalkti:true,
+         baz:'muhtemel işlem aralığı 12,75 M–14,05 M · 3 emsal · güven orta · KONTROL ET: Fizbot 10,87 M diyor (fark %23)'},
+    T4: {v4:true, fid:'9004', kira:false, aktif:true, eksik:[], fiyat:6200000, oneri:6000000, motor:6000000, guven:'düşük', emsal_n:2, kontrol:false, ozkan:null, fizbot:null, kalkti:false,
+         baz:'muhtemel işlem aralığı 5,7 M–6,3 M · ilçe segmenti · 2 emsal · güven düşük'}
+  },
+  gecmis: {
+    /* T1: aynı olay hem temas kaydında hem aşama kaydında → Tarihçe'de bir kez */
+    T1: {id:'T1', kim:'Sevilay', ai:'Durum: olumlu. Öneri: Özkan bugün arasın.', ai_at:'2026-11-30T10:00:00Z', atandi_at:null,
+         olaylar:[{t:'24.11 14:03', ts:'2026-11-24T11:03:17Z', kim:'Sevilay', kanal:'mesaj', not:'Sevilay ilk mesajı gönderdi (sahibinden)'}],
+         asamalar:[{t:'29.11 16:59', ts:'2026-11-29T13:59:06Z', kim:'Sevilay', den:'cevap', e:'liderde', not:'olumlu'},
+                   {t:'29.11 15:57', ts:'2026-11-29T12:57:14Z', kim:'Sevilay', den:'temas', e:'cevap', not:'cevap: Müşteri varsa değerlendiririm'},
+                   {t:'24.11 14:03', ts:'2026-11-24T11:03:17Z', kim:'Sevilay', den:null, e:'Temas', not:'Sevilay ilk mesajı gönderdi (sahibinden)'}],
+         notlar:'NOTLAR_GOSTERILMEMELI'},
+    /* T2: öneri atamadan önce yazılmış → gösterilmez */
+    T2: {id:'T2', kim:'Arzu', ai:'ESKI_ONERI_GOSTERILMEMELI', ai_at:'2026-11-25T10:00:00Z', atandi_at:'2026-12-01T11:27:37Z', olaylar:[], asamalar:[{t:'01.12 14:27', ts:'2026-12-01T11:27:37Z', kim:'Özkan', den:'Temas', e:'Temas', not:'Atama: Sevilay → Arzu'}]},
+    T3: {id:'T3', kim:'Arzu', olaylar:[], asamalar:[]},
+    T4: {id:'T4', kim:'Sevilay', olaylar:[], asamalar:[]}
+  }
+};

@@ -1,0 +1,109 @@
+/* REOS kart testi: telefon boyutunda (375x812), ağ olmadan, sahte Supabase ile.
+   Çalıştır: node tests/kart-test.mjs [index.html|test.html]   → tests/out/*.png ekran görüntüleri + PASS/FAIL listesi.
+   Kurallar Özkan'ın 01–02.12 isteklerinden: yasak kelimeler, tek etiket, MS dili, Değer verilemedi, Tarihçe tekrarsız, Bırak paneli. */
+import { createRequire } from 'module';
+import path from 'path';
+import fs from 'fs';
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require(path.join(process.env.HOME, '.npm-global/lib/node_modules/playwright'))); }
+
+const kok = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const sayfa = path.join(kok, process.argv[2] || 'index.html');
+const out = path.join(kok, 'tests/out'); fs.mkdirSync(out, { recursive: true });
+const stub = fs.readFileSync(path.join(kok, 'tests/stub-supabase.js'), 'utf8');
+const fix = fs.readFileSync(path.join(kok, 'tests/fixtures.js'), 'utf8');
+
+const sonuc = []; const ok = (ad, kosul, ek) => sonuc.push({ ad, ok: !!kosul, ek: kosul ? '' : (ek || '') });
+const YASAK = ['Belirtilmemiş', 'SENİ BEKLİYOR', 'Sahibi:', 'Sahip:', 'Sahip dedi', 'adı kayıtlı değil', 'güven orta', 'güven yüksek', 'güven düşük', 'Kontrol et:', 'Kontrol gerekli', 'Yayında değil', 'NOTLAR_GOSTERILMEMELI', 'ESKI_ONERI_GOSTERILMEMELI', 'undefined', 'null ·', 'NaN'];
+
+const tarayici = await chromium.launch({ executablePath: fs.existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined });
+
+async function ac(kim) {
+  const ctx = await tarayici.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  const hatalar = [];
+  p.on('pageerror', e => hatalar.push(e.message));
+  p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_|CORS policy/.test(m.text())) hatalar.push(m.text()); });
+  await p.route('**/*', r => {
+    const u = r.request().url();
+    if (u.startsWith('file:')) return r.continue();
+    if (/supabase-js|supabase\.min\.js/.test(u)) return r.fulfill({ contentType: 'application/javascript', body: stub });
+    return r.abort();
+  });
+  await p.addInitScript(`window.__KIM = ${JSON.stringify(kim)}; try { sessionStorage.clear(); } catch(e) {}\n${fix}`);
+  await p.goto('file://' + sayfa + '#isler');
+  await p.waitForSelector('.card.is', { timeout: 15000 });
+  await p.waitForTimeout(400);
+  return { p, ctx, hatalar };
+}
+const kart = (p, no) => p.locator('.card.is', { hasText: 'No ' + no });
+const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
+
+/* ---------- Özkan ---------- */
+{
+  const { p, ctx, hatalar } = await ac('ozkan');
+  const sayfaMetni = await p.locator('body').innerText();
+  for (const y of YASAK) ok(`[Özkan] ekranda "${y}" yok`, !sayfaMetni.includes(y));
+  const t1 = kart(p, '1000000001'), t1m = await metin(t1);
+  ok('[T1] tek etiket "Sevilay · Özkan bekleniyor"', /Sevilay Özkan bekleniyor/.test(t1m), t1m.slice(0, 120));
+  ok('[T1] başlıkta site yok, mahalle + m²', /Şerifali · 3\+1 · 140 m²/.test(t1m));
+  ok('[T1] "MS: Murat N."', t1m.includes('MS: Murat N.'));
+  ok('[T1] "MS dedi (WhatsApp"', t1m.includes('MS dedi (WhatsApp'));
+  ok('[T1] baskı rakamı noktalı', t1m.includes('12.000.000 → 11.750.000'), t1m);
+  ok('[T1] Önerilen gösteriliyor (fark küçük)', /Önerilen 10\.930\.000 TL/.test(t1m));
+  await t1.locator('summary', { hasText: 'Ayrıntı' }).click(); await p.waitForTimeout(300);
+  const tar = await metin(t1.locator('table.em').last());
+  ok('[T1] Tarihçe: ilk mesaj bir kez', (tar.match(/ilk mesajı gönderdi/g) || []).length === 1, tar);
+  ok('[T1] Tarihçe: "Özkan\'a geçti: olumlu"', tar.includes("Özkan'a geçti: olumlu"), tar);
+  await t1.locator('summary', { hasText: 'Diğer' }).click();
+  await t1.getByRole('button', { name: 'Bırak' }).click(); await p.waitForTimeout(200);
+  const pan = await metin(t1.locator('.card.hot'));
+  ok('[T1] Bırak: Arzu\'ya ver + Sevilay\'a yeniden ver + Bana al', pan.includes("Arzu'ya ver") && pan.includes("Sevilay'a yeniden ver") && pan.includes('Bana al'), pan.slice(0, 160));
+  ok('[T1] Bırak: "Kendisi satacak" seçeneği', pan.includes('Kendisi satacak'));
+  ok('[T1] Bırak: "MS ters"', pan.includes('MS ters'));
+  await t1.screenshot({ path: path.join(out, 'ozkan-T1.png') });
+
+  const t2 = kart(p, '1000000002'), t2m = await metin(t2);
+  ok('[T2] adı yoksa "MS: 0530 000 00 02"', /MS: 0530 000 00 02/.test(t2m), t2m.slice(0, 200));
+  ok('[T2] büyük fark → "Değer verilemedi", Önerilen yok', t2m.includes('Değer verilemedi') && !/Önerilen 13/.test(t2m), t2m);
+  await t2.locator('summary', { hasText: 'Ayrıntı' }).click(); await p.waitForTimeout(300);
+  ok('[T2] eski öneri gizli', (await metin(t2)).includes('yeni öneri hazırlanacak'));
+  await t2.screenshot({ path: path.join(out, 'ozkan-T2.png') });
+
+  const t3m = await metin(kart(p, '1000000003'));
+  ok('[T3] "Pasif ilan" etiketi', t3m.includes('Pasif ilan'));
+  ok('[T3] kontrol → "Değer verilemedi: emsal zayıf"', t3m.includes('Değer verilemedi: emsal zayıf'), t3m);
+  const t4m = await metin(kart(p, '1000000004'));
+  ok('[T4] güven düşük → "zayıf emsal"', t4m.includes('zayıf emsal'), t4m);
+  ok('[T4] cevap bandı "MS CEVAP VERDİ"', t4m.includes('MS CEVAP VERDİ'));
+  ok('[Özkan] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await p.screenshot({ path: path.join(out, 'ozkan-liste.png'), fullPage: true });
+  await ctx.close();
+}
+
+/* ---------- Üye (Sevilay) ---------- */
+{
+  const { p, ctx, hatalar } = await ac('uye');
+  const sayfaMetni = await p.locator('body').innerText();
+  for (const y of YASAK) ok(`[Sevilay] ekranda "${y}" yok`, !sayfaMetni.includes(y));
+  const t1 = kart(p, '1000000001'), t1m = await metin(t1);
+  ok('[Sevilay T1] "Özkan\'a geçti: o arayacak"', t1m.includes("Özkan'a geçti: o arayacak"), t1m.slice(0, 150));
+  ok('[Sevilay] Arzu\'nun işleri görünmüyor', !sayfaMetni.includes('1000000002'));
+  await t1.locator('summary', { hasText: 'Diğer' }).click();
+  ok('[Sevilay] "Değerle" ve "İşi ver" yok', !(await metin(t1)).includes('Değerle'));
+  const t4 = kart(p, '1000000004');
+  await t4.locator('summary', { hasText: 'Diğer' }).click();
+  await t4.getByRole('button', { name: 'Bırak' }).click(); await p.waitForTimeout(200);
+  const pan = await metin(t4.locator('.card.hot'));
+  ok('[Sevilay] Bırak: "Özkan\'a geri ver"', pan.includes("Özkan'a geri ver") && !pan.includes("Arzu'ya ver"), pan.slice(0, 120));
+  ok('[Sevilay] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await p.screenshot({ path: path.join(out, 'sevilay-liste.png'), fullPage: true });
+  await ctx.close();
+}
+await tarayici.close();
+
+const kotu = sonuc.filter(s => !s.ok);
+for (const s of sonuc) console.log((s.ok ? 'PASS ' : 'FAIL ') + s.ad + (s.ek ? '  → ' + s.ek.slice(0, 220) : ''));
+console.log(`\n${sonuc.length - kotu.length}/${sonuc.length} geçti` + (kotu.length ? ` · ${kotu.length} HATA` : ' · hepsi tamam'));
+process.exit(kotu.length ? 1 : 0);

@@ -3,6 +3,13 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 02.12.2026 · s2026.12.02e
+- Değer satırı sade: bizim hesap ile ilan fiyatı arasında %25'ten fazla fark varsa ya da emsal/Fizbot çelişiyorsa "Önerilen" gösterilmez; tek turuncu satır "Değer verilemedi: …  Rakamı MS'ye söyleme." "Kontrol et" / "Kontrol gerekli" satırları ve "güven" kelimesi ana kartta yok; güven düşükse Dayanak'ta "zayıf emsal". "Sence kaç? / Değerini değiştir" Dayanak ayrıntısının içine taşındı.
+- "Yayında değil" kırmızı kutusu ve alttaki turuncu açıklama yerine küçük "Pasif ilan" etiketi.
+- MS adı bilinmiyorsa "adı kayıtlı değil" yazılmaz; yalnız telefon.
+- Bırak → "Bırakma, başkasına ver": Özkan'da tüm ekip (Arzu'ya ver · Sevilay'a ver · Bana al); iş zaten o kişideyse "… yeniden ver" (bugün baştan başlar; reos_ata, yedek 'yeniden_ver_once_20261202'). Ekipte "Özkan'a geri ver".
+- Test: `node tests/kart-test.mjs` (Playwright, 375x812, sahte Supabase, ağ yok, ~5 sn; 58 kontrol + tests/out/*.png). Her yayından önce çalışır; tarayıcı paneliyle tıklayarak test yalnız gerektiğinde.
+
 ## 02.12.2026 · s2026.12.02d · etiket `s2026.12.02d`
 - Sade kart (Özkan 02.12): "Sahibi:" yok, ekip üyesinin adı; ekipteki iş Özkan'ı bekliyorsa tek etiket "Özkan bekleniyor" (üyede "Özkan'a geçti"). "SENİ BEKLİYOR", "N GÜN GECİKTİ", "BUGÜN" bantları kalktı (renk + üst satır); bant yalnız MS cevap verdiğinde. Mülk sahibi her yerde "MS". "Son temas", "İlan sahibi", ayrı satış baskısı bandı, "İLAN KALKTI" / "fiyatı düştü" çipleri kalktı; gün + baskı tek satır. Bırak, Özkan'a sor / yaz, Değerle, İşi ver, Yeniden aç → "Diğer işlemler".
 - "Ayrıntı: öneri ve tarihçe": tek Tarihçe tablosu (Zaman · Kim · Ne oldu); temas kayıtları ile aşama/atama kayıtları birleşir, aynı olay bir kez yazılır; çipler, "Sonraki adım", ikinci tablo ve Notlar kalktı. İş başkasına verildiyse eski Claude önerisi gösterilmez. Öneri sınırı 600 → 2000 karakter (app.ai_yaz).

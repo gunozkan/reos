@@ -1,0 +1,30 @@
+/* Test için sahte Supabase istemcisi: ağ yok, cevaplar tests/fixtures.js'ten (window.__FIX).
+   Yazan çağrılar (reos_is, reos_ata, reos_kaydet…) yalnız window.__CAGRI'ya kaydedilir; hiçbir şey veritabanına gitmez. */
+(function(){
+  window.__CAGRI = [];
+  var F = function(){ return window.__FIX || {}; };
+  function rpc(name, args){
+    window.__CAGRI.push({name: name, args: args || {}});
+    var f = F(), d = null;
+    if (name === 'reos_ben') d = f.ben[window.__KIM || 'ozkan'];
+    else if (name === 'reos_islerim') {
+      var p = (args && args.p) || {}, kim = window.__KIM === 'uye' ? f.ben.uye.ad : null;
+      var rows = f.rows.filter(function(r){ return (!kim || r.sahip === kim) && (!p.ara || String(r.no) === String(p.ara)); });
+      d = {rol: window.__KIM === 'uye' ? 'uye' : 'ozkan', sekme: p.sekme || 'bugun', say: {bugun: rows.length, bekleyen: 0, biten: 0}, rows: rows};
+    }
+    else if (name === 'reos_fiyatlar') { d = {}; ((args && args.p_ids) || []).forEach(function(id){ if (f.fiyatlar[id]) d[id] = f.fiyatlar[id]; }); }
+    else if (name === 'reos_gecmis') d = f.gecmis[args.p_id] || null;
+    else if (name === 'reos_ata') d = {ok: true, kim: args.p_kime, yeniden: false};
+    else if (name === 'reos_is') d = {ok: true};
+    else d = (f.diger || {})[name] || null;
+    return Promise.resolve({data: d, error: null});
+  }
+  var ses = {access_token: 'test', user: {id: 'test', email: 'test@test'}};
+  window.supabase = {createClient: function(){ return {
+    rpc: rpc,
+    auth: {getSession: function(){ return Promise.resolve({data: {session: ses}}); },
+           onAuthStateChange: function(){ return {data: {subscription: {unsubscribe: function(){}}}}; },
+           signOut: function(){ return Promise.resolve({}); }},
+    from: function(){ var q = {select: function(){ return q; }, eq: function(){ return q; }, order: function(){ return q; }, limit: function(){ return Promise.resolve({data: [], error: null}); }, then: function(r){ return Promise.resolve({data: [], error: null}).then(r); }}; return q; }
+  }; }};
+})();
