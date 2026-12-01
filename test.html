@@ -226,21 +226,37 @@ function fiyatSatiri(f, sl){
   sl.replaceChildren.apply(sl, [
     h('div', {cls:'price', style:'font-size:14px'}, [(kira ? 'İlan kirası ' : 'İlan fiyatı ') + (dusme ? tl(f.ilk_fiyat) + ' → ' : '') + (p ? tl(p) : '?') + ' · ' + (kira ? 'Önerilen kira ' : 'Önerilen ') + (o ? tl(o) : 'hesaplanamadı') + farkMetin,
       f.kalkti ? h('span', {cls:'kalktiNot', text:' · yayından kalktı'}) : null]),
-    f.baz ? ((f.emsal_n && f.fid && satisGorur()) ? satisListesiBtn(f) : h('div', {cls:'m', text:'Dayanak: ' + f.baz})) : null,
+    f.baz ? ((f.emsal_n && f.fid && satisGorur()) ? satisListesiBtn(f) : dayanakKisa(f)) : null,
+    uyariSatiri(f.baz),
     ek.length ? h('div', {cls:'m', style:'color:var(--warn)', text:'Eksik bilgi: ' + eksikMetin(ek)}) : null].filter(Boolean));
+}
+function bazParca(baz){
+  var p = String(baz || '').split(' · '), kontrol = p.filter(function(x){ return /^KONTROL ET/.test(x); })[0] || '';
+  var kisa = [p[0], p.filter(function(x){ return /^güven/.test(x); })[0]].filter(Boolean).join(' · ');
+  return {kisa:kisa || baz, uzun:p.filter(function(x){ return x !== kontrol; }).join(' · '), kontrol:kontrol.replace(/^KONTROL ET:\s*/, '')};
+}
+function uyariSatiri(baz){
+  var k = bazParca(baz).kontrol; if (!k) return null;
+  var l = k.split('; ');
+  return h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Kontrol et: ' + l[0] + (l.length > 1 ? ' (+' + (l.length - 1) + ', ayrıntıda)' : '')});
+}
+function dayanakKisa(f){
+  var bp = bazParca(f.baz), d = h('details', null, [h('summary', {cls:'m', text:'Dayanak: ' + bp.kisa}), h('div', {cls:'m', text:bp.uzun + (bp.kontrol ? ' · KONTROL ET: ' + bp.kontrol : '')})]);
+  return d;
 }
 function satisListesiBtn(f){
   /* "Dayanak: N satış" → dokununca RE/MAX gerçekleşen satışlar, tek tek */
-  var panel = h('div'), acik = false;
-  var b = h('button', {cls:'linkbtn', type:'button', text:'Dayanak: ' + f.baz + ' · satışları gör ▾'});
+  var panel = h('div'), acik = false, bp = bazParca(f.baz);
+  var b = h('button', {cls:'linkbtn', type:'button', text:'Dayanak: ' + bp.kisa + ' · ayrıntı ▾'});
   b.addEventListener('click', function(){
-    acik = !acik; b.textContent = 'Dayanak: ' + f.baz + (acik ? ' · gizle ▴' : ' · satışları gör ▾');
+    acik = !acik; b.textContent = 'Dayanak: ' + bp.kisa + (acik ? ' · gizle ▴' : ' · ayrıntı ▾');
     if (!acik) { panel.replaceChildren(); return; }
-    panel.replaceChildren(h('div', {cls:'spin', text:'Satışlar getiriliyor…'}));
+    var bas = h('div', {cls:'m', text:bp.uzun + (bp.kontrol ? ' · KONTROL ET: ' + bp.kontrol : '')});
+    panel.replaceChildren(bas, h('div', {cls:'spin', text:'Satışlar getiriliyor…'}));
     rpc('reos_emsal_liste', {p_ref:f.fid}).then(function(d){
       if (!d || !d.ok) { panel.replaceChildren(h('div', {cls:'m', text:(d && d.neden) || 'Getirilemedi'})); return; }
       var rows = d.rows || [], oz = d.ozet || {};
-      if (!rows.length) { panel.replaceChildren(h('div', {cls:'m', text:d.not || 'Satış bulunamadı.'})); return; }
+      if (!rows.length) { panel.replaceChildren(bas, h('div', {cls:'m', text:d.not || 'Satış bulunamadı.'})); return; }
       var kids = rows.map(function(r){
         return h('div', {cls:'satis'}, [
           h('div', {cls:'satis-ust'}, [h('b', {text:tl(r.satis)}), h('span', {text:' · ' + r.tarih})]),
@@ -248,7 +264,7 @@ function satisListesiBtn(f){
           (r.ofis || r.danisman) ? h('div', {cls:'m', style:'font-weight:600', text:[r.ofis, r.danisman, r.danisman_tel ? telYaz(r.danisman_tel) || r.danisman_tel : ''].filter(Boolean).join(' · ')}) : null,
           h('div', {cls:'m', text:(r.ilan ? 'İlan ' + tl(r.ilan) + (r.pazarlik != null ? ' · pazarlık %' + r.pazarlik : '') + ' · ' : '') + 'brüt m² ' + tl(r.m2)})]);
       });
-      kids.unshift(h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · ortalama, bugüne endeksli: ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → ~' + tl(oz.beklenen) : '') : '')}));
+      kids.unshift(bas, h('div', {cls:'m', style:'font-weight:700', text:'RE/MAX gerçekleşen satışlar (' + rows.length + ')' + (oz.m2 ? ' · ortalama, bugüne endeksli: ~' + tl(oz.m2) + '/' + (oz.m2_tipi || 'brüt') + ' m²' + (oz.beklenen ? ' → ~' + tl(oz.beklenen) : '') : '')}));
       kids.push(h('div', {cls:'m', text:'Kiracılı satışlar ortalamaya %10 düzeltilerek girer. Kat ve cephe düzeltmesi yok.'}));
       panel.replaceChildren.apply(panel, kids);
     }).catch(function(e){ panel.replaceChildren(h('div', {cls:'m', text:e.message})); });
@@ -1276,7 +1292,10 @@ function cikis(){ sb.auth.signOut().then(function(){ ROL = null; girisEkrani('Ç
 /* ================= İŞ AKIŞI v3 (27.11.2026) =================
    Tek kavram: İŞ. Her işin sahibi, durumu ve sıradaki adımı var.
    İş ekrandan ekrana atlamaz; sadece durumu değişir. Her hareket reos_is ile kaydedilir. */
-var isFiltre = {sekme:'bugun', kim:'hepsi', ara:''};
+var isFiltre = {sekme:'bugun', kim:'hepsi', ara:'', tur:'hepsi'};
+try { var _if = JSON.parse(sessionStorage.getItem('isFiltre') || 'null'); if (_if) { isFiltre = _if; isFiltre.tur = isFiltre.tur || 'hepsi'; } } catch(e) {}
+var IS_SCROLL_GERI = true;
+window.addEventListener('scroll', function(){ if (location.hash === '#isler' || (!location.hash && uyeMi())) { clearTimeout(window._scT); window._scT = setTimeout(function(){ try { sessionStorage.setItem('isScroll', String(Math.round(scrollY))); } catch(e) {} }, 300); } }, {passive:true});
 var DURUM_RENK = {atandi:'warn', temas:null, cevap:'solid good', liderde:'solid good', randevu:'good', yetki:'good', beklemede:null, kapandi:'bad'};
 
 function isHareket(x, olay, not, ek){
@@ -1516,10 +1535,18 @@ function isler(){
     if (!d.rows.length) out.push(empty(isFiltre.ara ? 'Bu aramayla iş yok. İlan numarasını kontrol et.' : (isFiltre.sekme === 'bugun' ? 'Bugün yapılacak iş kalmadı.' : 'Burada iş yok.')));
     out.push(h('div', {cls:'renkler'}, [h('span', {style:'border-color:#c8102e', text:'kırmızı: hemen (gecikti / cevap geldi)'}), h('span', {style:'border-color:#e8710a', text:'turuncu: bugün'}),
       h('span', {style:'border-color:#d4a400', text:'sarı: yarın'}), h('span', {style:'border-color:#0f7a4a', text:'yeşil: Özkan\'da / randevu'}), h('span', {style:'border-color:#9aa6bb', text:'gri: bekliyor'})]));
-    var fs = {};
-    d.rows.forEach(function(x){ out.push(isKart(x, isler, fiyatBagla(fs, x.id))); });
+    var fs = {}, kiraMi = function(x){ return /kiral/i.test(x.tur || ''); };
+    var nK = d.rows.filter(kiraMi).length, nS = d.rows.length - nK;
+    if (nK && nS) {
+      var turB = function(v, t){ return h('button', {'aria-pressed':String((isFiltre.tur || 'hepsi') === v), text:t, onclick:function(){ isFiltre.tur = v; isler(); }}); };
+      out.splice(out.length - 1, 0, h('div', {cls:'seg'}, [turB('hepsi', 'Hepsi (' + d.rows.length + ')'), turB('Satılık', 'Satılık (' + nS + ')'), turB('Kiralık', 'Kiralık (' + nK + ')')]));
+    }
+    d.rows.filter(function(x){ return !isFiltre.tur || isFiltre.tur === 'hepsi' || (isFiltre.tur === 'Kiralık') === kiraMi(x); })
+      .forEach(function(x){ out.push(isKart(x, isler, fiyatBagla(fs, x.id))); });
     view.replaceChildren.apply(view, out.filter(Boolean));
     fiyatYukle(fs, false);
+    try { sessionStorage.setItem('isFiltre', JSON.stringify(isFiltre)); } catch(e) {}
+    if (IS_SCROLL_GERI) { IS_SCROLL_GERI = false; var y = +(sessionStorage.getItem('isScroll') || 0); if (y > 0) setTimeout(function(){ window.scrollTo(0, y); }, 400); }
   }).catch(fail);
 }
 
