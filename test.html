@@ -347,7 +347,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.01h';
+var SURUM = '2026.12.01i';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1507,7 +1507,7 @@ function isler(){
 function ekip(){
   loading('Ekip getiriliyor…');
   rpc('reos_ekip_ozet', {}).then(function(d){
-    var out = [h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'#listever', text:'Özel görev ver'})]), sec('Ekip', null, 'Her kişinin bugünkü durumu. Bir kişiye dokun: onun işleri açılır. "Bende" bölümü: sahip olumlu döndü ya da özet istedi; arayıp randevu alman gerekenler.')];
+    var out = [h('div', {cls:'acts'}, [h('a', {cls:'btn pri', href:'#listever', text:'Özel görev ver'}), h('a', {cls:'btn', href:'#telturu', text:'Telefon turu'})]), sec('Ekip', null, 'Her kişinin bugünkü durumu. Bir kişiye dokun: onun işleri açılır. "Bende" bölümü: sahip olumlu döndü ya da özet istedi; arayıp randevu alman gerekenler.')];
     (d.kisiler || []).forEach(function(k){
       out.push(h('button', {cls:'card', style:'text-align:left;display:grid;gap:4px;width:100%', onclick:function(){ isFiltre = {sekme:'bugun', kim:k.ad, ara:''}; location.hash = '#isler'; }}, [
         h('div', {cls:'t', text:k.ad + ' · ' + ({asistan:'asistan', danisman:'danışman'}[k.rol] || k.rol)}),
@@ -1619,6 +1619,39 @@ function listeVer(){
   ciz();
 }
 
+/* ---------- Telefon turu (01.12 Özkan): masaüstü Chrome + eklenti; açılan ilandan numara kendiliğinden gelir ---------- */
+var TT_IZLE = [];
+function telefonTuru(){
+  if (ROL !== 'ozkan') { location.hash = '#isler'; return; }
+  var ozet = h('div', {cls:'m'}), isK = h('div', {style:'display:grid;gap:8px'}), adK = h('div', {style:'display:grid;gap:8px'}), zam = null;
+  function satir(x){
+    var durum = x.tel ? h('div', {cls:'kisi', style:'font-weight:700', text:'✓ Numara geldi: ' + telYaz(x.tel)})
+      : (x.acildi === 'evet' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Açıldı ama sahip numarayı göstermiyor: tek kanal sahibinden mesajı.'}) : null);
+    var ac = x.url && !x.tel ? h('a', {cls:'btn pri', href:x.url, target:'_blank', rel:'noopener', text:'Aç'}) : null;
+    if (ac) ac.addEventListener('click', function(){ var k = x.id || x.fid; if (TT_IZLE.indexOf(k) < 0) TT_IZLE.push(k); setTimeout(yukle, 6000); });
+    return h('div', {cls:'card', style:'display:grid;gap:4px'}, [
+      h('div', {cls:'t', text:(x.baslik || '') + (x.fiyat ? ' · ' + tl(x.fiyat) : '')}),
+      h('div', {cls:'row'}, [x.sahip ? chip('Sahibi: ' + x.sahip, 'sahip') : null, x.puan != null ? chip('puan ' + x.puan) : null, x.acildi === 'evet' ? chip('açıldı') : chip('hiç açılmadı', 'warn')]),
+      durum, h('div', {cls:'acts'}, [ac, noKopya(x.no)])]);
+  }
+  function yukle(){
+    rpc('reos_telefon_turu', {p:{aday:20, izle:TT_IZLE}}).then(function(d){
+      var o = d.ozet || {};
+      ozet.textContent = 'Yayındaki FSBO: ' + o.fsbo_aktif + ' · numarası bilinen: ' + o.fsbo_tel + ' (%' + Math.round(100 * o.fsbo_tel / Math.max(1, o.fsbo_aktif)) + ') · bugün okunan sayfa: ' + o.bugun_okunan + (o.son_okuma ? ' · son okuma ' + o.son_okuma : '');
+      var isler = (d.isler || []).slice().sort(function(a, b){ return (a.tel ? 2 : (a.acildi === 'evet' ? 1 : 0)) - (b.tel ? 2 : (b.acildi === 'evet' ? 1 : 0)); });
+      isK.replaceChildren.apply(isK, isler.length ? isler.map(satir) : [empty('Ekipteki her işin numarası var.')]);
+      adK.replaceChildren.apply(adK, (d.adaylar || []).length ? d.adaylar.map(satir) : [empty('Yakın bölgede açılmamış puanlı aday kalmadı.')]);
+    }).catch(function(e){ isK.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+  }
+  view.replaceChildren(
+    sec('Telefon turu', null, 'Fizbot sahibinden ilanlarında numara vermiyor. Numara, eklentinin kurulu olduğu masaüstü Chrome\'da ilan sayfası açılınca kendiliğinden okunur ve karta yazılır. Bu ekran bilgisayarda kullanılır: "Aç"a bas, sahibinden sayfası yeni sekmede açılır, birkaç saniye sonra burada "✓ Numara geldi" yazar. Sahibinden\'in bot korumasına takılmamak için ilanları tek tek aç; sistem kendi kendine sayfa açmaz.'),
+    ozet,
+    sec('1. Ekipteki telefonsuz işler', null, 'Arzu ve Sevilay telefondan çalıştığı için onların açtığı ilandan numara okunmaz. Bunları sen açınca numara onların kartına düşer.'), isK,
+    sec('2. Adaylar (yakın bölge, puanlı, henüz açılmamış)', null, 'Özel görev vermeden önce numarayı topla: numarası olan ilanda ilk temas ARA ile yapılır.'), adK);
+  yukle();
+  zam = setInterval(function(){ if (location.hash !== '#telturu') { clearInterval(zam); return; } yukle(); }, 15000);
+}
+
 var pendingBul = '';
 function ilanBul(){
   var inp = h('input', {id:'q_bul', type:'search', autocomplete:'off', placeholder:'İlan no, sahibinden linki, ilan sahibinin adı ya da telefonun bir kısmı', value:pendingBul || ''});
@@ -1678,7 +1711,7 @@ function kuralKutusu(kurallar){
   return h('div', {cls:'card'}, [kutu]);
 }
 
-var R = {listever:listeVer, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
+var R = {listever:listeVer, telturu:telefonTuru, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'ekip';
@@ -1715,7 +1748,7 @@ function basla(){
 }
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
+  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
     ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {
