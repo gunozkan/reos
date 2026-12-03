@@ -3,6 +3,12 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 03.12.2026 · s2026.12.03a · etiket `s2026.12.03a`
+- İlan bul: ekipte işi olmayan her ilanda (FSBO ya da danışman ilanı) Özkan için "Bana al · Sevilay'a ver · Arzu'ya ver". Kuralın önerdiği kişi mavi düğme; karar Özkan'ın. Basınca iş açılır (kaynak "elle atama", bugünkü listeye girer), "İşe git". Ekipte "İşi Özkan verir" yazar, düğme yok. "Henüz kimseye atanmadı. Kurala göre…" yazısı kalktı.
+- İşler araması: aranan ilana iş açılmamışsa "Bu ilan için açılmış iş yok" + "İlan bul'da ara" (aramayı İlan bul'a taşır).
+- Veritabanı: public.reos_ilan_ata(fid, kime) (db/migrations/20261203_01_ilan_elle_ata.sql). İşi varsa reos_ata'ya gider; kapanmış işte "Biten → Geri aç" der.
+- Test: kart-test'e atama akışı eklendi (Özkan + Sevilay); 83/83.
+
 ## 02.12.2026 · s2026.12.02e
 - Değer satırı sade: bizim hesap ile ilan fiyatı arasında %25'ten fazla fark varsa ya da emsal/Fizbot çelişiyorsa "Önerilen" gösterilmez; tek turuncu satır "Değer verilemedi: …  Rakamı MS'ye söyleme." "Kontrol et" / "Kontrol gerekli" satırları ve "güven" kelimesi ana kartta yok; güven düşükse Dayanak'ta "zayıf emsal". "Sence kaç? / Değerini değiştir" Dayanak ayrıntısının içine taşındı.
 - "Yayında değil" kırmızı kutusu ve alttaki turuncu açıklama yerine küçük "Pasif ilan" etiketi.

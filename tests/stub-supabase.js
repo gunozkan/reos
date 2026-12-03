@@ -16,6 +16,7 @@
     else if (name === 'reos_gecmis') d = f.gecmis[args.p_id] || null;
     else if (name === 'reos_ata') d = {ok: true, kim: args.p_kime, yeniden: false};
     else if (name === 'reos_is') d = {ok: true};
+    else if (name === 'reos_ilan_ata') d = window.__KIM === 'uye' && args.p_kime !== 'Sevilay' ? {ok: false, neden: 'İşi yalnız Özkan dağıtabilir'} : {ok: true, kim: args.p_kime, id: 'H9999', yeni: true};
     else d = (f.diger || {})[name] || null;
     return Promise.resolve({data: d, error: null});
   }

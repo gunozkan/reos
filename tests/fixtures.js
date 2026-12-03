@@ -45,5 +45,11 @@ window.__FIX = {
     T2: {id:'T2', kim:'Arzu', ai:'ESKI_ONERI_GOSTERILMEMELI', ai_at:'2026-11-25T10:00:00Z', atandi_at:'2026-12-01T11:27:37Z', olaylar:[], asamalar:[{t:'01.12 14:27', ts:'2026-12-01T11:27:37Z', kim:'Özkan', den:'Temas', e:'Temas', not:'Atama: Sevilay → Arzu'}]},
     T3: {id:'T3', kim:'Arzu', olaylar:[], asamalar:[]},
     T4: {id:'T4', kim:'Sevilay', olaylar:[], asamalar:[]}
+  },
+  /* 03.12: ekipte işi olmayan ilan (İlan bul → elle atama) */
+  diger: {
+    reos_ilan_bul: {rows: [{fid:'FZ1', no:'1000000009', url:'https://www.sahibinden.com/ilan/test-1000000009/detay', durum_ilan:'Aktif', baslik:'Sahibinden Sitede Satılık 2+1',
+      ilce:'Ümraniye', mahalle:'Esenevler Mahallesi', site:'Test Sitesi', oda:'2+1', m2:85, fiyat:10400000, gun:5, sahiplik:'FSBO', ilan_sahibi:'Özgür K.', kullanim:'Mülk Sahibi',
+      yas:5, kat:'1', tapu:'Kat Mülkiyetli', aciklama:'Test açıklaması', detay_okundu:'true', fizbot_etiket:'Pahalı', fiyat_ozet:{}, kart:null, kural_kime:'Sevilay'}]}
   }
 };

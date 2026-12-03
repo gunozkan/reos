@@ -101,6 +101,40 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   await p.screenshot({ path: path.join(out, 'sevilay-liste.png'), fullPage: true });
   await ctx.close();
 }
+/* ---------- 03.12: İşler'de iş yoksa İlan bul'a geç, ilanı elle ata ---------- */
+{
+  const { p, ctx, hatalar } = await ac('ozkan');
+  await p.fill('#isAra', '1000000009'); await p.getByRole('button', { name: 'Ara', exact: true }).click();
+  await p.waitForSelector('#isAraIlanBul', { timeout: 5000 });
+  const bos = await p.locator('body').innerText();
+  ok('[Ata] İşler: "Bu ilan için açılmış iş yok" + İlan bul düğmesi', bos.includes('Bu ilan için açılmış iş yok'));
+  await p.screenshot({ path: path.join(out, 'ata-isler-bos.png') });
+  await p.click('#isAraIlanBul');
+  await p.waitForSelector('text=Kural önerisi', { timeout: 5000 });
+  const ib = await p.locator('body').innerText();
+  ok('[Ata] İlan bul: Bana al / Sevilay\'a ver / Arzu\'ya ver', ib.includes('Bana al') && ib.includes("Sevilay'a ver") && ib.includes("Arzu'ya ver"), ib.slice(0, 300));
+  ok('[Ata] "Henüz kimseye atanmadı" yazısı yok', !ib.includes('Henüz kimseye atanmadı'));
+  for (const y of YASAK) ok(`[Ata] ekranda "${y}" yok`, !ib.includes(y));
+  await p.screenshot({ path: path.join(out, 'ata-ilanbul.png'), fullPage: true });
+  await p.getByRole('button', { name: "Sevilay'a ver" }).click(); await p.waitForTimeout(300);
+  const cg = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_ilan_ata'));
+  ok('[Ata] reos_ilan_ata(FZ1, Sevilay) çağrıldı', cg.length === 1 && cg[0].args.p_fid === 'FZ1' && cg[0].args.p_kime === 'Sevilay', JSON.stringify(cg));
+  ok('[Ata] "✓ İş Sevilay\'a verildi (H9999)"', (await p.locator('body').innerText()).includes("✓ İş Sevilay'a verildi (H9999)"));
+  await p.screenshot({ path: path.join(out, 'ata-verildi.png'), fullPage: true });
+  ok('[Ata] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await ctx.close();
+}
+{
+  const { p, ctx, hatalar } = await ac('uye');
+  await p.evaluate(() => { location.hash = '#ilanbul'; });
+  await p.waitForSelector('#q_bul'); await p.fill('#q_bul', '1000000009'); await p.getByRole('button', { name: 'Bul' }).click();
+  await p.waitForSelector('text=İşi Özkan verir', { timeout: 5000 });
+  const ib = await p.locator('body').innerText();
+  ok('[Sevilay Ata] düğme yok, "İşi Özkan verir"', !ib.includes("Arzu'ya ver") && !ib.includes('Bana al') && !ib.includes('Kural önerisi'));
+  await p.screenshot({ path: path.join(out, 'ata-sevilay.png'), fullPage: true });
+  ok('[Sevilay Ata] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await ctx.close();
+}
 await tarayici.close();
 
 const kotu = sonuc.filter(s => !s.ok);

@@ -374,7 +374,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.02e';
+var SURUM = '2026.12.03a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1594,7 +1594,11 @@ function isler(){
         s.value = isFiltre.kim; s.addEventListener('change', function(){ isFiltre.kim = s.value; isler(); }); return s; })()]) : null,
       h('div', {cls:'m', text:'Bugün ' + (say.bugun_yapilan || 0) + ' hareket kaydedildi' + (say.cevap ? ' · ' + say.cevap + ' cevap işaretlenmeyi bekliyor' : '') + (d.yeni_atanan ? ' · bugün sana ' + d.yeni_atanan + ' yeni ilan atandı' : '') + '.'})];
     if (isFiltre.ara) out.push(h('div', {cls:'row'}, [chip('"' + isFiltre.ara + '": ' + d.rows.length + ' sonuç (tüm işlerde)'), h('button', {text:'Aramayı temizle', onclick:function(){ isFiltre.ara = ''; isler(); }})]));
-    if (!d.rows.length) out.push(empty(isFiltre.ara ? 'Bu aramayla iş yok. İlan numarasını kontrol et.' : (isFiltre.sekme === 'bugun' ? 'Bugün yapılacak iş kalmadı.' : 'Burada iş yok.')));
+    if (!d.rows.length && isFiltre.ara) { var qAra = isFiltre.ara;
+      out.push(h('div', {cls:'card', style:'display:grid;gap:8px'}, [h('b', {text:'Bu ilan için açılmış iş yok.'}),
+        h('div', {cls:'m', text:'İlan bul tüm ilanlara bakar; oradan değerini görür' + (lider ? ' ve işi istediğin kişiye verirsin.' : '.')}),
+        h('div', {cls:'acts'}, [h('button', {cls:'pri', id:'isAraIlanBul', text:'İlan bul\'da ara', onclick:function(){ pendingBul = qAra; location.hash = '#ilanbul'; }})])])); }
+    else if (!d.rows.length) out.push(empty(isFiltre.sekme === 'bugun' ? 'Bugün yapılacak iş kalmadı.' : 'Burada iş yok.'));
     var fs = {}, kiraMi = function(x){ return /kiral/i.test(x.tur || ''); };
     var nK = d.rows.filter(kiraMi).length, nS = d.rows.length - nK;
     if (nK && nS) {
@@ -1889,7 +1893,7 @@ function ilanBul(){
         var fsl = h('div'); fiyatSatiri(f, fsl);
         var c = r.kart, benim = c && (ROL === 'ozkan' || c.sahip === AD);
         var atama = c ? h('div', {cls:'uyari ' + (c.durum === 'kapandi' ? 'turuncu' : 'yesil'), text:'Ekipte: Sahibi ' + c.sahip + (c.durum_ad ? ' · ' + c.durum_ad : (c.durum === 'kapandi' ? ' · kapandı' : '')) + (c.durum === 'kapandi' ? '' : ' · Sıradaki: ' + ((c.sonraki || {}).ad || '-'))})
-          : (r.kural_kime ? h('div', {cls:'uyari turuncu', text:'Henüz kimseye atanmadı. Kurala göre atanacağı kişi: ' + r.kural_kime + '.'}) : h('div', {cls:'m', text:'Ekipte kaydı yok' + (/FSBO/.test(r.sahiplik || '') ? '' : ' (danışman ilanı)') + '.'}));
+          : ilanAtaKutusu(r);
         kids.push(h('div', {cls:'card' + (r.durum_ilan !== 'Aktif' ? ' kalkti' : '')}, [
           h('div', {cls:'row'}, [chip(r.durum_ilan, r.durum_ilan === 'Aktif' ? 'good' : 'bad'), chip(/FSBO/.test(r.sahiplik || '') ? 'Sahibinden' : (r.sahiplik || '')), r.emlakci_istemez ? chip('emlakçı aramasın yazıyor', 'warn') : null, r.fizbot_etiket ? chip('Fizbot: ' + r.fizbot_etiket) : null]),
           h('div', {cls:'t', text:r.baslik || [mah(r.mahalle), r.oda].join(' ')}),
@@ -1907,6 +1911,28 @@ function ilanBul(){
     }).catch(function(e){ res.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
   }
   if (pendingBul) run(); else inp.focus();
+}
+
+/* 03.12 Özkan: ekipte işi olmayan ilanı buradan ver. Kural yalnız öneri. */
+function ilanAtaKutusu(r){
+  var danisman = !/FSBO/.test(r.sahiplik || '');
+  var bilgi = 'Ekipte işi yok' + (danisman ? ' (danışman ilanı)' : '') + '.' + (r.kural_kime && ROL === 'ozkan' ? ' Kural önerisi: ' + r.kural_kime + '.' : '');
+  if (ROL !== 'ozkan') return h('div', {cls:'m', text:bilgi + ' İşi Özkan verir.'});
+  var sonuc = h('div', {cls:'m', role:'status'}), kutu = h('div', {cls:'card', style:'display:grid;gap:8px'});
+  var dugmeler = EKIP.map(function(e){
+    var b = h('button', {cls:e.ad === r.kural_kime ? 'pri' : '', text:e.ad === 'Özkan' ? 'Bana al' : yonelme(e.ad) + ' ver'});
+    b.addEventListener('click', function(){
+      dugmeler.forEach(function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
+      rpc('reos_ilan_ata', {p_fid:r.fid, p_kime:e.ad}).then(function(x){
+        if (!x || !x.ok) { sonuc.textContent = (x && x.neden) || 'Verilemedi'; dugmeler.forEach(function(z){ z.disabled = false; }); return; }
+        kutu.replaceChildren(h('div', {cls:'uyari yesil', text:'✓ ' + (e.ad === 'Özkan' ? 'İş sende' : 'İş ' + yonelme(e.ad) + ' verildi') + ' (' + x.id + '). Bugünkü listede.'}),
+          h('div', {cls:'acts'}, [h('button', {cls:'pri', text:'İşe git', onclick:function(){ isFiltre = {sekme:'bugun', kim:'hepsi', ara:x.id}; location.hash = '#isler'; }})]));
+      }).catch(function(er){ sonuc.textContent = er.message; dugmeler.forEach(function(z){ z.disabled = false; }); });
+    });
+    return b;
+  });
+  kutu.replaceChildren(h('b', {text:bilgi}), h('div', {cls:'m', text:'İşi kime veriyorsun?'}), h('div', {cls:'acts'}, dugmeler), sonuc);
+  return kutu;
 }
 
 function kuralKutusu(kurallar){
