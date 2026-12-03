@@ -128,10 +128,15 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   const { p, ctx, hatalar } = await ac('uye');
   await p.evaluate(() => { location.hash = '#ilanbul'; });
   await p.waitForSelector('#q_bul'); await p.fill('#q_bul', '1000000009'); await p.getByRole('button', { name: 'Bul' }).click();
-  await p.waitForSelector('text=İşi Özkan verir', { timeout: 5000 });
+  await p.waitForSelector('text=Bana al', { timeout: 5000 });
   const ib = await p.locator('body').innerText();
-  ok('[Sevilay Ata] düğme yok, "İşi Özkan verir"', !ib.includes("Arzu'ya ver") && !ib.includes('Bana al') && !ib.includes('Kural önerisi'));
+  ok('[Sevilay Ata] yalnız "Bana al" (başkasına veremez)', ib.includes('Bana al') && !ib.includes("Arzu'ya ver") && !ib.includes("Sevilay'a ver") && !ib.includes('Kural önerisi'), ib.slice(0, 300));
   await p.screenshot({ path: path.join(out, 'ata-sevilay.png'), fullPage: true });
+  await p.getByRole('button', { name: 'Bana al' }).click(); await p.waitForTimeout(300);
+  const cg = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_ilan_ata'));
+  ok('[Sevilay Ata] reos_ilan_ata(FZ1, Sevilay)', cg.length === 1 && cg[0].args.p_kime === 'Sevilay', JSON.stringify(cg));
+  ok('[Sevilay Ata] "✓ İş sende"', (await p.locator('body').innerText()).includes('✓ İş sende (H9999)'));
+  await p.screenshot({ path: path.join(out, 'ata-sevilay-aldi.png'), fullPage: true });
   ok('[Sevilay Ata] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await ctx.close();
 }

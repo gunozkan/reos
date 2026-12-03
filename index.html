@@ -374,7 +374,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.03a';
+var SURUM = '2026.12.03b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1917,21 +1917,23 @@ function ilanBul(){
 function ilanAtaKutusu(r){
   var danisman = !/FSBO/.test(r.sahiplik || '');
   var bilgi = 'Ekipte işi yok' + (danisman ? ' (danışman ilanı)' : '') + '.' + (r.kural_kime && ROL === 'ozkan' ? ' Kural önerisi: ' + r.kural_kime + '.' : '');
-  if (ROL !== 'ozkan') return h('div', {cls:'m', text:bilgi + ' İşi Özkan verir.'});
   var sonuc = h('div', {cls:'m', role:'status'}), kutu = h('div', {cls:'card', style:'display:grid;gap:8px'});
-  var dugmeler = EKIP.map(function(e){
-    var b = h('button', {cls:e.ad === r.kural_kime ? 'pri' : '', text:e.ad === 'Özkan' ? 'Bana al' : yonelme(e.ad) + ' ver'});
+  /* 03.12 Özkan: ekip üyesi yalnız kendine alabilir */
+  var kisiler = ROL === 'ozkan' ? EKIP : EKIP.filter(function(e){ return e.ad === AD; });
+  var dugmeler = kisiler.map(function(e){
+    var bana = e.ad === AD;
+    var b = h('button', {cls:e.ad === r.kural_kime || ROL !== 'ozkan' ? 'pri' : '', text:bana ? 'Bana al' : yonelme(e.ad) + ' ver'});
     b.addEventListener('click', function(){
       dugmeler.forEach(function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
       rpc('reos_ilan_ata', {p_fid:r.fid, p_kime:e.ad}).then(function(x){
         if (!x || !x.ok) { sonuc.textContent = (x && x.neden) || 'Verilemedi'; dugmeler.forEach(function(z){ z.disabled = false; }); return; }
-        kutu.replaceChildren(h('div', {cls:'uyari yesil', text:'✓ ' + (e.ad === 'Özkan' ? 'İş sende' : 'İş ' + yonelme(e.ad) + ' verildi') + ' (' + x.id + '). Bugünkü listede.'}),
-          h('div', {cls:'acts'}, [h('button', {cls:'pri', text:'İşe git', onclick:function(){ isFiltre = {sekme:'bugun', kim:'hepsi', ara:x.id}; location.hash = '#isler'; }})]));
+        kutu.replaceChildren(h('div', {cls:'uyari yesil', text:'✓ ' + (bana ? 'İş sende' : 'İş ' + yonelme(e.ad) + ' verildi') + ' (' + x.id + '). Bugünkü listede.'}),
+          h('div', {cls:'acts'}, [h('button', {cls:'pri', text:'İşe git', onclick:function(){ isFiltre = {sekme:'bugun', kim:ROL === 'ozkan' ? 'hepsi' : AD, ara:x.id}; location.hash = '#isler'; }})]));
       }).catch(function(er){ sonuc.textContent = er.message; dugmeler.forEach(function(z){ z.disabled = false; }); });
     });
     return b;
   });
-  kutu.replaceChildren(h('b', {text:bilgi}), h('div', {cls:'m', text:'İşi kime veriyorsun?'}), h('div', {cls:'acts'}, dugmeler), sonuc);
+  kutu.replaceChildren(h('b', {text:bilgi}), h('div', {cls:'m', text:ROL === 'ozkan' ? 'İşi kime veriyorsun?' : 'Bu ilanla sen ilgilenmek istersen al; iş senin listene girer.'}), h('div', {cls:'acts'}, dugmeler), sonuc);
   return kutu;
 }
 

@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 03.12.2026 · s2026.12.03b
+- İlan bul: Sevilay ve Arzu ekipte işi olmayan ilanı "Bana al" ile kendi listelerine alabilir (başkasına veremez). Test 85/85.
+
 ## 03.12.2026 · s2026.12.03a · etiket `s2026.12.03a`
 - İlan bul: ekipte işi olmayan her ilanda (FSBO ya da danışman ilanı) Özkan için "Bana al · Sevilay'a ver · Arzu'ya ver". Kuralın önerdiği kişi mavi düğme; karar Özkan'ın. Basınca iş açılır (kaynak "elle atama", bugünkü listeye girer), "İşe git". Ekipte "İşi Özkan verir" yazar, düğme yok. "Henüz kimseye atanmadı. Kurala göre…" yazısı kalktı.
 - İşler araması: aranan ilana iş açılmamışsa "Bu ilan için açılmış iş yok" + "İlan bul'da ara" (aramayı İlan bul'a taşır).
