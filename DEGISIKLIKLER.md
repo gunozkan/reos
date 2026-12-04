@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04h
+- Sade kart: üstte iş no, başlık, ilan/no, MS, fiyat, MS dedi, Sıradaki, (mesajlar), ana düğmeler + Ne oldu?. Gerisi (gün/baskı, telefon gizli notu, alıcı kutusu, hazır mesaj, telefon ekle, Diğer işlemler, Tarihçe ve öneri) "Ayrıntı ▾" içinde, kapalı başlar. Alıcı varsa üstte yeşil "Alıcı var: N". Test 112/112.
+
 ## 04.12.2026 · s2026.12.04g
 - Mesajlar ekranında "Cevap yaz" cevaplanan mesajın işini taşır; cevap da "İşe git" düğmeli gelir (Özkan'da İşe git görünmüyordu: Sevilay'ın cevabı işsiz gidiyordu). Sevilay'ın 14:39 mesajı İş 58'e bağlandı.
 

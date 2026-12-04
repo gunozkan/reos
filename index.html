@@ -80,6 +80,10 @@ main{grid-template-columns:minmax(0,1fr)}
 .chip.pasif{background:#2d3748;color:#fff;font-weight:800;letter-spacing:.02em}
 .chip.isno{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:800}
 .card.is.son-kart{outline:3px solid #1d4ed8;outline-offset:2px}
+.ayrinti>summary.ayr-ozet{font-weight:700;color:var(--accent);cursor:pointer;padding:4px 0;list-style:none}
+.ayrinti>summary.ayr-ozet::-webkit-details-marker{display:none}
+.ayrinti>summary.ayr-ozet::after{content:' ▾'}
+.ayrinti[open]>summary.ayr-ozet::after{content:' ▴'}
 .card.is.u-kapali{border-left-color:#9aa6bb;background:color-mix(in srgb,var(--muted) 10%,var(--panel))}
 .uyari{font-weight:700;font-size:14px;padding:6px 10px;border-radius:8px}
 .uyari.kirmizi{background:#c8102e;color:#fff}.uyari.turuncu{background:#e8710a;color:#fff}.uyari.yesil{background:#0f7a4a;color:#fff}
@@ -395,7 +399,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04g';
+var SURUM = '2026.12.04h';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1611,6 +1615,17 @@ function isKart(x, yenile, fiyatYer){
   var digerAcs = [digerVer(x, kutu, yenile), sorBtn, lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
     lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
     x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null].filter(Boolean);
+  /* 04.12 Özkan: sade kart — üstte yalnız iş için gerekenler, gerisi "Ayrıntı ▾" içinde */
+  var ayrinti = [
+    meta ? h('div', {cls:'m', text:meta}) : null,
+    x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
+    aliciKutu(x, lider),
+    x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
+    mesajKutusu, ilkNot, telKutu,
+    digerAcs.length ? h('details', {cls:'diger'}, [h('summary', {cls:'m', text:'Diğer işlemler'}), h('div', {cls:'acts', style:'margin-top:6px'}, digerAcs)]) : null,
+    gecmisPanel(x.id, 'Tarihçe ve öneri')].filter(Boolean);
+  var aliciChip = x.alici_sayi > 0 && x.durum !== 'kapandi' ? chip('Alıcı var: ' + x.alici_sayi, 'solid good') : null;
+  if (aliciChip) ust.push(aliciChip);
   var kids = [
     h('div', {cls:'row'}, ust),
     h('div', {cls:'t', text:baslik}),
@@ -1618,21 +1633,13 @@ function isKart(x, yenile, fiyatYer){
     ac[1] ? h('div', {cls:'uyari ' + ac[1][0], text:ac[1][1]}) : null,
     kisiSatir,
     fiyatYer || h('div', {cls:'price', style:'font-size:14px', text:x.fiyat ? tl(x.fiyat) : ''}),
-    meta ? h('div', {cls:'m', text:meta}) : null,
     msDedi ? h('div', {cls:'m', text:'MS dedi' + (/^\(/.test(msDedi) ? ' ' : ': ') + msYaz(msDedi)}) : null,
     x.kapanis ? h('div', {cls:'m', text:'Kapanış: ' + x.kapanis}) : null,
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
-    x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
-    aliciKutu(x, lider),
     msjYer,
-    x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
-    mesajKutusu,
-    ilkNot,
     ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn]).filter(Boolean)) : null,
-    telKutu,
     kutu,
-    digerAcs.length ? h('details', {cls:'diger'}, [h('summary', {cls:'m', text:'Diğer işlemler'}), h('div', {cls:'acts', style:'margin-top:6px'}, digerAcs)]) : null,
-    gecmisPanel(x.id, 'Ayrıntı: öneri ve tarihçe')];
+    ayrinti.length ? h('details', {cls:'ayrinti'}, [h('summary', {cls:'ayr-ozet', text:'Ayrıntı'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, ayrinti)]) : null];
   var c = h('div', {cls:'card is ' + ac[0] + (x.yayinda === false ? ' pasif' : ''), 'data-id':x.id}, kids.filter(Boolean));
   /* 04.12 Sevilay: başka ekrana gidip dönünce son dokunduğu karta dönsün */
   c.addEventListener('click', function(){ try { sessionStorage.setItem('isSonKart', x.id); } catch(e) {} }, true);
