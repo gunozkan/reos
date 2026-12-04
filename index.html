@@ -76,6 +76,10 @@ main{grid-template-columns:minmax(0,1fr)}
 .card.is.u-sari{border-left-color:#d4a400;background:color-mix(in srgb,#d4a400 8%,var(--panel))}
 .card.is.u-yesil{border-left-color:#0f7a4a;background:color-mix(in srgb,#0f7a4a 7%,var(--panel))}
 .card.is.u-gri{border-left-color:#9aa6bb}
+.card.is.pasif{border-left-color:#4a5568;background:color-mix(in srgb,var(--muted) 16%,var(--panel))}
+.chip.pasif{background:#2d3748;color:#fff;font-weight:800;letter-spacing:.02em}
+.chip.isno{background:var(--panel);border:1px solid var(--line);color:var(--ink);font-weight:800}
+.card.is.son-kart{outline:3px solid #1d4ed8;outline-offset:2px}
 .card.is.u-kapali{border-left-color:#9aa6bb;background:color-mix(in srgb,var(--muted) 10%,var(--panel))}
 .uyari{font-weight:700;font-size:14px;padding:6px 10px;border-radius:8px}
 .uyari.kirmizi{background:#c8102e;color:#fff}.uyari.turuncu{background:#e8710a;color:#fff}.uyari.yesil{background:#0f7a4a;color:#fff}
@@ -375,7 +379,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04a';
+var SURUM = '2026.12.04b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1340,7 +1344,7 @@ function cikis(){ sb.auth.signOut().then(function(){ ROL = null; girisEkrani('Ç
    İş ekrandan ekrana atlamaz; sadece durumu değişir. Her hareket reos_is ile kaydedilir. */
 var isFiltre = {sekme:'bugun', kim:'hepsi', ara:'', tur:'hepsi'};
 try { var _if = JSON.parse(sessionStorage.getItem('isFiltre') || 'null'); if (_if) { isFiltre = _if; isFiltre.tur = isFiltre.tur || 'hepsi'; } } catch(e) {}
-var IS_SCROLL_GERI = true;
+var IS_SCROLL_GERI = true, SON_ROUTE = '';
 window.addEventListener('scroll', function(){ if (location.hash === '#isler' || (!location.hash && uyeMi())) { clearTimeout(window._scT); window._scT = setTimeout(function(){ try { sessionStorage.setItem('isScroll', String(Math.round(scrollY))); } catch(e) {} }, 300); } }, {passive:true});
 var DURUM_RENK = {atandi:'warn', temas:null, cevap:'solid good', liderde:'solid good', randevu:'good', yetki:'good', beklemede:null, kapandi:'bad'};
 
@@ -1472,6 +1476,20 @@ function aciliyet(x){
   if (x.gecikme === -1) return ['u-sari', null];
   return ['u-gri', null];
 }
+function isNoChip(id){ var m = /^H0*(\d+)$/.exec(String(id || '')); return m ? chip('İş ' + m[1], 'isno') : null; }
+function kalkmisBtn(x, kutu, yenile){
+  /* 04.12: Fizbot bir gün geriden gelir; ilan sahibinden'de kalkmışsa ekip tek dokunuşla kapatır */
+  var b = h('button', {type:'button', text:'İlan kalkmış'}), onay = false;
+  b.addEventListener('click', function(){
+    if (!onay) { onay = true; b.textContent = 'Sahibinden\'de kalktığını gördün mü? Evet, kapat'; b.classList.add('birak'); return; }
+    b.disabled = true; b.textContent = 'Kapatılıyor…';
+    rpc('reos_ilan_kalkmis', {p_id:x.id}).then(function(r){
+      if (!r || !r.ok) { b.disabled = false; b.textContent = (r && r.neden) || 'Kapatılamadı'; return; }
+      kutu.replaceChildren(h('div', {cls:'msg', text:'✓ İlan kalktı olarak kapandı. Biten sekmesinde; ilan yeniden yayına girerse iş kendiliğinden geri gelir.'})); setTimeout(yenile, 1500);
+    }).catch(function(e){ b.disabled = false; b.textContent = e.message; });
+  });
+  return b;
+}
 function isKart(x, yenile, fiyatYer){
   var kod = (x.sonraki || {}).kod, kutu = h('div'), lider = !uyeMi(), ac = aciliyet(x);
   var baslik = [mah(x.mahalle), siteAdi(x), x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ') || ('Kayıt ' + x.id);
@@ -1544,18 +1562,19 @@ function isKart(x, yenile, fiyatYer){
   /* 02.12 Özkan: "Sahibi:" kelimesi yok, ekipteki kişinin adı; ekipteki iş Özkan'ı bekliyorsa tek etiket "Özkan bekleniyor" */
   var ekiptenOzkana = x.durum === 'liderde' && x.sahip && x.sahip !== 'Özkan';
   var durumYazi = ekiptenOzkana ? (lider ? 'Özkan bekleniyor' : 'Özkan\'a geçti: o arayacak') : x.durum_ad;
-  var ust = [lider && x.sahip ? chip(x.sahip, 'sahip') : null,
+  var ust = [isNoChip(x.id), lider && x.sahip ? chip(x.sahip, 'sahip') : null,
     chip(durumYazi, DURUM_RENK[x.durum]), x.kampanya && x.durum !== 'kapandi' ? chip('Özel görev: ' + x.kampanya, 'solid') : null, x.deneme ? chip(x.deneme + ' deneme') : null,
     x.takip && x.durum !== 'kapandi' ? chip('takip ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null];
   var msDedi = x.sahip_dedi ? String(x.sahip_dedi).replace(/^Sahip\s*/, '') : '';
   var meta = [x.gun != null ? x.gun + ' gündür yayında' : '', (x.baski ? String(x.baski).replace(/(\d),(?=\d{3})/g, '$1.') : '') || (bilgi.eski_fiyat ? 'fiyatı ' + tl(x.ilk_fiyat) + '\'den indi' : '')].filter(Boolean).join(' · ');
   var digerAcs = [x.durum !== 'kapandi' ? birakBtn : null, sorBtn, lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
     lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
-    x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null].filter(Boolean);
+    x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null,
+    x.durum !== 'kapandi' && x.yayinda !== false ? kalkmisBtn(x, kutu, yenile) : null].filter(Boolean);
   var kids = [
     h('div', {cls:'row'}, ust),
     h('div', {cls:'t', text:baslik}),
-    h('div', {cls:'acts'}, [x.yayinda === false ? chip('Pasif ilan') : link(x.url), noKopya(x.no)]),
+    h('div', {cls:'acts'}, [x.yayinda === false ? chip('YAYINDA DEĞİL', 'pasif') : link(x.url), noKopya(x.no)]),
     ac[1] ? h('div', {cls:'uyari ' + ac[1][0], text:ac[1][1]}) : null,
     kisiSatir,
     fiyatYer || h('div', {cls:'price', style:'font-size:14px', text:x.fiyat ? tl(x.fiyat) : ''}),
@@ -1573,7 +1592,9 @@ function isKart(x, yenile, fiyatYer){
     kutu,
     digerAcs.length ? h('details', {cls:'diger'}, [h('summary', {cls:'m', text:'Diğer işlemler'}), h('div', {cls:'acts', style:'margin-top:6px'}, digerAcs)]) : null,
     gecmisPanel(x.id, 'Ayrıntı: öneri ve tarihçe')];
-  var c = h('div', {cls:'card is ' + ac[0]}, kids.filter(Boolean));
+  var c = h('div', {cls:'card is ' + ac[0] + (x.yayinda === false ? ' pasif' : ''), 'data-id':x.id}, kids.filter(Boolean));
+  /* 04.12 Sevilay: başka ekrana gidip dönünce son dokunduğu karta dönsün */
+  c.addEventListener('click', function(){ try { sessionStorage.setItem('isSonKart', x.id); } catch(e) {} }, true);
   if (kod === 'isaretle') setTimeout(function(){ neOldu(x, kutu, yenile); }, 0);
   return c;
 }
@@ -1584,7 +1605,8 @@ function isler(){
     var say = d.say || {}, lider = d.rol === 'ozkan';
     function sek(v, t){ return h('button', {'aria-pressed':String(isFiltre.sekme === v && !isFiltre.ara), text:t, onclick:function(){ isFiltre.sekme = v; isFiltre.ara = ''; isler(); }}); }
     var araInp = h('input', {type:'search', id:'isAra', autocomplete:'off', enterkeyhint:'search', placeholder:'İlan no, mahalle, isim ya da telefonun son 4 hanesi', value:isFiltre.ara});
-    function araYap(){ isFiltre.ara = araInp.value.trim(); isler(); }
+    function araYap(){ var q = araInp.value.trim(), m = /^(?:i[sş]\s*(?:no)?\s*)?(\d{1,4})$/i.exec(q);
+      isFiltre.ara = m ? 'H' + ('000' + m[1]).slice(-4) : q; isler(); }
     araInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); araYap(); } });
     araInp.addEventListener('search', function(){ if (!araInp.value) araYap(); });
     var out = [
@@ -1611,7 +1633,11 @@ function isler(){
     view.replaceChildren.apply(view, out.filter(Boolean));
     fiyatYukle(fs, false);
     try { sessionStorage.setItem('isFiltre', JSON.stringify(isFiltre)); } catch(e) {}
-    if (IS_SCROLL_GERI) { IS_SCROLL_GERI = false; var y = +(sessionStorage.getItem('isScroll') || 0); if (y > 0) setTimeout(function(){ window.scrollTo(0, y); }, 400); }
+    if (IS_SCROLL_GERI) { IS_SCROLL_GERI = false;
+      var sonId = ''; try { sessionStorage.getItem('isSonKart') && (sonId = sessionStorage.getItem('isSonKart')); } catch(e) {}
+      var sonEl = sonId ? view.querySelector('.card.is[data-id="' + sonId.replace(/[^A-Za-z0-9]/g, '') + '"]') : null;
+      if (sonEl) setTimeout(function(){ var top = sonEl.getBoundingClientRect().top + scrollY - 90; window.scrollTo(0, Math.max(0, top)); sonEl.classList.add('son-kart'); setTimeout(function(){ sonEl.classList.remove('son-kart'); }, 3500); }, 400);
+      else { var y = +(sessionStorage.getItem('isScroll') || 0); if (y > 0) setTimeout(function(){ window.scrollTo(0, y); }, 400); } }
   }).catch(fail);
 }
 
@@ -1916,6 +1942,7 @@ function ilanBul(){
 
 /* 03.12 Özkan: ekipte işi olmayan ilanı buradan ver. Kural yalnız öneri. */
 function ilanAtaKutusu(r){
+  if (r.kural_disi && ROL !== 'ozkan') return h('div', {cls:'uyari turuncu', text:'Kural dışı ilan (' + r.kural_disi + '): bununla ilgilenmiyoruz.'});
   var danisman = !/FSBO/.test(r.sahiplik || '');
   var bilgi = 'Ekipte işi yok' + (danisman ? ' (danışman ilanı)' : '') + '.' + (r.kural_kime && ROL === 'ozkan' ? ' Kural önerisi: ' + r.kural_kime + '.' : '');
   var sonuc = h('div', {cls:'m', role:'status'}), kutu = h('div', {cls:'card', style:'display:grid;gap:8px'});
@@ -1934,7 +1961,7 @@ function ilanAtaKutusu(r){
     });
     return b;
   });
-  kutu.replaceChildren(h('b', {text:bilgi}), h('div', {cls:'m', text:ROL === 'ozkan' ? 'İşi kime veriyorsun?' : 'Bu ilanla sen ilgilenmek istersen al; iş senin listene girer.'}), h('div', {cls:'acts'}, dugmeler), sonuc);
+  kutu.replaceChildren.apply(kutu, [r.kural_disi ? h('div', {cls:'uyari turuncu', text:'Kural dışı ilan (' + r.kural_disi + '). Yine de vermek istersen aşağıda.'}) : null, h('b', {text:bilgi}), h('div', {cls:'m', text:ROL === 'ozkan' ? 'İşi kime veriyorsun?' : 'Bu ilanla sen ilgilenmek istersen al; iş senin listene girer.'}), h('div', {cls:'acts'}, dugmeler), sonuc].filter(Boolean));
   return kutu;
 }
 
@@ -1969,6 +1996,10 @@ function route(){
   [].forEach.call(document.querySelectorAll('nav a'), function(a){
     a.hidden = (a.getAttribute('data-r') || '').split(' ').indexOf(ROL) < 0;
     if (a.getAttribute('href') === '#' + (k === 'takip' || k === 'sevilay' ? 'isler' : k)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  /* 04.12: başka ekrandan İşler'e dönülünce son dokunulan karta git */
+  var isEkrani = ['isler','sevilay','takip'].indexOf(k) >= 0;
+  if (isEkrani && SON_ROUTE && ['isler','sevilay','takip'].indexOf(SON_ROUTE) < 0) IS_SCROLL_GERI = true;
+  SON_ROUTE = k;
   R[k]();
 }
 function basla(){

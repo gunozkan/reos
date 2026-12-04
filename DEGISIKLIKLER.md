@@ -3,6 +3,12 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04b
+- Kural dışı (Özkan 04.12): 5 M altı, dubleks, bodrum/giriş/yüksek giriş/bahçe katı, sahibinden dışı (hepsiemlak) ilanlar işe dönüşmez; İlan bul hepsiemlak göstermez, kural dışıysa uyarı (ekip "Bana al" göremez). MS'nin cevap vermediği 96 açık iş Biten'e geçti (gerekçeli; Geri aç ile döner).
+- Pasif ilan: ilan kalkınca cevapsız iş hemen kapanır, yeniden yayına girince geri gelir. Cevap verilmiş işte kart gri + koyu "YAYINDA DEĞİL", listenin en altında. Diğer işlemler → "İlan kalkmış" (onaylı, tek dokunuş).
+- Kartta kalıcı iş no ("İş 61"); arama kutusuna "61" ya da "iş 61" yazınca o iş. Başka ekrana gidip dönünce son dokunulan karta kayar, kart 3 sn mavi çerçeveli.
+- Test 97/97.
+
 ## 04.12.2026 · s2026.12.04a
 - Emsal satırında RE/MAX portföy numarası (ör. "RE/MAX P37263828"); dokununca kopyalanır, Pazaryeri aramasına yapıştırılır.
 - Değerleme (veritabanı, db/migrations/20261204_01_marka_konum_kod.sql): "AYNI SİTE" yalnız aynı mahallede ad tutarsa; aynı marka başka mahallede "AYNI MARKA, başka mahalle" (eş segment ağırlığı). Çevredeki ilanlar: site içi ilana yalnız site içi ilanlar, site dışına site dışı. Açık işlerin değerleri yeniden hesaplandı; diğerleri saatlik görevle 1–2 günde.

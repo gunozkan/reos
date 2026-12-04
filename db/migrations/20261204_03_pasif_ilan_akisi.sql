@@ -1,0 +1,5 @@
+-- 04.12.2026 (uygulandı): private.ilan_durum_is + trg_ilan_durum_is (listings.status değişince):
+--   ilan kalkınca MS cevap vermemiş açık iş (atandi/temas/beklemede, ekipte) hemen kapanır: "İlan kalktı, cevap yok";
+--   ilan yeniden Aktif olunca (kural dışı değilse, 180 gün içinde) "İlan kalktı…" ile kapanmış iş geri açılır.
+-- public.reos_ilan_kalkmis(p_id): ekip "İlan kalkmış" der → "İlan kalktı (X gördü)".
+-- public.reos_islerim: pasif ilanlı iş (MS cevap vermiş olanlar) listenin en altına (pri 8), Bugün'de kalır. Yedek fn_backup 'pasif_once_20261204'.

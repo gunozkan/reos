@@ -21,7 +21,11 @@ window.__FIX = {
     /* T4: MS cevap verdi; güven düşük → "zayıf emsal" */
     {id:'T4', no:'1000000004', durum:'cevap', durum_ad:'Cevap geldi', beklenen:'Sevilay', sahip:'Sevilay', sonraki:{ad:'Ne dediğini işaretle', kod:'isaretle'},
      takip:'2026-12-02', gecikme:0, deneme:3, mahalle:'Site Mahallesi', site:'', oda:'2+1', m2:85, tur:'Satılık', fiyat:6200000, gun:12,
-     tel:'05300000004', ad:'Yeşim Ö.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000004/detay', kanal:'whatsapp', mesaj_serbest:true, alici_sayi:0}
+     tel:'05300000004', ad:'Yeşim Ö.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000004/detay', kanal:'whatsapp', mesaj_serbest:true, alici_sayi:0},
+    /* T5 (04.12): gerçek biçimli iş no (H0061 → "İş 61"), aktif ilan, takipte */
+    {id:'H0061', no:'1000000005', durum:'temas', durum_ad:'Temas edildi', beklenen:'Sevilay', sahip:'Sevilay', sonraki:{ad:'Ara', kod:'ara'},
+     takip:'2026-12-04', gecikme:0, deneme:1, mahalle:'Yenişehir Mahallesi', site:'', oda:'3+1', m2:118, tur:'Satılık', fiyat:14900000, gun:44,
+     tel:'05300000005', ad:'Test K.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000005/detay', kanal:'mesaj', mesaj_serbest:true, alici_sayi:0}
   ],
   fiyatlar: {
     T1: {v4:true, fid:'9001', kira:false, aktif:true, eksik:[], fiyat:11750000, ilk_fiyat:12950000, oneri:10930000, motor:10930000, guven:'orta', emsal_n:3, kontrol:false, ozkan:null, fizbot:null, kalkti:false,

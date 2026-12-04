@@ -80,7 +80,16 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   await t2.screenshot({ path: path.join(out, 'ozkan-T2.png') });
 
   const t3m = await metin(kart(p, '1000000003'));
-  ok('[T3] "Pasif ilan" etiketi', t3m.includes('Pasif ilan'));
+  ok('[T3] "YAYINDA DEĞİL" etiketi', t3m.includes('YAYINDA DEĞİL'));
+  ok('[T3] pasif kart gri (pasif sınıfı)', await kart(p, '1000000003').evaluate(e => e.classList.contains('pasif')));
+  ok('[T3] pasif kartta "İlan kalkmış" yok', !(await metin(kart(p, '1000000003'))).includes('İlan kalkmış'));
+  ok('[İş no] H0061 kartında "İş 61"', (await metin(kart(p, '1000000005'))).startsWith('İş 61'), (await metin(kart(p, '1000000005'))).slice(0, 60));
+  await kart(p, '1000000005').locator('summary', { hasText: 'Diğer' }).click();
+  const kb = kart(p, '1000000005').getByRole('button', { name: 'İlan kalkmış' });
+  ok('[İlan kalkmış] aktif kartta düğme var', await kb.count() === 1);
+  await kb.click(); await p.waitForTimeout(100);
+  ok('[İlan kalkmış] önce onay ister', (await metin(kart(p, '1000000005'))).includes('Evet, kapat'));
+  ok('[İlan kalkmış] onaysız çağrı yok', await p.evaluate(() => !window.__CAGRI.some(c => c.name === 'reos_ilan_kalkmis')));
   ok('[T3] kontrol → "Değer verilemedi: emsal zayıf"', t3m.includes('Değer verilemedi: emsal zayıf'), t3m);
   const t4m = await metin(kart(p, '1000000004'));
   ok('[T4] güven düşük → "zayıf emsal"', t4m.includes('zayıf emsal'), t4m);
@@ -107,6 +116,21 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Sevilay] Bırak: "Özkan\'a geri ver"', pan.includes("Özkan'a geri ver") && !pan.includes("Arzu'ya ver"), pan.slice(0, 120));
   ok('[Sevilay] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await p.screenshot({ path: path.join(out, 'sevilay-liste.png'), fullPage: true });
+  await ctx.close();
+}
+/* ---------- 04.12: iş no ile arama, başka ekrandan dönünce son karta git ---------- */
+{
+  const { p, ctx, hatalar } = await ac('uye');
+  await kart(p, '1000000004').locator('.t').first().click();
+  await p.evaluate(() => { window.scrollTo(0, 0); location.hash = '#ilanbul'; }); await p.waitForSelector('#q_bul');
+  await p.evaluate(() => { location.hash = '#isler'; }); await p.waitForSelector('.card.is'); await p.waitForTimeout(700);
+  ok('[Dönüş] son dokunulan kart vurgulu', await kart(p, '1000000004').evaluate(e => e.classList.contains('son-kart')));
+  ok('[Dönüş] sayfa o karta kaydı', await p.evaluate(() => scrollY > 0));
+  await p.screenshot({ path: path.join(out, 'donus-son-kart.png') });
+  await p.fill('#isAra', 'iş 61'); await p.getByRole('button', { name: 'Ara', exact: true }).click(); await p.waitForTimeout(400);
+  const son = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_islerim').pop());
+  ok('[Arama] "iş 61" → H0061', son && son.args.p && son.args.p.ara === 'H0061', JSON.stringify(son && son.args));
+  ok('[Dönüş] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await ctx.close();
 }
 /* ---------- 03.12: İşler'de iş yoksa İlan bul'a geç, ilanı elle ata ---------- */
