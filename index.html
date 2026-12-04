@@ -395,7 +395,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04f';
+var SURUM = '2026.12.04g';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1908,7 +1908,7 @@ function mesajlar(){
     var gelen = (d.gelen || []).map(function(m){ return h('div', {cls:'card', style:'display:grid;gap:4px' + (m.yeni ? ';border-left:5px solid var(--good)' : '')}, [
       h('div', {cls:'m', text:m.kimden + ' · ' + m.zaman + (m.tur === 'geri_bildirim' ? ' · REOS önerisi' : '') + (m.yeni ? ' · YENİ' : '')}), h('div', {style:'white-space:pre-wrap', text:m.metin}),
       h('div', {cls:'acts'}, [m.is_id ? h('button', {cls:'pri', type:'button', text:'İşe git (' + isNoMetin(m.is_id) + ')', onclick:function(){ location.hash = '#isler?is=' + m.is_id; }}) : null,
-        h('button', {type:'button', text:'Cevap yaz', onclick:function(){ kime = m.kimden; tur = 'mesaj'; kimeCiz(); turCiz(); ta.focus(); window.scrollTo(0, 0); }})].filter(Boolean))]); });
+        h('button', {type:'button', text:'Cevap yaz', onclick:function(){ kime = m.kimden; tur = 'mesaj'; t.is_id = m.is_id || ''; kimeCiz(); turCiz(); ta.focus(); window.scrollTo(0, 0); }})].filter(Boolean))]); });
     var giden = (d.giden || []).map(function(m){ return h('div', {cls:'m', text:m.zaman + ' → ' + m.kime + (m.okundu ? ' ✓ okudu' : ' · okunmadı') + ': ' + m.metin.slice(0, 120)}); });
     view.replaceChildren(sec('Mesaj yaz', null, 'Ekipten birine yaz. Bildirimi açık olanın telefonuna bildirim düşer; kapalıysa REOS\'u açınca Menü\'de sayı görür. Arzu ve Sevilay "REOS için öneri / hata" ile Özkan\'a geri bildirim gönderir.'),
       bildirimKutusu(), h('div', {cls:'m', text:'Kime:'}), kimeK, turK, ta, h('div', {cls:'acts'}, [gonder, hazir].filter(Boolean)), sonuc,

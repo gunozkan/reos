@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04g
+- Mesajlar ekranında "Cevap yaz" cevaplanan mesajın işini taşır; cevap da "İşe git" düğmeli gelir (Özkan'da İşe git görünmüyordu: Sevilay'ın cevabı işsiz gidiyordu). Sevilay'ın 14:39 mesajı İş 58'e bağlandı.
+
 ## 04.12.2026 · s2026.12.04f
 - "Ne oldu?" kısa: 3 başlık kapalı açılır-kapanır (akordeon, biri açılınca diğeri kapanır), seçenekler yan yana küçük düğmeler, açıklama satırları kalktı. Yazılan nota göre önerilen sonuç kendi başlığını açar. Test 111/111.
 
