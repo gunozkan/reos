@@ -17,6 +17,7 @@
     else if (name === 'reos_ata') d = {ok: true, kim: args.p_kime, yeniden: false};
     else if (name === 'reos_is') d = (args.p || {}).olay === 'sahibinden_mesaj' ? {ok: true, sonraki: {ad: 'Uyuyor'}, takip: '2027-04-03', kart: {durum: 'beklemede', durum_ad: 'Beklemeye alındı', takip: '2027-04-03'}} : {ok: true};
     else if (name === 'reos_ilan_kalkmis') d = {ok: true};
+    else if (name === 'reos_mesaj_gonder') d = {ok: true, kime: (args.p || {}).kime, id: 99};
     else if (name === 'reos_ilan_ata') d = window.__KIM === 'uye' && args.p_kime !== 'Sevilay' ? {ok: false, neden: 'İşi yalnız Özkan dağıtabilir'} : {ok: true, kim: args.p_kime, id: 'H9999', yeni: true};
     else d = (f.diger || {})[name] || null;
     return Promise.resolve({data: d, error: null});
@@ -24,6 +25,7 @@
   var ses = {access_token: 'test', user: {id: 'test', email: 'test@test'}};
   window.supabase = {createClient: function(){ return {
     rpc: rpc,
+    functions: {invoke: function(n, o){ window.__CAGRI.push({name: 'fn:' + n, args: (o || {}).body || {}}); return Promise.resolve({data: {ok: true}}); }},
     auth: {getSession: function(){ return Promise.resolve({data: {session: ses}}); },
            onAuthStateChange: function(){ return {data: {subscription: {unsubscribe: function(){}}}}; },
            signOut: function(){ return Promise.resolve({}); }},

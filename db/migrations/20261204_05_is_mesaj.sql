@@ -1,0 +1,4 @@
+-- 04.12.2026 (uygulandı): iş bazında mesajlar.
+-- public.reos_is_mesajlar(p_id): o işin yazışması (Özkan hepsini, ekip kendi gönderdiği/aldığını görür); açınca bana gelenler okundu olur (gözüyle modunda değil).
+-- public.reos_is_mesaj_sayi(p_ids text[]): kart başına {n, yeni}.
+-- Index ic_mesaj(is_id). Bildirim bağlantısı: https://gunozkan.github.io/reos/#isler?is=H0083 (istemci route'u o işi açar).

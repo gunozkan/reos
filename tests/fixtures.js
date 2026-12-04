@@ -56,6 +56,12 @@ window.__FIX = {
   },
   /* 03.12: ekipte işi olmayan ilan (İlan bul → elle atama) */
   diger: {
+    /* 04.12: iş bazında mesajlar */
+    reos_is_mesaj_sayi: {H0061: {n: 2, yeni: 1}},
+    reos_is_mesajlar: {ok: true, sahip: 'Sevilay', rows: [
+      {id: 1, kimden: 'Sevilay', kime: 'Özkan', metin: 'İş 61 · Yenişehir 3+1: MS fiyatı sordu, ne diyeyim?', zaman: '04.12 13:10', okundu: true},
+      {id: 2, kimden: 'Özkan', kime: 'Sevilay', metin: 'İş 61 · Yenişehir 3+1: Ben arayacağım, sen bekle.', zaman: '04.12 13:20', okundu: false}]},
+    reos_mesajlarim: {okunmamis: 1, gelen: [], giden: [], ekip: []},
     /* 04.12: emsal satırında RE/MAX portföy no; aynı marka başka mahalle etiketi */
     reos_emsal_liste: {ok:true, v4:true, ozet:{n:2, m2:120000, beklenen:10900000},
       rows:[{satis:9000000, tarih:'30.01.2026', site:'AYNI MARKA, başka mahalle: Galavia Test', brut:105, net:80, kat:'8', yas:8, kullanim:'Boş', ofis:'RE/MAX Beta', danisman:'Test Danışman', ilan:9600000, pazarlik:6, m2:85714, kod:'P37263828'},

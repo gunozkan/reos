@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04e
+- Mesajlar iş bazında: kartta "Mesajlar (2 · 1 yeni)" → yazışma kartın içinde, oradan cevap; mesaj "İş 61 · …" önekiyle gider. Diğer işlemler → "Özkan'a yaz" / "Sevilay'a yaz" aynı paneli açar.
+- Üstte zil (okunmamış sayısı) → Mesajlar; Mesajlar ekranında "İşe git (İş 61)".
+- Telefon bildirimi başlığında iş no; dokununca doğrudan o kart (#isler?is=H0061). Test 109/109.
+
 ## 04.12.2026 · s2026.12.04d
 - "Ne oldu?" tek yer, 3 başlık: MS cevap verdi (Özkan'a geçenlerde "→ Özkan") · Ulaşamadım (açmadı, WhatsApp'tan / sahibinden'den mesaj attım) · Kapat (sattı, emlakçı istemiyor/kendisi satacak, fiyat olmaz, ilan kalkmış, yanlış numara, MS ters, bize uygun değil, Diğer + zorunlu not). Mavi düğme yok. Kartta "Bırak" kalktı; ekipte Diğer işlemler → "Özkan'a geri ver".
 - 4 gün kuralı: son sahibinden mesajından sonra iş 4 gün "cevap bekleniyor" (Bekleyen), cevap yoksa uykuya geçer.

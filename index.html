@@ -143,6 +143,13 @@ button.ipucu{padding:0;width:28px;height:28px;min-height:28px;border-radius:50%;
 .piyasa b{display:block;font:700 17px var(--display)}
 .piyasa span{font-size:13px;color:var(--muted)}
 header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.ust-sag{display:flex;gap:8px;align-items:center}
+#zilBtn{font:700 16px var(--body);line-height:1;padding:8px 12px;background:#fff;color:var(--navy);border:0;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#zilBtn .rozet[hidden]{display:none}
+#zilBtn .rozet{display:inline-block;min-width:20px;margin-left:4px;padding:1px 6px;border-radius:999px;background:var(--red);color:#fff;font-size:12px}
+.msj-yer{display:grid;gap:6px}
+.msj-satir{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+.msj-satir.ben{border-color:var(--navy)}
 #menuBtn{font:700 14px var(--body);line-height:1;padding:9px 14px;background:#fff;color:var(--navy);border:0;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 #menuBtn span{font-size:17px;margin-right:2px}
 #menuBtn .rozet[hidden]{display:none}
@@ -160,7 +167,8 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px
 <body>
 <header>
   <div><h1>Özkan REOS</h1><div class="fresh" id="fresh">Yükleniyor…</div></div>
-  <button id="menuBtn" type="button" aria-label="Menü" aria-expanded="false" hidden><span aria-hidden="true">☰</span> Menü</button>
+  <div class="ust-sag"><button id="zilBtn" type="button" aria-label="Mesajlar" hidden><span aria-hidden="true">🔔</span><b class="rozet" hidden></b></button>
+  <button id="menuBtn" type="button" aria-label="Menü" aria-expanded="false" hidden><span aria-hidden="true">☰</span> Menü</button></div>
 </header>
 <div id="menu" hidden></div>
 <main id="view"><div class="spin">Yükleniyor…</div></main>
@@ -385,7 +393,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04d';
+var SURUM = '2026.12.04e';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -407,7 +415,7 @@ function gfetch(u, o){
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
 var OKUMA = {reos_ben:1, reos_bugun:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
-  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1};
+  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? 'n' : '') + u + 'n'; }
@@ -1479,6 +1487,42 @@ function aciliyet(x){
   if (x.gecikme === -1) return ['u-sari', null];
   return ['u-gri', null];
 }
+/* 04.12 Özkan: mesajlar iş bazında — yazışma kartın içinde, bildirime dokununca bu karta gelinir */
+function isNoMetin(id){ var m = /^H0*(\d+)$/.exec(String(id || '')); return m ? 'İş ' + m[1] : String(id || ''); }
+function isMesajPanel(x, yer, kime, odak){
+  kime = kime || (uyeMi() ? 'Özkan' : (x.sahip && x.sahip !== AD ? x.sahip : ''));
+  yer.replaceChildren(h('div', {cls:'spin', text:'Mesajlar…'}));
+  rpc('reos_is_mesajlar', {p_id:x.id}).then(function(d){
+    var rows = (d && d.rows) || [];
+    var ta = h('textarea', {placeholder:kime ? yonelme(kime) + ' yaz (' + isNoMetin(x.id) + ' ile gider)' : 'Kime yazılacağı yok', style:'min-height:48px'});
+    var sonuc = h('div', {cls:'m', role:'status'});
+    var gb = h('button', {cls:'pri', type:'button', text:'Gönder'});
+    gb.addEventListener('click', function(){ var metin = ta.value.trim(); if (!metin || !kime) return; gb.disabled = true; sonuc.textContent = 'Gönderiliyor…';
+      rpc('reos_mesaj_gonder', {p:{kime:kime, tur:'mesaj', metin:isNoMetin(x.id) + ' · ' + isBaslik(x) + ': ' + metin, is_id:x.id}}).then(function(r){
+        if (!r || !r.ok) { gb.disabled = false; sonuc.textContent = (r && r.neden) || 'Gönderilemedi'; return; }
+        bildir(r.kime, 'Mesaj: ' + AD + ' · ' + isNoMetin(x.id), metin.slice(0, 160), 'https://gunozkan.github.io/reos/#isler?is=' + x.id);
+        isMesajPanel(x, yer, kime, false);
+      }).catch(function(e){ gb.disabled = false; sonuc.textContent = e.message; }); });
+    var liste = rows.map(function(m){ return h('div', {cls:'msj-satir' + (m.kimden === AD ? ' ben' : '')}, [
+      h('div', {cls:'m', text:m.kimden + ' → ' + m.kime + ' · ' + m.zaman + (m.kimden === AD ? (m.okundu ? ' · okudu' : ' · okunmadı') : '')}), h('div', {style:'white-space:pre-wrap', text:String(m.metin).replace(/^İş \d+ · [^:]*: /, '')})]); });
+    yer.replaceChildren.apply(yer, [h('div', {cls:'t', style:'font-size:15px', text:'Mesajlar · ' + isNoMetin(x.id)})].concat(liste.length ? liste : [h('div', {cls:'m', text:'Bu işte henüz mesaj yok.'})],
+      kime ? [ta, h('div', {cls:'acts'}, [gb, h('button', {type:'button', text:'Kapat', onclick:function(){ yer.replaceChildren(); mesajSayiYukle([x.id]); }})]), sonuc] : []));
+    if (odak) ta.focus();
+    mesajRozet();
+  }).catch(function(e){ yer.replaceChildren(h('div', {cls:'m', text:e.message})); });
+}
+var MSJ_KART = {};
+function mesajSayiYukle(ids){
+  if (!ids.length) return;
+  rpc('reos_is_mesaj_sayi', {p_ids:ids}).then(function(d){
+    ids.forEach(function(id){ var k = (d || {})[id], yer = document.querySelector('.msj-yer[data-msj="' + id + '"]'); if (!yer || !MSJ_KART[id]) return;
+      if (!k || !k.n) { if (!yer.querySelector('textarea')) yer.replaceChildren(); return; }
+      if (yer.querySelector('textarea')) return;
+      var b = h('button', {type:'button', cls:k.yeni ? 'pri' : '', text:'Mesajlar (' + k.n + (k.yeni ? ' · ' + k.yeni + ' yeni' : '') + ')'});
+      b.addEventListener('click', function(){ isMesajPanel(MSJ_KART[id], yer, null, false); });
+      yer.replaceChildren(h('div', {cls:'acts'}, [b])); });
+  }).catch(function(){});
+}
 function isNoChip(id){ var m = /^H0*(\d+)$/.exec(String(id || '')); return m ? chip('İş ' + m[1], 'isno') : null; }
 function isKart(x, yenile, fiyatYer){
   var kod = (x.sonraki || {}).kod, kutu = h('div'), lider = !uyeMi(), ac = aciliyet(x);
@@ -1546,7 +1590,8 @@ function isKart(x, yenile, fiyatYer){
   }
   var noBtn = h('button', {text:'Ne oldu?', cls:kod === 'isaretle' ? 'pri' : ''}); noBtn.addEventListener('click', function(){ neOldu(x, kutu, yenile); });
   var sorKime = uyeMi() ? 'Özkan' : (x.sahip && x.sahip !== AD ? x.sahip : '');
-  var sorBtn = sorKime ? h('button', {text:uyeMi() ? 'Özkan\'a sor' : yonelme(sorKime) + ' yaz', onclick:function(){ mesajYaz(sorKime, isBaslik(x) + ': ', x.id); }}) : null;
+  var msjYer = h('div', {cls:'msj-yer', 'data-msj':x.id});
+  var sorBtn = sorKime ? h('button', {text:uyeMi() ? 'Özkan\'a yaz' : yonelme(sorKime) + ' yaz', onclick:function(){ isMesajPanel(x, msjYer, sorKime, true); }}) : null;
   var geriBtn = null;
   if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
   /* 02.12 Özkan: "Sahibi:" kelimesi yok, ekipteki kişinin adı; ekipteki iş Özkan'ı bekliyorsa tek etiket "Özkan bekleniyor" */
@@ -1573,6 +1618,7 @@ function isKart(x, yenile, fiyatYer){
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
     x.tel_gizli && x.durum !== 'kapandi' ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'Telefon gizli: sahip numarasını sahibinden\'de göstermiyor. Tek kanal sahibinden mesajı. Sahip mesajda numarasını verirse aşağıdaki kutuya yapıştırıp "Telefonu ekle"ye bas.'}) : null,
     aliciKutu(x, lider),
+    msjYer,
     x.emlakci_istemez ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'İlanda "emlakçı aramasın" yazıyor: hazır mesaj buna göre kibar yazıldı.'}) : null,
     mesajKutusu,
     ilkNot,
@@ -1584,6 +1630,7 @@ function isKart(x, yenile, fiyatYer){
   var c = h('div', {cls:'card is ' + ac[0] + (x.yayinda === false ? ' pasif' : ''), 'data-id':x.id}, kids.filter(Boolean));
   /* 04.12 Sevilay: başka ekrana gidip dönünce son dokunduğu karta dönsün */
   c.addEventListener('click', function(){ try { sessionStorage.setItem('isSonKart', x.id); } catch(e) {} }, true);
+  MSJ_KART[x.id] = x;
   if (kod === 'isaretle') setTimeout(function(){ neOldu(x, kutu, yenile); }, 0);
   return c;
 }
@@ -1621,6 +1668,7 @@ function isler(){
       .forEach(function(x){ out.push(isKart(x, isler, fiyatBagla(fs, x.id))); });
     view.replaceChildren.apply(view, out.filter(Boolean));
     fiyatYukle(fs, false);
+    mesajSayiYukle(d.rows.map(function(x){ return x.id; }));
     try { sessionStorage.setItem('isFiltre', JSON.stringify(isFiltre)); } catch(e) {}
     if (IS_SCROLL_GERI) { IS_SCROLL_GERI = false;
       var sonId = ''; try { sessionStorage.getItem('isSonKart') && (sonId = sessionStorage.getItem('isSonKart')); } catch(e) {}
@@ -1819,6 +1867,8 @@ function mesajRozet(){
   if (!ROL) return;
   rpc('reos_mesajlarim', {p:{}}).then(function(d){
     MESAJ_SAYI = d.okunmamis || 0;
+    var z = document.getElementById('zilBtn');
+    if (z) { z.hidden = false; z.onclick = function(){ location.hash = '#mesaj'; }; var zr = z.querySelector('.rozet'); zr.textContent = MESAJ_SAYI || ''; zr.hidden = !MESAJ_SAYI; z.setAttribute('aria-label', 'Mesajlar' + (MESAJ_SAYI ? ' (' + MESAJ_SAYI + ' okunmamış)' : '')); }
     var b = document.getElementById('menuBtn'); if (!b) return;
     var r = b.querySelector('.rozet'); if (!r) { r = h('b', {cls:'rozet'}); b.appendChild(r); }
     r.textContent = MESAJ_SAYI ? ' ' + MESAJ_SAYI : ''; r.hidden = !MESAJ_SAYI;
@@ -1843,7 +1893,7 @@ function mesajlar(){
       gonder.disabled = true;
       rpc('reos_mesaj_gonder', {p:{kime:kime, tur:tur, metin:ta.value, is_id:t.is_id || ''}}).then(function(r){
         if (!r.ok) throw new Error(r.neden || 'Gönderilemedi');
-        bildir(r.kime, (tur === 'geri_bildirim' ? 'REOS önerisi: ' : 'Mesaj: ') + AD, ta.value.slice(0, 160), 'https://gunozkan.github.io/reos/#mesaj');
+        bildir(r.kime, (tur === 'geri_bildirim' ? 'REOS önerisi: ' : 'Mesaj: ') + AD + (t.is_id ? ' · ' + isNoMetin(t.is_id) : ''), ta.value.slice(0, 160), 'https://gunozkan.github.io/reos/' + (t.is_id ? '#isler?is=' + t.is_id : '#mesaj'));
         sonuc.replaceChildren(h('div', {cls:'msg ok', text:'✓ ' + r.kime + '\'e gitti' + ((ekip.filter(function(e){ return e.ad === r.kime; })[0] || {}).bildirim ? ', telefonuna bildirim düştü.' : '. Bildirimi kapalı: REOS\'u açınca görecek.')}));
         ta.value = ''; t = {}; gonder.disabled = false; setTimeout(mesajlar, 2500);
       }).catch(function(e){ gonder.disabled = false; sonuc.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
@@ -1851,7 +1901,8 @@ function mesajlar(){
     var hazir = ROL === 'ozkan' ? h('button', {type:'button', text:'Geri bildirim iste (hazır metin)', onclick:function(){ ta.value = 'REOS\'u kullanırken zorlandığın, eksik ya da yanlış bulduğun bir şey var mı? Kısaca yaz; ekran görüntüsü de atabilirsin. Düzelteyim.'; ta.focus(); }}) : null;
     var gelen = (d.gelen || []).map(function(m){ return h('div', {cls:'card', style:'display:grid;gap:4px' + (m.yeni ? ';border-left:5px solid var(--good)' : '')}, [
       h('div', {cls:'m', text:m.kimden + ' · ' + m.zaman + (m.tur === 'geri_bildirim' ? ' · REOS önerisi' : '') + (m.yeni ? ' · YENİ' : '')}), h('div', {style:'white-space:pre-wrap', text:m.metin}),
-      h('div', {cls:'acts'}, [h('button', {type:'button', text:'Cevap yaz', onclick:function(){ kime = m.kimden; tur = 'mesaj'; kimeCiz(); turCiz(); ta.focus(); window.scrollTo(0, 0); }})])]); });
+      h('div', {cls:'acts'}, [m.is_id ? h('button', {cls:'pri', type:'button', text:'İşe git (' + isNoMetin(m.is_id) + ')', onclick:function(){ location.hash = '#isler?is=' + m.is_id; }}) : null,
+        h('button', {type:'button', text:'Cevap yaz', onclick:function(){ kime = m.kimden; tur = 'mesaj'; kimeCiz(); turCiz(); ta.focus(); window.scrollTo(0, 0); }})].filter(Boolean))]); });
     var giden = (d.giden || []).map(function(m){ return h('div', {cls:'m', text:m.zaman + ' → ' + m.kime + (m.okundu ? ' ✓ okudu' : ' · okunmadı') + ': ' + m.metin.slice(0, 120)}); });
     view.replaceChildren(sec('Mesaj yaz', null, 'Ekipten birine yaz. Bildirimi açık olanın telefonuna bildirim düşer; kapalıysa REOS\'u açınca Menü\'de sayı görür. Arzu ve Sevilay "REOS için öneri / hata" ile Özkan\'a geri bildirim gönderir.'),
       bildirimKutusu(), h('div', {cls:'m', text:'Kime:'}), kimeK, turK, ta, h('div', {cls:'acts'}, [gonder, hazir].filter(Boolean)), sonuc,
