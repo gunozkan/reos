@@ -379,7 +379,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04b';
+var SURUM = '2026.12.04c';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1348,6 +1348,21 @@ var IS_SCROLL_GERI = true, SON_ROUTE = '';
 window.addEventListener('scroll', function(){ if (location.hash === '#isler' || (!location.hash && uyeMi())) { clearTimeout(window._scT); window._scT = setTimeout(function(){ try { sessionStorage.setItem('isScroll', String(Math.round(scrollY))); } catch(e) {} }, 300); } }, {passive:true});
 var DURUM_RENK = {atandi:'warn', temas:null, cevap:'solid good', liderde:'solid good', randevu:'good', yetki:'good', beklemede:null, kapandi:'bad'};
 
+/* 04.12 Sevilay (İş 83): kayıttan sonra iş Bugün'den çıktıysa sessizce kaybolmasın; nereye gittiğini ve nasıl bulunacağını söyle */
+function nereyeGitti(x, r, yenile, ustMetin){
+  var k = r.kart || {}, no = (/^H0*(\d+)$/.exec(String(x.id)) || [])[1] || x.id;
+  var bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+  var tk = k.takip || r.takip, ileri = tk ? new Date(tk + 'T00:00:00') > bugun : false;
+  var nereye = null, sekme = null;
+  if (k.durum === 'kapandi') { nereye = 'Bu iş kapandı → Biten sekmesinde (İş ' + no + ').'; sekme = 'biten'; }
+  else if (k.durum === 'beklemede') { nereye = 'Kurala göre bu iş beklemeye (uykuya) geçti: önceki denemelere cevap gelmedi. Bekleyen sekmesinde duruyor (İş ' + no + '). Fiyat düşerse ya da ilan 60/90. güne gelirse kendiliğinden Bugün\'e döner. MS sonradan cevap yazarsa: üstteki arama kutusuna ' + no + ' yaz → kartta "Ne oldu?" → ne dediğini işaretle.'; sekme = 'bekleyen'; }
+  else if (ileri) { nereye = 'Bu iş bugünkü listeden çıktı → Bekleyen sekmesinde (İş ' + no + '). ' + fmtDate(tk) + '\'de kendiliğinden Bugün\'e döner.'; sekme = 'bekleyen'; }
+  if (!nereye) { setTimeout(yenile, 2500); return h('div', {cls:'msg', text:ustMetin}); }
+  var git = h('button', {cls:'pri', type:'button', text:(sekme === 'biten' ? 'Biten' : 'Bekleyen') + '\'de göster'});
+  git.addEventListener('click', function(){ isFiltre = {sekme:sekme, kim:uyeMi() ? AD : 'hepsi', ara:x.id}; IS_SCROLL_GERI = false; isler(); window.scrollTo(0, 0); });
+  return h('div', {cls:'msg', role:'status', style:'display:grid;gap:8px'}, [h('div', {text:ustMetin}), h('b', {text:nereye}),
+    h('div', {cls:'acts'}, [git, h('button', {type:'button', text:'Tamam, listeye dön', onclick:function(){ yenile(); }})])]);
+}
 function isHareket(x, olay, not, ek){
   var p = {id:x.id, olay:olay, not:not || ''};
   if (ek) for (var k in ek) p[k] = ek[k];
@@ -1396,8 +1411,7 @@ function neOldu(x, kutu, yenile){
       if (!r.ok) { sonuc.textContent = r.neden || 'Kaydedilemedi'; [].forEach.call(kutu.querySelectorAll('button'), function(b){ b.disabled = false; }); return; }
       if (uyeMi() && LIDERE_BILDIRIM[olay]) bildir('Özkan', anahtar === 'pes_etti' ? 'İlan kalkmış, satamamış: sıcak aday' : LIDERE_BILDIRIM[olay], AD + ': ' + isBaslik(x) + (notu ? ' · "' + notu.slice(0, 120) + '"' : ''), 'https://gunozkan.github.io/reos/#ekip');
       if (olay === 'ozet' && r.metin) { ozetGoster(kutu, r); return; }
-      sonuc.textContent = 'Kaydedildi: ' + (r.kart ? r.kart.durum_ad : r.durum) + (r.sonraki ? ' · sıradaki: ' + r.sonraki.ad : '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '');
-      setTimeout(yenile, 900);
+      sonuc.replaceChildren(nereyeGitti(x, r, yenile, 'Kaydedildi: ' + (r.kart ? r.kart.durum_ad : r.durum) + (r.sonraki ? ' · sıradaki: ' + r.sonraki.ad : '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '')));
     }).catch(function(e){ sonuc.textContent = e.message; [].forEach.call(kutu.querySelectorAll('button'), function(b){ b.disabled = false; }); });
   }
   function oner(){
@@ -1500,7 +1514,7 @@ function isKart(x, yenile, fiyatYer){
   function mesajBtn(metin, etiket){ if (!x.tel || !metin) return null;
     var st = new Date().getHours(); if (st < 10 || st >= 20) return h('span', {cls:'chip', text:'WhatsApp mesajı 10:00–20:00 arası'});
     var a = h('a', {cls:'btn' + (ana.length ? '' : ' pri'), href:waLink(x.tel, metin), target:'_blank', rel:'noopener', text:etiket || 'Mesajı WhatsApp\'ta gönder'});
-    a.addEventListener('click', function(){ isHareket(x, 'mesaj', '').then(function(r){ if (!r.ok) { kutu.replaceChildren(h('div', {cls:'kural', text:r.neden || 'Kaydedilemedi'})); return; } kutu.replaceChildren(h('div', {cls:'msg', text:'Mesaj kaydedildi. Sıradaki: ' + ((r.sonraki || {}).ad || '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '') + '. Cevap gelirse bu kartta "Ne oldu?"ya bas.'})); setTimeout(yenile, 2500); }); }); return a; }
+    a.addEventListener('click', function(){ isHareket(x, 'mesaj', '').then(function(r){ if (!r.ok) { kutu.replaceChildren(h('div', {cls:'kural', text:r.neden || 'Kaydedilemedi'})); return; } kutu.replaceChildren(nereyeGitti(x, r, yenile, '✓ Mesaj kaydedildi. Sıradaki: ' + ((r.sonraki || {}).ad || '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '') + '. Cevap gelirse bu kartta "Ne oldu?"ya bas.')); }); }); return a; }
   var ilkNot = null;
   if (kod === 'ilk') {   /* Özkan 01.12: ilk adımda ARA ya da WhatsApp serbest; en fazla 2 arama + 2 mesaj, cevapsız mesajdan sonra ARA */
     var saat = new Date().getHours(); ana.push(araBtn()); ana.push(mesajBtn(fsboMesaj(bilgi), 'WhatsApp\'ta gönder'));
@@ -1520,7 +1534,8 @@ function isKart(x, yenile, fiyatYer){
     var scp = h('button', {text:'1) Mesajı kopyala'}); scp.addEventListener('click', function(){ kopyala(smetin, scp); });
     ana.push(scp); ana.push(link(x.url, '2) İlanı aç, "Mesaj gönder"e yapıştır'));
     var sg = h('button', {cls:'pri', text:'3) Sahibinden\'den gönderdim'}); sg.addEventListener('click', function(){ sg.disabled = true;
-      isHareket(x, 'sahibinden_mesaj', '').then(function(r){ kutu.replaceChildren(h('div', {cls:'msg', text:r.ok ? 'Kaydedildi. Sıradaki: ' + ((r.sonraki || {}).ad || '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '') : (r.neden || 'Kaydedilemedi')})); setTimeout(yenile, 2500); }); });
+      isHareket(x, 'sahibinden_mesaj', '').then(function(r){ if (!r.ok) { sg.disabled = false; kutu.replaceChildren(h('div', {cls:'kural', text:r.neden || 'Kaydedilemedi'})); return; }
+        kutu.replaceChildren(nereyeGitti(x, r, yenile, '✓ Sahibinden mesajı kaydedildi. Sıradaki: ' + ((r.sonraki || {}).ad || '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '') + '.')); }); });
     ana.push(sg); }
   else if (kod === 'bekle') { var bb = h('button', {cls:'pri', text:'30 gün beklemeye al'}); bb.addEventListener('click', function(){ bb.disabled = true; isHareket(x, 'bekle', '5 denemede ulaşılamadı').then(yenile); }); ana.push(bb); }
   else if (kod === 'isaretle') { /* doğrudan Ne oldu paneli açık gelsin */ }

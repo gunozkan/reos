@@ -25,7 +25,11 @@ window.__FIX = {
     /* T5 (04.12): gerçek biçimli iş no (H0061 → "İş 61"), aktif ilan, takipte */
     {id:'H0061', no:'1000000005', durum:'temas', durum_ad:'Temas edildi', beklenen:'Sevilay', sahip:'Sevilay', sonraki:{ad:'Ara', kod:'ara'},
      takip:'2026-12-04', gecikme:0, deneme:1, mahalle:'Yenişehir Mahallesi', site:'', oda:'3+1', m2:118, tur:'Satılık', fiyat:14900000, gun:44,
-     tel:'05300000005', ad:'Test K.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000005/detay', kanal:'mesaj', mesaj_serbest:true, alici_sayi:0}
+     tel:'05300000005', ad:'Test K.', yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000005/detay', kanal:'mesaj', mesaj_serbest:true, alici_sayi:0},
+    /* T6 (04.12 İş 83): telefon gizli, ikinci sahibinden mesajından sonra kural gereği beklemeye geçer → kart nereye gittiğini söylemeli */
+    {id:'H0083', no:'1000000006', durum:'temas', durum_ad:'Temas edildi', beklenen:'Sevilay', sahip:'Sevilay', sonraki:{ad:'Telefon gizli: sahibinden\'den kısa bir hatırlatma mesajı gönder', kod:'sahibinden'},
+     takip:'2026-12-04', gecikme:0, deneme:1, mahalle:'Yenişehir Mahallesi', site:'', oda:'3+1', m2:120, tur:'Satılık', fiyat:12500000, gun:30, tel_gizli:true,
+     yayinda:true, url:'https://www.sahibinden.com/ilan/test-1000000006/detay', kanal:'sahibinden', alici_sayi:0}
   ],
   fiyatlar: {
     T1: {v4:true, fid:'9001', kira:false, aktif:true, eksik:[], fiyat:11750000, ilk_fiyat:12950000, oneri:10930000, motor:10930000, guven:'orta', emsal_n:3, kontrol:false, ozkan:null, fizbot:null, kalkti:false,

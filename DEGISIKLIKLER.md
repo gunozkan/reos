@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04c
+- Kayıttan sonra (mesaj, sahibinden mesajı, Ne oldu?) iş Bugün'den çıkıyorsa kart kendiliğinden kaybolmaz: nereye gittiği (Bekleyen / uyku / Biten), ne zaman döneceği ve nasıl bulunacağı (İş no) yazar; "Bekleyen'de göster" ve "Tamam, listeye dön" düğmeleri. (Sevilay, İş 83.) Test 100/100.
+
 ## 04.12.2026 · s2026.12.04b
 - Kural dışı (Özkan 04.12): 5 M altı, dubleks, bodrum/giriş/yüksek giriş/bahçe katı, sahibinden dışı (hepsiemlak) ilanlar işe dönüşmez; İlan bul hepsiemlak göstermez, kural dışıysa uyarı (ekip "Bana al" göremez). MS'nin cevap vermediği 96 açık iş Biten'e geçti (gerekçeli; Geri aç ile döner).
 - Pasif ilan: ilan kalkınca cevapsız iş hemen kapanır, yeniden yayına girince geri gelir. Cevap verilmiş işte kart gri + koyu "YAYINDA DEĞİL", listenin en altında. Diğer işlemler → "İlan kalkmış" (onaylı, tek dokunuş).
