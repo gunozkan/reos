@@ -48,6 +48,10 @@ window.__FIX = {
   },
   /* 03.12: ekipte işi olmayan ilan (İlan bul → elle atama) */
   diger: {
+    /* 04.12: emsal satırında RE/MAX portföy no; aynı marka başka mahalle etiketi */
+    reos_emsal_liste: {ok:true, v4:true, ozet:{n:2, m2:120000, beklenen:10900000},
+      rows:[{satis:9000000, tarih:'30.01.2026', site:'AYNI MARKA, başka mahalle: Galavia Test', brut:105, net:80, kat:'8', yas:8, kullanim:'Boş', ofis:'RE/MAX Beta', danisman:'Test Danışman', ilan:9600000, pazarlik:6, m2:85714, kod:'P37263828'},
+            {satis:8000000, tarih:'19.09.2026', site:'Eş segment: Okyanus Sitesi', brut:85, net:68, kat:'4', yas:5, ofis:'RE/MAX X', ilan:8200000, pazarlik:2, m2:94118, kod:'P00705338'}]},
     reos_ilan_bul: {rows: [{fid:'FZ1', no:'1000000009', url:'https://www.sahibinden.com/ilan/test-1000000009/detay', durum_ilan:'Aktif', baslik:'Sahibinden Sitede Satılık 2+1',
       ilce:'Ümraniye', mahalle:'Esenevler Mahallesi', site:'Test Sitesi', oda:'2+1', m2:85, fiyat:10400000, gun:5, sahiplik:'FSBO', ilan_sahibi:'Özgür K.', kullanim:'Mülk Sahibi',
       yas:5, kat:'1', tapu:'Kat Mülkiyetli', aciklama:'Test açıklaması', detay_okundu:'true', fizbot_etiket:'Pahalı', fiyat_ozet:{}, kart:null, kural_kime:'Sevilay'}]}

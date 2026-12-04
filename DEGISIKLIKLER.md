@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04a
+- Emsal satırında RE/MAX portföy numarası (ör. "RE/MAX P37263828"); dokununca kopyalanır, Pazaryeri aramasına yapıştırılır.
+- Değerleme (veritabanı, db/migrations/20261204_01_marka_konum_kod.sql): "AYNI SİTE" yalnız aynı mahallede ad tutarsa; aynı marka başka mahallede "AYNI MARKA, başka mahalle" (eş segment ağırlığı). Çevredeki ilanlar: site içi ilana yalnız site içi ilanlar, site dışına site dışı. Açık işlerin değerleri yeniden hesaplandı; diğerleri saatlik görevle 1–2 günde.
+- Test 87/87.
+
 ## 03.12.2026 · s2026.12.03b
 - İlan bul: Sevilay ve Arzu ekipte işi olmayan ilanı "Bana al" ile kendi listelerine alabilir (başkasına veremez). Test 85/85.
 

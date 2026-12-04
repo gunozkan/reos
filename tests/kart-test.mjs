@@ -52,6 +52,14 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[T1] "MS dedi (WhatsApp"', t1m.includes('MS dedi (WhatsApp'));
   ok('[T1] baskı rakamı noktalı', t1m.includes('12.000.000 → 11.750.000'), t1m);
   ok('[T1] Önerilen gösteriliyor (fark küçük)', /Önerilen 10\.930\.000 TL/.test(t1m));
+  const dyb = t1.locator('button.linkbtn', { hasText: 'Dayanak' });
+  if (await dyb.count()) { await dyb.first().click(); await p.waitForTimeout(300);
+    const dm = await metin(t1);
+    ok('[T1] emsalde "RE/MAX P37263828" düğmesi', dm.includes('RE/MAX P37263828'), dm.slice(0, 300));
+    ok('[T1] "AYNI MARKA, başka mahalle" etiketi', dm.includes('AYNI MARKA, başka mahalle'));
+    await t1.screenshot({ path: path.join(out, 'ozkan-T1-emsal.png') });
+    await dyb.first().click(); await p.waitForTimeout(150); }
+  else ok('[T1] Dayanak düğmesi var', false);
   await t1.locator('summary', { hasText: 'Ayrıntı' }).click(); await p.waitForTimeout(300);
   const tar = await metin(t1.locator('table.em').last());
   ok('[T1] Tarihçe: ilk mesaj bir kez', (tar.match(/ilk mesajı gönderdi/g) || []).length === 1, tar);
