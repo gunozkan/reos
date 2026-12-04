@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04k
+- İşi ver: listede herkes var; işin sahibine "… yeniden ver (iş ona döner)" (Özkan'a geçmiş iş, sahibinin bugünkü listesine döner). Bildirimde iş no, dokununca o kart.
+- Ekip: "Özkan'a geri ver" önce onay ister ("Emin misin? … Evet, ver"). Test 116/116.
+
 ## 04.12.2026 · s2026.12.04j
 - Kart daha da sade: başlık satırında "İlanı aç" ve ilan no küçük düğme; altında düz satır "MS: ad · telefon" (kutu yok). Fiyat satırında yalnız ilan fiyatı · önerilen; Fizbot ve Dayanak "Ayrıntı ▾" açılınca görünür. WhatsApp düğmesi her zaman yeni sekmede açılır (REOS sayfası yerinde kalır). Sürüm kontrolü 2 dk'da bir, eski sayfa gelirse 1 dk sonra yeniden dener (04i). Test 114/114.
 
