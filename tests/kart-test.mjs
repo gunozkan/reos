@@ -125,6 +125,8 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   await t1.locator('details.ayrinti').evaluate(e => { e.open = true; }); await t1.locator('summary', { hasText: 'Diğer' }).click();
   ok('[Sevilay] "Değerle" ve "İşi ver" yok', !(await metin(t1)).includes('Değerle'));
   const t4 = kart(p, '1000000004');
+  const tk = t4.locator('.kisi button', { hasText: 'Kopyala' });
+  ok('[Sevilay] MS satırında numara "Kopyala"', await tk.count() === 1);
   await t4.locator('details.ayrinti').evaluate(e => { e.open = true; }); await t4.locator('summary', { hasText: 'Diğer' }).click();
   ok('[Sevilay] Diğer işlemler: "Özkan\'a geri ver"', (await metin(t4.locator('details.diger'))).includes("Özkan'a geri ver"));
   await t4.locator('details.diger').getByRole('button', { name: "Özkan'a geri ver" }).click(); await p.waitForTimeout(100);

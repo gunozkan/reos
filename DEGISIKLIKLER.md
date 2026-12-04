@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04m
+- MS satırında numaranın yanında "Kopyala" (0 ile başlayan 11 hane; rehbere kaydetmek için).
+- Ekip bir işi "Ne oldu? → Kapat" ile kapatınca Özkan'a iş no'lu mesaj (zil + kartta Mesajlar) ve telefon bildirimi: "Sevilay işi kapattı: Fiyat olmaz (not)". Sistemin kendiliğinden kapattıkları (ilan kalktı, kural dışı) bildirim göndermez. Test 118/118.
+
 ## 04.12.2026 · s2026.12.04l
 - Ne oldu?: "→ Özkan" ve Kapat seçenekleri iki dokunuş ("Emin misin? … Evet").
 - Elle atama haberi (atamaHaber): Özkan işi verince / yeniden verince, İlan bul'dan verince, ekip "Özkan'a geri ver" deyince ve Ne oldu → Özkan seçilince karşı tarafa iş no'lu uygulama içi mesaj (zil + kartta Mesajlar) ve telefon bildirimi (dokununca o kart). Otomatik dağıtımda yok. Test 117/117.
