@@ -15,3 +15,5 @@ $f$;
 -- Uygulananlar (veritabanında): yeni_isler + yeniden_yayin süzgece bağlandı (kural_disi is null); reos_ilan_bul yalnız sahibinden ilanlarını döner ve 'kural_disi' alanı verir.
 -- Toplu temizlik 04.12 13:20: MS'nin cevap vermediği 96 açık iş kapandı (45 "5 M altı", 21 "İlan kalktı, cevap yok", 13 "bodrum / giriş katı", 10 dubleks, 7 sahibinden dışı).
 -- Önceki hali: private.pipeline_yedek_20261204. Açık kalan kural dışı tek iş: H0096 (MS cevap verdi, giriş katı) — Özkan'a soruldu.
+-- DÜZELTME 04.12 13:35 (Özkan): 5 M kuralı yalnız SATILIK. private.kural_disi kiralıkta fiyatı yok sayar.
+-- Yanlışlıkla kapanan 34 kiralık işten 23'ü (ilan aktif, başka kural yok) yedekteki haline geri döndü; 9'u ilan kalktığı için, 2'si giriş katı olduğu için kapalı kaldı (gerekçe düzeltildi).
