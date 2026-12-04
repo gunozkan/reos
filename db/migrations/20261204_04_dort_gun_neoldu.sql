@@ -1,0 +1,6 @@
+-- 04.12.2026 (uygulandı; yedek fn_backup 'dort_gun_once_20261204'):
+-- is_gecis 'sahibinden_mesaj': 2. denemeden sonra iş hemen uyumaz; temas + takip bugün+5 (4 gün cevap beklenir).
+-- siradaki: bu durumda kod 'cevap_bekle' "Son mesaj gitti: DD.MM'e kadar cevap bekleniyor…".
+-- huni_bakim: sahibinden kanalında 2+ deneme, telefon yok, 4 gün cevap yok → uyku.
+-- ilan_durum_is: "İlan yayından kalktı" (Ne oldu → Kapat → İlan kalkmış) ile kapanan iş de ilan yeniden yayına girince geri gelir.
+-- H0083 yeni kurala alındı (temas, takip 09.12).

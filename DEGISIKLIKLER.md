@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04d
+- "Ne oldu?" tek yer, 3 başlık: MS cevap verdi (Özkan'a geçenlerde "→ Özkan") · Ulaşamadım (açmadı, WhatsApp'tan / sahibinden'den mesaj attım) · Kapat (sattı, emlakçı istemiyor/kendisi satacak, fiyat olmaz, ilan kalkmış, yanlış numara, MS ters, bize uygun değil, Diğer + zorunlu not). Mavi düğme yok. Kartta "Bırak" kalktı; ekipte Diğer işlemler → "Özkan'a geri ver".
+- 4 gün kuralı: son sahibinden mesajından sonra iş 4 gün "cevap bekleniyor" (Bekleyen), cevap yoksa uykuya geçer.
+- Bildirim bağlantısı #isler?is=H0083 → doğrudan o iş. Test 103/103.
+
 ## 04.12.2026 · s2026.12.04c
 - Kayıttan sonra (mesaj, sahibinden mesajı, Ne oldu?) iş Bugün'den çıkıyorsa kart kendiliğinden kaybolmaz: nereye gittiği (Bekleyen / uyku / Biten), ne zaman döneceği ve nasıl bulunacağı (İş no) yazar; "Bekleyen'de göster" ve "Tamam, listeye dön" düğmeleri. (Sevilay, İş 83.) Test 100/100.
 

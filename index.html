@@ -121,6 +121,12 @@ details summary{cursor:pointer;font-weight:600}
 .linkbtn{background:none;border:0;padding:4px 0;min-height:0;color:var(--ink);text-decoration:underline;font-size:14px;cursor:pointer;text-align:left}
 .satis{border-left:3px solid var(--line);padding:4px 0 4px 8px;margin-top:6px}
 .oneri{outline:3px solid var(--good);outline-offset:1px}
+.no-grup{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+.no-baslik{font-weight:800;font-size:15px}
+.no-btns{display:grid;gap:6px}
+.no-btn{display:block;text-align:left;width:100%}
+.no-btn .ozk{font-weight:800;color:var(--good)}
+.no-btn .no-acik{display:block;font-weight:400;font-size:13px}
 .msgbox{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);font-size:14px}
 .ai{border-left:3px solid var(--accent);padding:6px 10px;background:var(--chip);border-radius:6px;font-size:14px}
 table.em{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -379,7 +385,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04c';
+var SURUM = '2026.12.04d';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1369,11 +1375,15 @@ function isHareket(x, olay, not, ek){
   return rpc('reos_is', {p:p});
 }
 
-var SONUC_UYE = [['acmadi','Ulaşamadım (açmadı / cevap yok)'], ['gorusmek','Görüşmek istiyor → Özkan','pri'], ['ozet','Özet / bilgi istedi (Ön RPA)','pri'],
-  ['alici_getir','"Müşteri getirin" diyor → Özkan','pri'], ['fiyat_soruyor','Fiyat / pazarlık soruyor → Özkan','pri'], ['dusunecek','Düşünecek / sonra ara'],
-  ['istemiyor','Emlakçı istemiyor / kendisi satacak'], ['satti','Sattı / kiraladı'], ['yanlis','Yanlış numara'], ['kalkti','İlan kalkmış']];
+/* 04.12 Özkan: "Ne oldu?" tek yer — 3 başlık: MS cevap verdi / Ulaşamadım / Kapat. [anahtar, yazı, Özkan'a geçer mi, sunucu olayı] */
+var NO_CEVAP = [['gorusmek','Görüşmek istiyor',1], ['ozet','Özet / bilgi istedi',1], ['alici_getir','"Müşteri getirin" diyor',1], ['fiyat_soruyor','Fiyat / pazarlık soruyor',1], ['dusunecek','Düşünecek / sonra ara']];
+var NO_ULASAMADIM = [['acmadi','Açmadı / cevap vermedi'], ['mesaj','WhatsApp\'tan mesaj attım'], ['sahibinden_mesaj','sahibinden\'den mesaj attım']];
+var NO_KAPAT = [['satti','Sattı / kiraladı'], ['birak_kendi','Emlakçı istemiyor / kendisi satacak'], ['birak_fiyat','Fiyat olmaz'], ['kalkti','İlan kalkmış'],
+  ['yanlis','Yanlış numara'], ['birak_ters','MS ters / konuşulmaz'], ['birak_uygun','Bize uygun değil'], ['kapat','Diğer (kısa not yaz)']];
+var NO_ACIKLAMA = {birak_fiyat:'fiyat %10 düşerse bir kez geri gelir', birak_kendi:'60 gün sonra hâlâ yayındaysa ya da fiyat %10 düşerse bir kez geri gelir',
+  kalkti:'ilan yeniden yayına girerse geri gelir', birak_ters:'aynı kişi bir daha gelmez', birak_uygun:'aynı ev bir daha gelmez'};
 var SONUC_KURAL = [['satti', /satt[ıi]m|satt[ıi]k|sat[ıi]ld[ıi]|kiralad[ıi]m|kiraland[ıi]|kiraya verd/],
-  ['istemiyor', /istemiyorum|emlak[çc][ıi] istem|aramay[ıi]n|rahats[ıi]z etmey|ilgilenmiyorum/], ['yanlis', /yanl[ıi][şs] numara|tan[ıi]m[ıi]yor/],
+  ['birak_kendi', /istemiyorum|emlak[çc][ıi] istem|aramay[ıi]n|rahats[ıi]z etmey|ilgilenmiyorum|kendim satar/], ['yanlis', /yanl[ıi][şs] numara|tan[ıi]m[ıi]yor/],
   ['alici_getir', /m[üu][şs]teri|al[ıi]c[ıi]|getirin|getirirsen/], ['fiyat_soruyor', /ka[çc]a|ka[çc] para|ne kadar|fiyat|pazarl[ıi]k|indirim/],
   ['ozet', /[öo]zet|bilgi (g[öo]nder|at|ver)|rapor|detay/], ['gorusmek', /g[öo]r[üu][şs]elim|g[öo]r[üu][şs]mek|bulu[şs]al[ıi]m|u[ğg]ray[ıi]n|gelin|randevu|konu[şs]al[ıi]m|aras[ıi]n|ar[ıi]yabilirsiniz/],
   ['dusunecek', /d[üu][şs][üu]ney|d[üu][şs][üu]necek|sonra|haftaya|ay sonra|[şs]imdilik|bayramdan/], ['acmadi', /a[çc]mad[ıi]|ula[şs]amad[ıi]m|cevap yok|me[şs]gul/]];
@@ -1385,86 +1395,65 @@ function sonucOner(metin){
 var LIDERE_BILDIRIM = {gorusmek:'Sahip görüşmek istiyor', olumlu:'Sahip görüşmek istiyor', alici_getir:'"Müşteri getirin" diyor: tanışma görüşmesi iste',
   fiyat_soruyor:'Sahip fiyat soruyor, aramanı bekliyor', ozet:'Sahip özet istedi, aramanı bekliyor'};
 function neOldu(x, kutu, yenile){
-  /* "Ne oldu?": sahip ne dedi (yaz ya da söyle) → sistem sonucu önerir → tek dokunuşla kaydet */
-  var not = h('textarea', {placeholder:'Sahip ne dedi? Yaz ya da klavyedeki mikrofonla söyle. Örn: "Müşteri varsa değerlendiririm"', style:'min-height:52px'});
+  /* "Ne oldu?": MS ne dedi (yaz ya da söyle) → sistem sonucu önerir → tek dokunuşla kaydet. 04.12: Bırak da burada (Kapat). */
+  var not = h('textarea', {placeholder:'MS ne dedi? Yaz ya da klavyedeki mikrofonla söyle. Örn: "Müşteri varsa değerlendiririm"', style:'min-height:52px'});
   var oneriSat = h('div', {cls:'m', style:'font-weight:700;color:var(--good)'});
   var sonuc = h('div', {cls:'m'});
   var lider = !uyeMi();
   var kanal = h('select', {'aria-label':'Kanal'}, [['', 'Nereden? (seç)'], ['arama', 'Telefonla konuştuk'], ['whatsapp', 'WhatsApp\'tan yazdı'], ['sahibinden', 'sahibinden\'den yazdı']].map(function(k){ return h('option', {value:k[0], text:k[1]}); }));
   if (x.kanal === 'whatsapp' || x.kanal === 'sahibinden') kanal.value = x.kanal;
-  var secenek = (lider && (x.durum === 'liderde' || x.durum === 'randevu'))
-    ? [['randevu','Randevu alındı','pri'], ['yetki','Yetki alındı','pri'], ['acmadi','Açmadı'], ['dusunecek','Düşünecek'], ['istemiyor','İstemiyor'], ['satti','Sattı']]
-    : (x.yayinda === false
-      ? [['pes_etti','Satamadı, ara verdi → Özkan','pri','gorusmek'], ['satti','Sattı / kiraladı (biliyorsa fiyatını nota yaz)'], ['acmadi','Ulaşamadım'], ['dusunecek','Sonra tekrar koyacak'], ['istemiyor','Emlakçı istemiyor'], ['yanlis','Yanlış numara']]
-      : SONUC_UYE);
-  var dugme = {};
-  var OLAY = {}; secenek.forEach(function(z){ OLAY[z[0]] = z[3] || z[0]; });
+  var lidere = lider && (x.durum === 'liderde' || x.durum === 'randevu');
+  var cevap = lidere ? [['randevu','Randevu alındı'], ['yetki','Yetki alındı'], ['dusunecek','Düşünecek / sonra ara']]
+    : (x.yayinda === false ? [['pes_etti','Satamadı, ara verdi',1,'gorusmek'], ['dusunecek','Sonra tekrar koyacak']] : NO_CEVAP);
+  var ulas = lidere ? [['acmadi','Açmadı / cevap vermedi']] : NO_ULASAMADIM.filter(function(z){ return z[0] !== 'sahibinden_mesaj' || x.tel_gizli || !x.tel; });
+  var kapat = x.yayinda === false ? NO_KAPAT.filter(function(z){ return z[0] !== 'kalkti' && z[0] !== 'birak_fiyat'; }) : NO_KAPAT;
+  var dugme = {}, OLAY = {};
+  [cevap, ulas, kapat].forEach(function(g){ g.forEach(function(z){ OLAY[z[0]] = z[3] || z[0]; }); });
+  function hepsi(d){ [].forEach.call(kutu.querySelectorAll('button'), function(b){ b.disabled = d; }); }
   function bas(anahtar){
-    var olay = OLAY[anahtar] || anahtar;
-    [].forEach.call(kutu.querySelectorAll('button'), function(b){ b.disabled = true; });
-    sonuc.textContent = 'Kaydediliyor…';
+    var olay = OLAY[anahtar] || anahtar, notu = not.value.trim();
+    if (olay === 'kapat' && notu.length < 3) { sonuc.textContent = '"Diğer" için yukarıya kısa bir not yaz: neden kapatıyorsun?'; not.focus(); return; }
+    hepsi(true); sonuc.textContent = 'Kaydediliyor…';
     var ek = kanal.value ? {kanal:kanal.value} : null;
     if (olay === 'randevu') { var t = prompt('Randevu tarihi (GG.AA)?', ''); if (t) { var m = /(\d{1,2})[.\/](\d{1,2})/.exec(t); if (m) { ek = ek || {}; ek.tarih = new Date().getFullYear() + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2); } } }
-    var notu = not.value.trim();
     if (anahtar === 'pes_etti') notu = 'İlan kalktı: satamadı, ara verdi. ' + notu;
+    if (olay === 'kapat') notu = 'Diğer: ' + notu;
     isHareket(x, olay, notu, ek).then(function(r){
-      if (!r.ok) { sonuc.textContent = r.neden || 'Kaydedilemedi'; [].forEach.call(kutu.querySelectorAll('button'), function(b){ b.disabled = false; }); return; }
-      if (uyeMi() && LIDERE_BILDIRIM[olay]) bildir('Özkan', anahtar === 'pes_etti' ? 'İlan kalkmış, satamamış: sıcak aday' : LIDERE_BILDIRIM[olay], AD + ': ' + isBaslik(x) + (notu ? ' · "' + notu.slice(0, 120) + '"' : ''), 'https://gunozkan.github.io/reos/#ekip');
+      if (!r.ok) { sonuc.textContent = r.neden || 'Kaydedilemedi'; hepsi(false); return; }
+      if (uyeMi() && LIDERE_BILDIRIM[olay]) bildir('Özkan', anahtar === 'pes_etti' ? 'İlan kalkmış, satamamış: sıcak aday' : LIDERE_BILDIRIM[olay], AD + ': ' + isBaslik(x) + (notu ? ' · "' + notu.slice(0, 120) + '"' : ''), 'https://gunozkan.github.io/reos/#isler?is=' + x.id);
       if (olay === 'ozet' && r.metin) { ozetGoster(kutu, r); return; }
       sonuc.replaceChildren(nereyeGitti(x, r, yenile, 'Kaydedildi: ' + (r.kart ? r.kart.durum_ad : r.durum) + (r.sonraki ? ' · sıradaki: ' + r.sonraki.ad : '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '')));
-    }).catch(function(e){ sonuc.textContent = e.message; [].forEach.call(kutu.querySelectorAll('button'), function(b){ b.disabled = false; }); });
+    }).catch(function(e){ sonuc.textContent = e.message; hepsi(false); });
   }
   function oner(){
     var o = sonucOner(not.value);
     Object.keys(dugme).forEach(function(k){ dugme[k].classList.toggle('oneri', k === o); });
-    var s = o && secenek.filter(function(z){ return z[0] === o; })[0];
-    oneriSat.textContent = s ? 'Önerilen sonuç: ' + s[1] + ' (doğruysa ona bas)' : '';
+    var s = o && dugme[o];
+    oneriSat.textContent = s ? 'Önerilen sonuç: ' + s.getAttribute('data-ad') + ' (doğruysa ona bas)' : '';
   }
   not.addEventListener('input', oner);
-  var butonlar = secenek.map(function(s){ var b = h('button', {cls:s[2] || '', text:s[1]}); b.addEventListener('click', function(){ bas(s[0]); }); dugme[s[0]] = b; return b; });
-  kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:8px'}, [
+  function grup(baslik, aciklama, liste){
+    var bs = liste.map(function(z){
+      var b = h('button', {type:'button', cls:'no-btn', 'data-ad':z[1]}, [h('span', {text:z[1]}), z[2] ? h('span', {cls:'ozk', text:' → Özkan'}) : null,
+        NO_ACIKLAMA[z[0]] ? h('span', {cls:'m no-acik', text:NO_ACIKLAMA[z[0]]}) : null].filter(Boolean));
+      b.addEventListener('click', function(){ bas(z[0]); }); dugme[z[0]] = b; return b; });
+    return h('div', {cls:'no-grup'}, [h('div', {cls:'no-baslik', text:baslik}), aciklama ? h('div', {cls:'m', text:aciklama}) : null, h('div', {cls:'no-btns'}, bs)].filter(Boolean));
+  }
+  kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:10px'}, [
     h('div', {cls:'t', text:'Ne oldu?'}), not, kanal, oneriSat,
-    h('div', {cls:'acts'}, butonlar),
-    h('button', {text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }}), sonuc]));
+    grup('MS cevap verdi', null, cevap),
+    grup('Ulaşamadım', 'Sıradaki deneme kurala göre ayarlanır.', ulas),
+    grup('Kapat (iş biter)', 'Biten sekmesine geçer; gerekirse oradan "Geri aç".', kapat),
+    h('button', {type:'button', text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }}), sonuc]));
   if (x.sahip_dedi && x.durum === 'cevap') { not.value = x.sahip_dedi; oner(); }
 }
-var BIRAK = [['birak_fiyat','Fiyat olmaz','Kapanır. Fiyat %10 ya da daha fazla düşerse bir kez geri gelir.'],
-  ['birak_kendi','Kendisi satacak (emlakçı istemiyor, sözleşmeye yanaşmıyor)','Kapanır. 60 gün sonra ilan hâlâ yayındaysa ya da fiyat %10 düşerse bir kez geri gelir.'],
-  ['birak_ters','MS ters / konuşulmaz','Kalıcı kapanır. Aynı telefon ya da aynı ev bir daha listeye girmez.'],
-  ['birak_uygun','Bize uygun değil (bölge, tip, kalite)','Kalıcı kapanır. Aynı ev bir daha listeye girmez.'],
-  ['kalkti','İlan kalktı','Kapanır. Aynı ev yeniden yayına çıkarsa yeni iş olarak gelir.']];
-function birakSec(x, kutu, yenile){
-  /* 01.12 Özkan: bizim vazgeçtiğimiz iş bir daha karşımıza çıkmasın */
-  var not = h('textarea', {placeholder:'Kısa not (isteğe bağlı): ne oldu, neden bırakıyoruz?', style:'min-height:44px'});
-  var sonuc = h('div', {cls:'m'});
-  var butonlar = BIRAK.map(function(b){
-    var d = h('button', {style:'display:grid;text-align:left;gap:2px;width:100%'}, [h('b', {text:b[1]}), h('span', {cls:'m', text:b[2]})]);
-    d.addEventListener('click', function(){
-      [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = true; });
-      sonuc.textContent = 'Kaydediliyor…';
-      isHareket(x, b[0], not.value.trim()).then(function(r){
-        if (!r.ok) { sonuc.textContent = r.neden || 'Kaydedilemedi'; [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = false; }); return; }
-        sonuc.textContent = 'Bırakıldı: ' + b[1] + '. Bu iş listeden çıktı.'; setTimeout(yenile, 900);
-      }).catch(function(e){ sonuc.textContent = e.message; [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = false; }); });
-    });
-    return d;
-  });
-  /* 02.12 Özkan: önce el değiştirme seçeneği: Özkan ekipten birine verir, ekip Özkan'a geri verir */
-  var verAcs = [];
-  if (!uyeMi()) EKIP.filter(function(e){ return !(e.ad === 'Özkan' && x.sahip === 'Özkan'); }).forEach(function(e){
-    var b = h('button', {text:e.ad === 'Özkan' ? 'Bana al' : yonelme(e.ad) + (e.ad === x.sahip ? ' yeniden ver' : ' ver')});
-    b.addEventListener('click', function(){ [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
-      rpc('reos_ata', {p_id:x.id, p_kime:e.ad}).then(function(r){ if (!r || !r.ok) { sonuc.textContent = (r && r.neden) || 'Verilemedi'; [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = false; }); return; }
-        sonuc.textContent = e.ad === 'Özkan' ? '✓ İş sende.' : '✓ ' + yonelme(e.ad) + (r.yeniden ? ' yeniden verildi: bugün baştan başlar.' : ' verildi.'); setTimeout(yenile, 900); }).catch(function(er){ sonuc.textContent = er.message; }); });
-    verAcs.push(b); });
-  else if (x.durum !== 'liderde') { var gb = h('button', {text:'Özkan\'a geri ver'});
-    gb.addEventListener('click', function(){ [].forEach.call(kutu.querySelectorAll('button'), function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
-      isHareket(x, 'devret', not.value.trim() || 'Bende yürümedi, Özkan\'a geri verdim').then(function(r){ sonuc.textContent = r.ok ? '✓ Özkan\'a geri verildi.' : (r.neden || 'Verilemedi'); setTimeout(yenile, 900); }); });
-    verAcs.push(gb); }
-  kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:8px'}, [
-    verAcs.length ? h('div', {cls:'t', text:'Bırakma, başkasına ver'}) : null, verAcs.length ? h('div', {cls:'acts'}, verAcs) : null,
-    h('div', {cls:'t', text:'Bu işi bırak: neden?'}), not, h('div', {style:'display:grid;gap:6px'}, butonlar),
-    h('button', {text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }}), sonuc]));
+function digerVer(x, kutu, yenile){
+  /* 04.12: "Bırak" kalktı; el değiştirme Diğer işlemler'de. Ekip: Özkan'a geri ver */
+  if (!uyeMi() || x.durum === 'liderde' || x.durum === 'kapandi') return null;
+  var gb = h('button', {type:'button', text:'Özkan\'a geri ver'});
+  gb.addEventListener('click', function(){ gb.disabled = true;
+    isHareket(x, 'devret', 'Bende yürümedi, Özkan\'a geri verdim').then(function(r){ kutu.replaceChildren(h('div', {cls:'msg', text:r.ok ? '✓ Özkan\'a geri verildi.' : (r.neden || 'Verilemedi')})); if (r.ok) setTimeout(yenile, 1200); else gb.disabled = false; }); });
+  return gb;
 }
 function telYaz(p){ var d = digits(p); return d ? '0' + d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6,8) + ' ' + d.slice(8) : ''; }
 function kalktiMesaj(x){ return kimim().giris + ilanYer(x) + ' ilanınızı yayında göremedim. Sattınız mı, yoksa bir süre ara mı verdiniz? Ara verdiyseniz uygun bir zamanda kısaca görüşebiliriz.'; }
@@ -1491,19 +1480,6 @@ function aciliyet(x){
   return ['u-gri', null];
 }
 function isNoChip(id){ var m = /^H0*(\d+)$/.exec(String(id || '')); return m ? chip('İş ' + m[1], 'isno') : null; }
-function kalkmisBtn(x, kutu, yenile){
-  /* 04.12: Fizbot bir gün geriden gelir; ilan sahibinden'de kalkmışsa ekip tek dokunuşla kapatır */
-  var b = h('button', {type:'button', text:'İlan kalkmış'}), onay = false;
-  b.addEventListener('click', function(){
-    if (!onay) { onay = true; b.textContent = 'Sahibinden\'de kalktığını gördün mü? Evet, kapat'; b.classList.add('birak'); return; }
-    b.disabled = true; b.textContent = 'Kapatılıyor…';
-    rpc('reos_ilan_kalkmis', {p_id:x.id}).then(function(r){
-      if (!r || !r.ok) { b.disabled = false; b.textContent = (r && r.neden) || 'Kapatılamadı'; return; }
-      kutu.replaceChildren(h('div', {cls:'msg', text:'✓ İlan kalktı olarak kapandı. Biten sekmesinde; ilan yeniden yayına girerse iş kendiliğinden geri gelir.'})); setTimeout(yenile, 1500);
-    }).catch(function(e){ b.disabled = false; b.textContent = e.message; });
-  });
-  return b;
-}
 function isKart(x, yenile, fiyatYer){
   var kod = (x.sonraki || {}).kod, kutu = h('div'), lider = !uyeMi(), ac = aciliyet(x);
   var baslik = [mah(x.mahalle), siteAdi(x), x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ') || ('Kayıt ' + x.id);
@@ -1571,7 +1547,6 @@ function isKart(x, yenile, fiyatYer){
   var noBtn = h('button', {text:'Ne oldu?', cls:kod === 'isaretle' ? 'pri' : ''}); noBtn.addEventListener('click', function(){ neOldu(x, kutu, yenile); });
   var sorKime = uyeMi() ? 'Özkan' : (x.sahip && x.sahip !== AD ? x.sahip : '');
   var sorBtn = sorKime ? h('button', {text:uyeMi() ? 'Özkan\'a sor' : yonelme(sorKime) + ' yaz', onclick:function(){ mesajYaz(sorKime, isBaslik(x) + ': ', x.id); }}) : null;
-  var birakBtn = h('button', {cls:'birak', text:'Bırak'}); birakBtn.addEventListener('click', function(){ birakSec(x, kutu, yenile); });
   var geriBtn = null;
   if (x.durum === 'kapandi' && lider) { geriBtn = h('button', {text:'Geri aç'}); geriBtn.addEventListener('click', function(){ geriBtn.disabled = true; isHareket(x, 'tekrar', 'Özkan geri açtı').then(function(){ yenile(); }).catch(function(e){ geriBtn.disabled = false; geriBtn.textContent = e.message; }); }); }
   /* 02.12 Özkan: "Sahibi:" kelimesi yok, ekipteki kişinin adı; ekipteki iş Özkan'ı bekliyorsa tek etiket "Özkan bekleniyor" */
@@ -1582,10 +1557,9 @@ function isKart(x, yenile, fiyatYer){
     x.takip && x.durum !== 'kapandi' ? chip('takip ' + fmtDate(x.takip) + (x.gecikme > 0 ? ' (' + x.gecikme + ' gün gecikti)' : (x.gecikme === 0 ? ' (bugün)' : (x.gecikme === -1 ? ' (yarın)' : ''))), gec ? 'bad' : (x.gecikme === 0 ? 'warn' : null)) : null];
   var msDedi = x.sahip_dedi ? String(x.sahip_dedi).replace(/^Sahip\s*/, '') : '';
   var meta = [x.gun != null ? x.gun + ' gündür yayında' : '', (x.baski ? String(x.baski).replace(/(\d),(?=\d{3})/g, '$1.') : '') || (bilgi.eski_fiyat ? 'fiyatı ' + tl(x.ilk_fiyat) + '\'den indi' : '')].filter(Boolean).join(' · ');
-  var digerAcs = [x.durum !== 'kapandi' ? birakBtn : null, sorBtn, lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
+  var digerAcs = [digerVer(x, kutu, yenile), sorBtn, lider && x.no ? h('button', {text:'Değerle', onclick:function(){ goIlan(x.no); }}) : null,
     lider ? ataSec(x.id, x.sahip, x.no, baslik, kutu, yenile) : null,
-    x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null,
-    x.durum !== 'kapandi' && x.yayinda !== false ? kalkmisBtn(x, kutu, yenile) : null].filter(Boolean);
+    x.durum === 'kapandi' || x.durum === 'beklemede' ? h('button', {text:'Yeniden aç', onclick:function(e){ e.target.disabled = true; isHareket(x, 'tekrar', '').then(yenile); }}) : null].filter(Boolean);
   var kids = [
     h('div', {cls:'row'}, ust),
     h('div', {cls:'t', text:baslik}),
@@ -2004,6 +1978,9 @@ function route(){
   var def = uyeMi() ? 'isler' : 'ekip';
   document.getElementById('menu').hidden = true;
   var k = (location.hash || '#' + def).slice(1);
+  /* 04.12: bildirimden gelen bağlantı #isler?is=H0083 → doğrudan o iş */
+  var isq = /^(isler|ekip)\?is=(H\d{3,5})$/.exec(k);
+  if (isq) { isFiltre = {sekme:'bugun', kim:uyeMi() ? AD : 'hepsi', ara:isq[2], tumu:true}; IS_SCROLL_GERI = false; history.replaceState(null, '', '#isler'); k = 'isler'; }
   if (!R[k] || (uyeMi() && ['pano','isler','sevilay','takip','kilavuz','ilanbul','mesaj','hafta'].indexOf(k) < 0)) k = def;
   var mb = document.getElementById('menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false');
   if (k !== 'mesaj') mesajRozet();
