@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04j
+- Kart daha da sade: başlık satırında "İlanı aç" ve ilan no küçük düğme; altında düz satır "MS: ad · telefon" (kutu yok). Fiyat satırında yalnız ilan fiyatı · önerilen; Fizbot ve Dayanak "Ayrıntı ▾" açılınca görünür. WhatsApp düğmesi her zaman yeni sekmede açılır (REOS sayfası yerinde kalır). Sürüm kontrolü 2 dk'da bir, eski sayfa gelirse 1 dk sonra yeniden dener (04i). Test 114/114.
+
 ## 04.12.2026 · s2026.12.04h
 - Sade kart: üstte iş no, başlık, ilan/no, MS, fiyat, MS dedi, Sıradaki, (mesajlar), ana düğmeler + Ne oldu?. Gerisi (gün/baskı, telefon gizli notu, alıcı kutusu, hazır mesaj, telefon ekle, Diğer işlemler, Tarihçe ve öneri) "Ayrıntı ▾" içinde, kapalı başlar. Alıcı varsa üstte yeşil "Alıcı var: N". Test 112/112.
 

@@ -84,6 +84,10 @@ main{grid-template-columns:minmax(0,1fr)}
 .ayrinti>summary.ayr-ozet::-webkit-details-marker{display:none}
 .ayrinti>summary.ayr-ozet::after{content:' ▾'}
 .ayrinti[open]>summary.ayr-ozet::after{content:' ▴'}
+.card.is .bas-satir{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.card.is .bas-satir .btn,.card.is .bas-satir .no{padding:4px 10px;font-size:13px;min-height:0}
+.card.is .kisi{background:none;padding:0;gap:4px}
+.card.is:not(.ayr-acik) .fiyat-ek{display:none}
 .card.is.u-kapali{border-left-color:#9aa6bb;background:color-mix(in srgb,var(--muted) 10%,var(--panel))}
 .uyari{font-weight:700;font-size:14px;padding:6px 10px;border-radius:8px}
 .uyari.kirmizi{background:#c8102e;color:#fff}.uyari.turuncu{background:#e8710a;color:#fff}.uyari.yesil{background:#0f7a4a;color:#fff}
@@ -271,8 +275,8 @@ function fiyatSatiri(f, sl){
   sl.replaceChildren.apply(sl, [
     h('div', {cls:'price', style:'font-size:14px'}, ustSatir),
     verilemedi ? h('div', {cls:'uyari turuncu', style:'margin-top:4px', text:verilemedi}) : null,
-    (f.fizbot && !verilemedi && satisGorur()) ? h('div', {cls:'m', text:'Fizbot: ' + tl(f.fizbot)}) : null,
-    dayanak,
+    (f.fizbot && !verilemedi && satisGorur()) ? h('div', {cls:'m fiyat-ek', text:'Fizbot: ' + tl(f.fizbot)}) : null,
+    dayanak ? h('div', {cls:'fiyat-ek'}, [dayanak]) : null,
     ek.length ? h('div', {cls:'m', style:'color:var(--warn)', text:'Eksik bilgi: ' + eksikMetin(ek)}) : null].filter(Boolean));
 }
 function bazParca(baz){
@@ -399,7 +403,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04i';
+var SURUM = '2026.12.04j';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1554,7 +1558,7 @@ function isKart(x, yenile, fiyatYer){
     ilkNot = h('div', {cls:'m', text:(saat >= 10 && saat < 19 ? '' : 'Arama saati 10:00–19:00. ') + 'İstersen ara, istersen mesajla başla. Mesaja cevap gelmezse sıradaki adım ARA olur.'}); }
   else if (kod === 'ara' || kod === 'lider_ara') { ana.push(araBtn());
     if (x.tel) { var wb = h('button', {text:'WhatsApp'}); wb.addEventListener('click', function(){
-      if (x.mesaj_serbest) { location.href = waLink(x.tel); return; }
+      if (x.mesaj_serbest) { window.open(waLink(x.tel), '_blank', 'noopener'); return; }
       kutu.replaceChildren(h('div', {cls:'kural'}, [h('b', {text:'Kural: cevapsız mesajdan sonra sıradaki adım ARA.'}),
         h('div', {text:'Son mesaja cevap gelmedi; arka arkaya iki WhatsApp gitmez. Şimdi ARA. Açmazsa "Ne oldu? → Ulaşamadım" de, sistem son mesaj hakkını açar. Bir işte en fazla 2 arama + 2 mesaj.'}),
         h('div', {text:'Neden? Mesaja dönmeyen kişiyi ikinci mesaj ikna etmez; telefonda 1 dakikalık konuşma çok daha çok yetki getiriyor.'}),
@@ -1631,10 +1635,9 @@ function isKart(x, yenile, fiyatYer){
   if (aliciChip) ust.push(aliciChip);
   var kids = [
     h('div', {cls:'row'}, ust),
-    h('div', {cls:'t', text:baslik}),
-    h('div', {cls:'acts'}, [x.yayinda === false ? chip('YAYINDA DEĞİL', 'pasif') : link(x.url), noKopya(x.no)]),
-    ac[1] ? h('div', {cls:'uyari ' + ac[1][0], text:ac[1][1]}) : null,
+    h('div', {cls:'bas-satir'}, [h('span', {cls:'t', text:baslik}), x.yayinda === false ? chip('YAYINDA DEĞİL', 'pasif') : link(x.url), noKopya(x.no)]),
     kisiSatir,
+    ac[1] ? h('div', {cls:'uyari ' + ac[1][0], text:ac[1][1]}) : null,
     fiyatYer || h('div', {cls:'price', style:'font-size:14px', text:x.fiyat ? tl(x.fiyat) : ''}),
     msDedi ? h('div', {cls:'m', text:'MS dedi' + (/^\(/.test(msDedi) ? ' ' : ': ') + msYaz(msDedi)}) : null,
     x.kapanis ? h('div', {cls:'m', text:'Kapanış: ' + x.kapanis}) : null,
@@ -1642,7 +1645,7 @@ function isKart(x, yenile, fiyatYer){
     msjYer,
     ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn]).filter(Boolean)) : null,
     kutu,
-    ayrinti.length ? h('details', {cls:'ayrinti'}, [h('summary', {cls:'ayr-ozet', text:'Ayrıntı'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, ayrinti)]) : null];
+    ayrinti.length ? h('details', {cls:'ayrinti', ontoggle:function(e){ var k = e.target.closest('.card.is'); if (k) k.classList.toggle('ayr-acik', e.target.open); }}, [h('summary', {cls:'ayr-ozet', text:'Ayrıntı'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, ayrinti)]) : null];
   var c = h('div', {cls:'card is ' + ac[0] + (x.yayinda === false ? ' pasif' : ''), 'data-id':x.id}, kids.filter(Boolean));
   /* 04.12 Sevilay: başka ekrana gidip dönünce son dokunduğu karta dönsün */
   c.addEventListener('click', function(){ try { sessionStorage.setItem('isSonKart', x.id); } catch(e) {} }, true);
