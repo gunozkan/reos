@@ -399,18 +399,21 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04h';
+var SURUM = '2026.12.04i';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
-    if (v && v !== SURUM && sessionStorage.getItem('yenilendi') !== v) {
-      try { sessionStorage.setItem('yenilendi', v); } catch(e) {}
+    /* 04.12: yenilenen sayfa hâlâ eskiyse (yayın birkaç dakika gecikebilir) 1 dakika sonra yeniden dene */
+    var son = {}; try { son = JSON.parse(sessionStorage.getItem('yenilendi2') || '{}'); } catch(e) {}
+    if (v && v !== SURUM && (son.v !== v || Date.now() - (son.t || 0) > 60000)) {
+      try { sessionStorage.setItem('yenilendi2', JSON.stringify({v:v, t:Date.now()})); } catch(e) {}
       location.replace(location.pathname + '?v=' + encodeURIComponent(v) + location.hash);
     }
   }).catch(function(){});
 }
 surumKontrol();
 document.addEventListener('visibilitychange', function(){ if (!document.hidden) surumKontrol(); });
+setInterval(surumKontrol, 120000);
 var SB_KEY = 'sb_publishable_cSQ9zpZCP1C7OJFTeIydrQ_PZcXJBGo';
 /* 01.12 B6 "Kişinin gözüyle bak": Özkan bir ekip üyesini seçince her veri isteğine x-gozuyle başlığı eklenir; sunucu yalnız Özkan'ın hesabı için kabul eder. */
 var GOZUYLE = ''; try { GOZUYLE = sessionStorage.getItem('gozuyle') || ''; } catch(e) {}
