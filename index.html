@@ -403,7 +403,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04k';
+var SURUM = '2026.12.04l';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1220,7 +1220,7 @@ function ataSec(id, sahip, no, baslik, slot, onDone){
       var box = h('div', {cls:'row'}, [h('span', {cls:'m', text:'✓ ' + yonelme(kime) + (r.yeniden ? ' yeniden verildi: bugünkü listesine döndü.' : ' verildi.')}),
         kime !== 'Özkan' ? h('a', {cls:'btn pri', href:'https://wa.me/?text=' + encodeURIComponent(metin), target:'_blank', rel:'noopener', text:'WhatsApp\'tan haber ver'}) : null]);
       if (slot) slot.replaceChildren(box); else sel.replaceWith(box);
-      bildir(kime, r.yeniden ? 'İş sana geri döndü: ' + isNoMetin(id) : 'Sana yeni iş verildi: ' + isNoMetin(id), (baslik || '') + (no ? ' · ilan ' + no : '') + ' · ' + (AD || 'Özkan') + ' verdi', 'https://gunozkan.github.io/reos/#isler?is=' + id);
+      atamaHaber(kime, id, (baslik || '') + (no ? ' (ilan ' + no + ')' : ''), r.yeniden ? 'İş sana geri döndü. ' + AD + ' verdi.' : 'Sana yeni iş verildi. ' + AD + ' verdi.');
       if (onDone) onDone(r);
     }).catch(function(e){ sel.disabled = false; alert(e.message); }); });
   return sel;
@@ -1441,7 +1441,7 @@ function neOldu(x, kutu, yenile){
     if (olay === 'kapat') notu = 'Diğer: ' + notu;
     isHareket(x, olay, notu, ek).then(function(r){
       if (!r.ok) { sonuc.textContent = r.neden || 'Kaydedilemedi'; hepsi(false); return; }
-      if (uyeMi() && LIDERE_BILDIRIM[olay]) bildir('Özkan', anahtar === 'pes_etti' ? 'İlan kalkmış, satamamış: sıcak aday' : LIDERE_BILDIRIM[olay], AD + ': ' + isBaslik(x) + (notu ? ' · "' + notu.slice(0, 120) + '"' : ''), 'https://gunozkan.github.io/reos/#isler?is=' + x.id);
+      if (uyeMi() && LIDERE_BILDIRIM[olay]) atamaHaber('Özkan', x.id, isBaslik(x), (anahtar === 'pes_etti' ? 'İlan kalkmış, satamamış: sıcak aday' : LIDERE_BILDIRIM[olay]) + '. ' + AD + (notu ? ': "' + notu.slice(0, 120) + '"' : ''));
       if (olay === 'ozet' && r.metin) { ozetGoster(kutu, r); return; }
       sonuc.replaceChildren(nereyeGitti(x, r, yenile, 'Kaydedildi: ' + (r.kart ? r.kart.durum_ad : r.durum) + (r.sonraki ? ' · sıradaki: ' + r.sonraki.ad : '') + (r.takip ? ' (' + fmtDate(r.takip) + ')' : '')));
     }).catch(function(e){ sonuc.textContent = e.message; hepsi(false); });
@@ -1456,9 +1456,13 @@ function neOldu(x, kutu, yenile){
   not.addEventListener('input', oner);
   var gruplar = [];
   function grup(baslik, aciklama, liste){
+    var kapatGrubu = /^Kapat/.test(baslik);
     var bs = liste.map(function(z){
       var b = h('button', {type:'button', cls:'no-btn', 'data-ad':z[1], title:NO_ACIKLAMA[z[0]] || ''}, [h('span', {text:z[1]}), z[2] ? h('span', {cls:'ozk', text:' → Özkan'}) : null].filter(Boolean));
-      b.addEventListener('click', function(){ bas(z[0]); }); dugme[z[0]] = b; return b; });
+      var onayli = z[2] || kapatGrubu, ilk = true;
+      b.addEventListener('click', function(){
+        if (onayli && ilk) { ilk = false; b.replaceChildren(h('span', {text:'Emin misin? ' + z[1] + (z[2] ? ' → Özkan' : ' → iş kapanır') + '. Evet'})); b.classList.add('birak'); return; }
+        bas(z[0]); }); dugme[z[0]] = b; return b; });
     var d = h('details', {cls:'no-grup'}, [h('summary', {text:baslik}), h('div', {cls:'no-btns'}, bs)]);
     /* akordeon: biri açılınca diğerleri kapanır */
     d.addEventListener('toggle', function(){ if (d.open) gruplar.forEach(function(g){ if (g !== d) g.open = false; }); });
@@ -1480,7 +1484,7 @@ function digerVer(x, kutu, yenile){
   gb.addEventListener('click', function(){
     if (!onay) { onay = true; gb.textContent = 'Emin misin? İş Özkan\'a geçer. Evet, ver'; gb.classList.add('birak'); return; }
     gb.disabled = true;
-    isHareket(x, 'devret', 'Bende yürümedi, Özkan\'a geri verdim').then(function(r){ kutu.replaceChildren(h('div', {cls:'msg', text:r.ok ? '✓ Özkan\'a geri verildi.' : (r.neden || 'Verilemedi')})); if (r.ok) setTimeout(yenile, 1200); else gb.disabled = false; }); });
+    isHareket(x, 'devret', 'Bende yürümedi, Özkan\'a geri verdim').then(function(r){ if (r.ok) atamaHaber('Özkan', x.id, isBaslik(x), AD + ' işi sana geri verdi. Kontrol et.'); kutu.replaceChildren(h('div', {cls:'msg', text:r.ok ? '✓ Özkan\'a geri verildi.' : (r.neden || 'Verilemedi')})); if (r.ok) setTimeout(yenile, 1200); else gb.disabled = false; }); });
   return gb;
 }
 function telYaz(p){ var d = digits(p); return d ? '0' + d.slice(0,3) + ' ' + d.slice(3,6) + ' ' + d.slice(6,8) + ' ' + d.slice(8) : ''; }
@@ -1542,6 +1546,12 @@ function mesajSayiYukle(ids){
       b.addEventListener('click', function(){ isMesajPanel(MSJ_KART[id], yer, null, false); });
       yer.replaceChildren(h('div', {cls:'acts'}, [b])); });
   }).catch(function(){});
+}
+/* 04.12 Özkan: elle atamada karşı taraf haberdar olsun (zil + telefon); otomatik atamalarda değil */
+function atamaHaber(kime, id, baslik, metin){
+  if (!kime || kime === AD) return;
+  rpc('reos_mesaj_gonder', {p:{kime:kime, tur:'mesaj', metin:isNoMetin(id) + ' · ' + (baslik || '') + ': ' + metin, is_id:id}}).catch(function(){});
+  bildir(kime, metin.split('.')[0] + ' · ' + isNoMetin(id), baslik || '', 'https://gunozkan.github.io/reos/#isler?is=' + id);
 }
 function isNoChip(id){ var m = /^H0*(\d+)$/.exec(String(id || '')); return m ? chip('İş ' + m[1], 'isno') : null; }
 function isKart(x, yenile, fiyatYer){
@@ -2017,6 +2027,7 @@ function ilanAtaKutusu(r){
       dugmeler.forEach(function(z){ z.disabled = true; }); sonuc.textContent = 'Veriliyor…';
       rpc('reos_ilan_ata', {p_fid:r.fid, p_kime:e.ad}).then(function(x){
         if (!x || !x.ok) { sonuc.textContent = (x && x.neden) || 'Verilemedi'; dugmeler.forEach(function(z){ z.disabled = false; }); return; }
+        if (!bana) atamaHaber(e.ad, x.id, r.baslik || [mah(r.mahalle), r.site, r.oda].filter(Boolean).join(' '), 'Sana yeni iş verildi. ' + AD + ' verdi.');
         kutu.replaceChildren(h('div', {cls:'uyari yesil', text:'✓ ' + (bana ? 'İş sende' : 'İş ' + yonelme(e.ad) + ' verildi') + ' (' + x.id + '). Bugünkü listede.'}),
           h('div', {cls:'acts'}, [h('button', {cls:'pri', text:'İşe git', onclick:function(){ isFiltre = {sekme:'bugun', kim:ROL === 'ozkan' ? 'hepsi' : AD, ara:x.id}; location.hash = '#isler'; }})]));
       }).catch(function(er){ sonuc.textContent = er.message; dugmeler.forEach(function(z){ z.disabled = false; }); });

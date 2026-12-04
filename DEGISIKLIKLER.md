@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 04.12.2026 · s2026.12.04l
+- Ne oldu?: "→ Özkan" ve Kapat seçenekleri iki dokunuş ("Emin misin? … Evet").
+- Elle atama haberi (atamaHaber): Özkan işi verince / yeniden verince, İlan bul'dan verince, ekip "Özkan'a geri ver" deyince ve Ne oldu → Özkan seçilince karşı tarafa iş no'lu uygulama içi mesaj (zil + kartta Mesajlar) ve telefon bildirimi (dokununca o kart). Otomatik dağıtımda yok. Test 117/117.
+
 ## 04.12.2026 · s2026.12.04k
 - İşi ver: listede herkes var; işin sahibine "… yeniden ver (iş ona döner)" (Özkan'a geçmiş iş, sahibinin bugünkü listesine döner). Bildirimde iş no, dokununca o kart.
 - Ekip: "Özkan'a geri ver" önce onay ister ("Emin misin? … Evet, ver"). Test 116/116.
