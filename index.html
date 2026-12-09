@@ -403,7 +403,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.09a';
+var SURUM = '2026.12.09b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1562,6 +1562,33 @@ function atamaHaber(kime, id, baslik, metin){
   rpc('reos_mesaj_gonder', {p:{kime:kime, tur:'mesaj', metin:isNoMetin(id) + ' · ' + (baslik || '') + ': ' + metin, is_id:id}}).catch(function(){});
   bildir(kime, metin.split('.')[0] + ' · ' + isNoMetin(id), baslik || '', 'https://gunozkan.github.io/reos/#isler?is=' + id);
 }
+/* 09.12 Özkan: "Claude'a sor" — MS'nin mesajına bizim çalışma kurallarımızla cevap taslağı (Claude uygulamasında açılır) */
+var CLAUDE_KURAL = [
+  'Sen Özkan Gün\'ün (RE/MAX DEHA, Ataşehir/Ümraniye, kurumsal gayrimenkul danışmanı) ekibinden ' , ' adına mülk sahibine (MS) yazılacak WhatsApp cevabını hazırlıyorsun.',
+  'ÇALIŞMA ŞEKLİMİZ: Yetkisiz çalışmıyoruz; "müşteriniz varsa getirin" usulü hizmet vermiyoruz. Bize güvenen ve işi bize teslim eden (yetki veren) mülk sahipleriyle sonuca gidiyoruz; kiracı/alıcı adaylarımıza önce bizi yetkilendiren yerleri sunuyoruz.',
+  'Kiralamada mülk sahibinden hizmet bedeli almıyoruz. Kiracı adayının Findeks kredi risk raporunu alıyor, gerekirse kefil istiyoruz; araya tampon oluyor, filtremizden geçen adayı sunuyoruz, son karar mülk sahibinin. Profesyonel fotoğraf/görsel hazırlıyoruz, yer gösterimlerini biz yürütüyoruz. Bölgede neyin kaça gerçekleştiğini (RE/MAX gerçekleşen işlemler) biliyoruz.',
+  'PİYASA (kiralık): En iyi kiralama sezonu Ağustos–Eylül; şu an sezon dışı. Kiralık ilan çok, kiracı adayı az; birçok yer bir yıl önceki fiyatlarla kiralanıyor. Satılıkta da alıcı az, doğru fiyat ve tek elden yönetim belirleyici.',
+  'HEDEF: İletişimi koparmadan MS\'yi yetki vermeye ya da Özkan Bey\'le kısa bir telefon/yüz yüze görüşmeye çekmek. MS\'nin asıl çekincesini (komisyonun fiyata eklenmesi, kontrolü kaybetme, kötü emlakçı tecrübesi, "çok emlakçı = hızlı" inancı) nazikçe soran bir soru sor. Fiyatı yazıyla tartışma; fiyat ve emsal konuşmasını Özkan Bey\'in telefonuna bırak.',
+  'ÜSLUP: "Merhaba [Ad] Bey/Hanım", "siz", saygılı, sakin, kısa (3–6 cümle), emoji ve ünlem yok, baskı yok, rakam 13.700.000 TL biçiminde. Veride olmayan rakam uydurma.',
+  'İSTENEN: 1) MS\'nin mesajını 2 cümleyle yorumla (ne istiyor, çekincesi ne olabilir). 2) Göndermeye hazır bir WhatsApp cevabı yaz. 3) MS reddederse kapıyı açık bırakan kısa bir kapanış mesajı yaz.'];
+function claudeSor(x, kutu, fiyatYer){
+  var ta = h('textarea', {placeholder:'MS ne yazdı? WhatsApp\'tan mesajlarını kopyala, buraya yapıştır.', style:'min-height:90px'});
+  var git = h('button', {cls:'pri', type:'button', text:'Claude\'da aç'});
+  var sonuc = h('div', {cls:'m', role:'status'});
+  git.addEventListener('click', function(){
+    var fiyatMetin = fiyatYer && fiyatYer.querySelector('.price') ? fiyatYer.querySelector('.price').textContent : (x.fiyat ? tl(x.fiyat) : '');
+    var ilan = [isNoMetin(x.id), x.tur || '', [mah(x.mahalle), x.site, x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · '), fiyatMetin, x.gun ? x.gun + ' gündür yayında' : '', x.url || ''].filter(Boolean).join('\n');
+    var gecmis = [x.sahip_dedi ? 'Daha önce MS dedi: ' + x.sahip_dedi : '', x.son_ozet ? 'Son durum: ' + x.son_ozet : ''].filter(Boolean).join('\n');
+    var metin = CLAUDE_KURAL[0] + (AD || 'ekip') + CLAUDE_KURAL[1] + '\n\n' + CLAUDE_KURAL.slice(2).join('\n\n') +
+      '\n\nİLAN:\n' + ilan + (gecmis ? '\n\n' + gecmis : '') + '\n\nMS\'NİN SON MESAJ(LAR)I:\n' + (ta.value.trim() || '(yapıştırılmadı)');
+    kopyala(metin, git);
+    window.open('https://claude.ai/new?q=' + encodeURIComponent(metin.slice(0, 6000)), '_blank', 'noopener');
+    sonuc.textContent = 'Claude açıldı ve soru hazır. Açılmazsa Claude\'da yeni sohbete yapıştır (panoya kopyalandı). Taslağı okuyup kendi WhatsApp\'ından gönder; sonra burada "Ne oldu?"yu işaretle.';
+  });
+  kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:8px'}, [h('div', {cls:'t', text:'Claude\'a sor: MS\'ye ne yazayım?'}), ta,
+    h('div', {cls:'acts'}, [git, h('button', {type:'button', text:'Vazgeç', onclick:function(){ kutu.replaceChildren(); }})]), sonuc]));
+  ta.focus();
+}
 function isNoChip(id){ var m = /^H0*(\d+)$/.exec(String(id || '')); return m ? chip('İş ' + m[1], 'isno') : null; }
 function isKart(x, yenile, fiyatYer){
   var kod = (x.sonraki || {}).kod, kutu = h('div'), lider = !uyeMi(), ac = aciliyet(x);
@@ -1667,7 +1694,7 @@ function isKart(x, yenile, fiyatYer){
     x.kapanis ? h('div', {cls:'m', text:'Kapanış: ' + x.kapanis}) : null,
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
     msjYer,
-    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn]).filter(Boolean)) : null,
+    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn, h('button', {type:'button', text:'Claude\'a sor', onclick:function(){ claudeSor(x, kutu, fiyatYer); }})]).filter(Boolean)) : null,
     kutu,
     ayrinti.length ? h('details', {cls:'ayrinti', ontoggle:function(e){ var k = e.target.closest('.card.is'); if (k) k.classList.toggle('ayr-acik', e.target.open); }}, [h('summary', {cls:'ayr-ozet', text:'Ayrıntı'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, ayrinti)]) : null];
   var c = h('div', {cls:'card is ' + ac[0] + (x.yayinda === false ? ' pasif' : ''), 'data-id':x.id}, kids.filter(Boolean));

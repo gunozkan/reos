@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 09.12.2026 · s2026.12.09b
+- Kartta "Claude'a sor": MS'nin WhatsApp mesajı yapıştırılır → çalışma kurallarımız (yetkisiz çalışmıyoruz, kiralamada MS'den bedel yok, Findeks, kefil, son karar MS'de), piyasa durumu (sezon dışı, ilan çok aday az), ilan bilgisi ve değer satırıyla hazır soru Claude uygulamasında açılır (ayrıca panoya kopyalanır). Cevap: yorum + gönderilecek mesaj + kapanış mesajı. Test 119/119.
+
 ## 09.12.2026 · s2026.12.09a
 - Düzeltme: Ekip/Pano "Veri alınamadı: cannot execute INSERT in a read-only transaction" (alıcı önbelleği salt okunur çağrıda yazıyordu). Gece bakım görevi (huni_bakim) 5 gece çökmüştü (kalkmis_ilanlar tür dönüşümü) — düzeldi.
 - Hız: satıcı derecesi ve alıcı eşleşmesi önbellekte, saatlik tazelenir. Özkan İşlerim 2,8 sn → 0,1 sn.
