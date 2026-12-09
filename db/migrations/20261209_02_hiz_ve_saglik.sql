@@ -1,0 +1,10 @@
+-- 09.12.2026 (uygulandı)
+-- HIZ: private.satici_derece önbelleği + private.derece_c(l) (salt okunurda yazmaz) + cron 'derece-yenile' (her saat :17).
+--      reos_islerim ve yeni_isler seller_grade yerine derece_c kullanır. private.alici_yenile() + cron 'alici-yenile' (her saat :27):
+--      açık işlerin "uyan alıcı" önbelleği ekranlardan önce tazelenir. Özkan İşlerim 2,8 sn → 0,1 sn; Ekip 0,01 sn; Pano 0,08 sn.
+-- SAĞLIK: private.istemci_hata + public.reos_hata_yaz (istemci her sunucu/JS hatasını yazar, aynı mesaj 10 dk'da bir).
+--      private.saglik_raporu() (son 24 saat: çöken cron görevi, ekran hataları, 2 dk'yı geçen görev, bildirim hatası),
+--      private.saglik_kontrol() + cron 'saglik-kontrol' (04:35 UTC = 07:35 İstanbul): sorun varsa Özkan'a zil mesajı + telefon bildirimi
+--      (pg_net → push-bildir, x-reos-sistem anahtarı private.ayar 'push_sistem_anahtar', public.push_sistem_dogrula ile doğrulanır).
+--      Sonuç private.saglik_son'da; Claude'un sabah görevi buna bakıp sorun varsa düzeltir.
+-- push-bildir edge function v2: sistem modu eklendi.

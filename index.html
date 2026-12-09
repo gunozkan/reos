@@ -403,7 +403,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.04m';
+var SURUM = '2026.12.09a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -449,12 +449,20 @@ function bulunmaEki(w){
   return '\'' + (sert ? 't' : 'd') + (/[aıou]/.test(u) ? 'a' : 'e');
 }
 function kimim(){ var ofis = OFIS || 'RE/MAX'; return AD === 'Özkan' ? {ad:'Özkan Gün', giris:'Merhaba, ben Özkan Gün, RE/MAX DEHA Ataşehir\'den. ', arayan:'ben'} : {ad:AD, giris:'Merhaba, ben ' + AD + '. ' + ofis + bulunmaEki(ofis) + ' Özkan Gün\'ün ekibinde çalışıyorum. ', arayan:'Özkan Bey'}; }
+/* 09.12: ekranda çıkan her sunucu hatası ve JS hatası kaydedilir; her sabah sağlık kontrolü Özkan'a bildirir */
+function hataYaz(islem, mesaj){
+  try { if (!sb || !AD || islem === 'reos_hata_yaz') return;
+    sb.rpc('reos_hata_yaz', {p:{islem:String(islem || ''), mesaj:String(mesaj || '').slice(0, 500), surum:SURUM, ekran:(location.hash || '').slice(1, 40)}}).then(function(){}, function(){}); } catch(e) {}
+}
+window.addEventListener('error', function(e){ hataYaz('js', (e.message || 'hata') + ' @' + (e.lineno || '')); });
+window.addEventListener('unhandledrejection', function(e){ var r = e.reason; hataYaz('js-promise', r && r.message ? r.message : String(r)); });
 function rpc(name, args){
   if (GOZUYLE && !OKUMA[name]) return Promise.reject(new Error(ilgiEki(GOZUYLE) + ' ekranına yalnız bakıyorsun; kayıt, atama ve mesaj kapalı. Üstteki "Kendi ekranıma dön"e bas.'));
   return sb.rpc(name, args || {}).then(function(r){
     if (r.error) {
       var m = r.error.message || String(r.error);
       if (/JWT|not authenticated|permission denied for function/i.test(m)) { girisEkrani('Oturum süresi doldu, yeniden giriş yap.'); }
+      else hataYaz(name, m);
       throw new Error(m === 'Bu hesabın yetkisi yok' ? 'Bu e-posta adresinin uygulamaya erişimi yok. Özkan\'a söyle.' : m);
     }
     return r.data;

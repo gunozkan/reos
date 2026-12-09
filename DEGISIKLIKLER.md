@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 09.12.2026 · s2026.12.09a
+- Düzeltme: Ekip/Pano "Veri alınamadı: cannot execute INSERT in a read-only transaction" (alıcı önbelleği salt okunur çağrıda yazıyordu). Gece bakım görevi (huni_bakim) 5 gece çökmüştü (kalkmis_ilanlar tür dönüşümü) — düzeldi.
+- Hız: satıcı derecesi ve alıcı eşleşmesi önbellekte, saatlik tazelenir. Özkan İşlerim 2,8 sn → 0,1 sn.
+- Sağlık: ekrandaki her hata kaydedilir; her sabah 07:35 sağlık kontrolü, sorun varsa Özkan'a zil + telefon bildirimi; Claude sabah görevi düzeltir.
+
 ## 04.12.2026 · s2026.12.04m
 - MS satırında numaranın yanında "Kopyala" (0 ile başlayan 11 hane; rehbere kaydetmek için).
 - Ekip bir işi "Ne oldu? → Kapat" ile kapatınca Özkan'a iş no'lu mesaj (zil + kartta Mesajlar) ve telefon bildirimi: "Sevilay işi kapattı: Fiyat olmaz (not)". Sistemin kendiliğinden kapattıkları (ilan kalktı, kural dışı) bildirim göndermez. Test 118/118.
