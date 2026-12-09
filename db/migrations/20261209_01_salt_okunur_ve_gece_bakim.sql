@@ -1,0 +1,6 @@
+-- 09.12.2026 (uygulandı; yedek fn_backup 'salt_okunur_once_20261209')
+-- 1) private.alici_l: salt okunur çağrıda (reos_ekip_ozet / reos_pano STABLE → PostgREST read-only) önbelleğe (alici_esles) yazmaz.
+--    Önbellek 20 saatte bir dolunca Ekip ekranı "Veri alınamadı: cannot execute INSERT in a read-only transaction" veriyordu.
+-- 2) private.kalkmis_ilanlar: r::public.pipeline dönüşümü (record'da fazladan lp kolonu) hata veriyordu → huni_bakim gece görevi
+--    03, 04, 07, 08, 09.12'de tümüyle başarısız oldu (uyutma, 4 gün kuralı, kalkan ilan işleri o gecelerde çalışmadı).
+--    Şimdi tel_var((select pp from public.pipeline pp where pp.id = r.id)).
