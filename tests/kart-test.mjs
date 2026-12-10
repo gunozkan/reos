@@ -230,6 +230,20 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Sevilay Ata] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await ctx.close();
 }
+{
+  const { p, ctx, hatalar } = await ac('ozkan');
+  await p.evaluate(() => { location.hash = '#webtalep?id=WEB0010'; });
+  await p.waitForSelector('#web-WEB0010', { timeout: 5000 });
+  const wt = await p.locator('body').innerText();
+  ok('[Web talebi] kart: ad, rehber adı, WhatsApp ve Rehbere ekle', wt.includes('Kazım Akalın') && wt.includes('WEB Kazım Akalın Feneryolu 2+1 MS') && wt.includes("WhatsApp'tan yaz") && wt.includes('Rehbere ekle'), wt.slice(0, 300));
+  const href = await p.locator('#web-WEB0010 a', { hasText: "WhatsApp'tan yaz" }).getAttribute('href');
+  ok('[Web talebi] WhatsApp linki numara + hazır mesaj', /^https:\/\/wa\.me\/905058030389\?text=Merhaba/.test(href || ''), href);
+  ok('[Web talebi] 0 emsalde rakam yok uyarısı', wt.includes('rakam vermeden önce'));
+  for (const y of YASAK) ok(`[Web talebi] ekranda "${y}" yok`, !wt.includes(y));
+  await p.screenshot({ path: path.join(out, 'web-talebi.png'), fullPage: true });
+  ok('[Web talebi] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await ctx.close();
+}
 await tarayici.close();
 
 const kotu = sonuc.filter(s => !s.ok);

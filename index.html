@@ -403,7 +403,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.09b';
+var SURUM = '2026.12.10a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -1971,7 +1971,7 @@ function mesajlar(){
     var hazir = ROL === 'ozkan' ? h('button', {type:'button', text:'Geri bildirim iste (hazır metin)', onclick:function(){ ta.value = 'REOS\'u kullanırken zorlandığın, eksik ya da yanlış bulduğun bir şey var mı? Kısaca yaz; ekran görüntüsü de atabilirsin. Düzelteyim.'; ta.focus(); }}) : null;
     var gelen = (d.gelen || []).map(function(m){ return h('div', {cls:'card', style:'display:grid;gap:4px' + (m.yeni ? ';border-left:5px solid var(--good)' : '')}, [
       h('div', {cls:'m', text:m.kimden + ' · ' + m.zaman + (m.tur === 'geri_bildirim' ? ' · REOS önerisi' : '') + (m.yeni ? ' · YENİ' : '')}), h('div', {style:'white-space:pre-wrap', text:m.metin}),
-      h('div', {cls:'acts'}, [m.is_id ? h('button', {cls:'pri', type:'button', text:'İşe git (' + isNoMetin(m.is_id) + ')', onclick:function(){ location.hash = '#isler?is=' + m.is_id; }}) : null,
+      h('div', {cls:'acts'}, [m.is_id && /^WEB\d/.test(m.is_id) ? h('button', {cls:'pri', type:'button', text:'Web talebini aç (WhatsApp + rehber)', onclick:function(){ location.hash = '#webtalep?id=' + m.is_id; }}) : m.is_id ? h('button', {cls:'pri', type:'button', text:'İşe git (' + isNoMetin(m.is_id) + ')', onclick:function(){ location.hash = '#isler?is=' + m.is_id; }}) : null,
         h('button', {type:'button', text:'Cevap yaz', onclick:function(){ kime = m.kimden; tur = 'mesaj'; t.is_id = m.is_id || ''; kimeCiz(); turCiz(); ta.focus(); window.scrollTo(0, 0); }})].filter(Boolean))]); });
     var giden = (d.giden || []).map(function(m){ return h('div', {cls:'m', text:m.zaman + ' → ' + m.kime + (m.okundu ? ' ✓ okudu' : ' · okunmadı') + ': ' + m.metin.slice(0, 120)}); });
     view.replaceChildren(sec('Mesaj yaz', null, 'Ekipten birine yaz. Bildirimi açık olanın telefonuna bildirim düşer; kapalıysa REOS\'u açınca Menü\'de sayı görür. Arzu ve Sevilay "REOS için öneri / hata" ile Özkan\'a geri bildirim gönderir.'),
@@ -2094,7 +2094,45 @@ function kuralKutusu(kurallar){
   return h('div', {cls:'card'}, [kutu]);
 }
 
-var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat};
+/* 10.12 Özkan: web sitesinden gelen talep → tek dokunuşla WhatsApp (hazır ilk mesaj) ve rehbere ekle (WEB Ad Mahalle Oda MS) */
+var WEB_SEC = '';
+function vcfIndir(ad, tel, not){
+  var d = digits(tel); if (!d) return;
+  var esc = function(t){ return String(t || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, function(c){ return '\\' + c; }); };
+  var v = ['BEGIN:VCARD', 'VERSION:3.0', 'N:;' + esc(ad) + ';;;', 'FN:' + esc(ad), 'TEL;TYPE=CELL:+90' + d, 'NOTE:' + esc(not), 'END:VCARD'].join('\r\n');
+  var a = h('a', {href:URL.createObjectURL(new Blob([v], {type:'text/vcard'})), download:(ad || 'kisi').replace(/[^\wçğıöşüÇĞİÖŞÜ+ -]/g, '').slice(0, 60) + '.vcf'});
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+function webTalep(){
+  loading('Web talepleri…');
+  var sec1 = WEB_SEC; WEB_SEC = '';
+  rpc('reos_web_talepler', {p:{}}).then(function(d){
+    var list = d.talepler || [];
+    function kart(t){
+      var acik = t.gorev === sec1;
+      var yer = [t.ilce, t.mahalle, t.site].filter(Boolean).join(' / ');
+      var mulk = [t.tip, t.oda, t.m2 ? t.m2 + ' m²' : ''].filter(Boolean).join(' ');
+      var adB = h('button', {type:'button', text:'Rehber adını kopyala'}); adB.addEventListener('click', function(){ kopyala(t.rehber_adi, adB); });
+      var msjB = h('button', {type:'button', text:'Mesajı kopyala'}); msjB.addEventListener('click', function(){ kopyala(t.ilk_mesaj, msjB); });
+      var deger = (String(t.not || '').match(/Motor satış:[^|]*/) || [''])[0];
+      return h('div', {cls:'card', id:'web-' + t.gorev, style:'display:grid;gap:6px' + (acik ? ';border-left:5px solid var(--good)' : '')}, [
+        h('div', {cls:'m', text:t.gorev + ' · ' + t.zaman + ' · ' + (t.durum_gorev || 'Açık') + ' · kaynak: ' + t.kaynak}),
+        h('b', {text:t.ad}),
+        h('div', {text:yer + (mulk ? ' · ' + mulk : '') + (t.durum ? ' · ' + t.durum : '')}),
+        deger && !/0 emsal/.test(deger) ? h('div', {cls:'m', text:deger.trim() + ' (ön rakam)'}) : h('div', {cls:'m', text:'Bölgede yeterli emsal yok: rakam vermeden önce m², yaş ve katı öğren.'}),
+        h('div', {cls:'m', text:'Rehber: ' + t.rehber_adi + (t.kisi ? ' · CRM ' + t.kisi : '')}),
+        h('div', {cls:'acts'}, [
+          h('a', {cls:'btn pri', href:waLink(t.tel, t.ilk_mesaj), target:'_blank', rel:'noopener', text:'WhatsApp\'tan yaz'}),
+          h('button', {type:'button', text:'Rehbere ekle', onclick:function(){ vcfIndir(t.rehber_adi, t.tel, t.gorev + ' · ' + yer + ' ' + mulk + ' · ' + t.zaman + ' web değerleme formu'); }}),
+          h('a', {cls:'btn', href:'tel:+90' + digits(t.tel), text:'Ara'})]),
+        h('details', null, [h('summary', {text:'Hazır mesaj ve rehber adı'}), h('div', {style:'white-space:pre-wrap;margin:6px 0', text:t.ilk_mesaj}), h('div', {cls:'acts'}, [msjB, adB])])]);
+    }
+    view.replaceChildren(sec('Web talepleri', list.length, 'ozkangun.com değerleme formundan gelenler (son 60 gün). "WhatsApp\'tan yaz" mesajı hazır açar, sen yalnız Gönder\'e basarsın. "Rehbere ekle" kişiyi WEB Ad Mahalle Oda MS adıyla telefon rehberine getirir. Kişi CRM\'e kendiliğinden eklenir.'),
+      list.length ? h('div', {style:'display:grid;gap:8px'}, list.map(kart)) : empty('Henüz web talebi yok.'));
+    if (sec1) { var el = document.getElementById('web-' + sec1); if (el) el.scrollIntoView({block:'start'}); }
+  }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+}
+var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'ekip';
@@ -2103,6 +2141,8 @@ function route(){
   /* 04.12: bildirimden gelen bağlantı #isler?is=H0083 → doğrudan o iş */
   var isq = /^(isler|ekip)\?is=(H\d{3,5})$/.exec(k);
   if (isq) { isFiltre = {sekme:'bugun', kim:uyeMi() ? AD : 'hepsi', ara:isq[2], tumu:true}; IS_SCROLL_GERI = false; history.replaceState(null, '', '#isler'); k = 'isler'; }
+  var wq = /^webtalep(?:\?id=(WEB\d{3,6}))?$/.exec(k);
+  if (wq) { WEB_SEC = wq[1] || ''; history.replaceState(null, '', '#webtalep'); k = 'webtalep'; }
   if (!R[k] || (uyeMi() && ['pano','isler','sevilay','takip','kilavuz','ilanbul','mesaj','hafta'].indexOf(k) < 0)) k = def;
   var mb = document.getElementById('menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false');
   if (k !== 'mesaj') mesajRozet();
@@ -2139,7 +2179,7 @@ function basla(){
 }
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#hafta', 'Haftalık performans'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
+  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ROL === 'ozkan' ? ['#webtalep', 'Web talepleri (siteden gelenler)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#hafta', 'Haftalık performans'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
     ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {

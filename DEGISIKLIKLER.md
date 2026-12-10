@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 10.12.2026 · s2026.12.10a
+- Web talepleri (Menü → Web talepleri; Özkan): ozkangun.com formundan gelen her talep için "WhatsApp'tan yaz" (kişiye özel ilk mesaj hazır açılır), "Rehbere ekle" (.vcf, ad: WEB Ad Mahalle Oda MS), Ara. Telefon bildirimine dokununca doğrudan o talep açılır; zil kutusuna da düşer ("Web talebini aç"). Kişi CRM'e kendiliğinden eklenir (KW + talep no). DB: 20261210_02_web_talep_tek_dokunus.sql. Test 140/140.
+
 ## 09.12.2026 · s2026.12.09b
 - Kartta "Claude'a sor": MS'nin WhatsApp mesajı yapıştırılır → çalışma kurallarımız (yetkisiz çalışmıyoruz, kiralamada MS'den bedel yok, Findeks, kefil, son karar MS'de), piyasa durumu (sezon dışı, ilan çok aday az), ilan bilgisi ve değer satırıyla hazır soru Claude uygulamasında açılır (ayrıca panoya kopyalanır). Cevap: yorum + gönderilecek mesaj + kapanış mesajı. Test 119/119.
 
