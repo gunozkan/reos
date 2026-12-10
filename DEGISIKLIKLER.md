@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 10.12.2026 · s2026.12.10b
+- Web talepleri: kartta "Sonucu işaretle" (Görüştüm / Ulaşamadım / Yönlendirdim / Yalnız merak). WhatsApp'tan yaz ya da Ara'ya basmak ilk teması kaydeder. Aranmamış talep için telefonuna 30 dk ve 2 saat sonra hatırlatma bildirimi (08:30–21:30). Ataşehir/Ümraniye/Kadıköy dışı talepler "Bölge dışı" işaretli, danışman arkadaşa hazır yönlendirme mesajı. DB: 20261210_03_web_talep_hatirlatma.sql.
+
 ## 10.12.2026 · s2026.12.10a
 - Web talepleri (Menü → Web talepleri; Özkan): ozkangun.com formundan gelen her talep için "WhatsApp'tan yaz" (kişiye özel ilk mesaj hazır açılır), "Rehbere ekle" (.vcf, ad: WEB Ad Mahalle Oda MS), Ara. Telefon bildirimine dokununca doğrudan o talep açılır; zil kutusuna da düşer ("Web talebini aç"). Kişi CRM'e kendiliğinden eklenir (KW + talep no). DB: 20261210_02_web_talep_tek_dokunus.sql. Test 140/140.
 

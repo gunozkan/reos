@@ -1,0 +1,8 @@
+-- 10.12.2026 (Claude, Özkan onayı): web talebi otomasyonu. Canlıya MCP ile uygulandı; yedek private.fn_backup tag 'webotomasyon_20261210'.
+-- private.web_bolge_ici(ilce): Ataşehir, Ümraniye, Kadıköy.
+-- private.trg_web_task_deger: bölge dışıysa görev metnine "BÖLGE DIŞI (...)" ve raw.bolge_disi.
+-- public.web_talep_push_hedef(id): yeni talep (≤10 dk) ya da hatırlatma (görev Açık, sonuç ve ilk temas yok, ≤24 saat; 30 dk → "Hatırlatma 1", 2 saat → "Hatırlatma 2").
+-- private.web_talep_hatirlat(): 08:30–21:30 arası vakti gelenler için web-talep-bildir edge function'ını çağırır. cron 'web-hatirlat' */10.
+-- public.reos_web_sonuc(p {gorev, sonuc: wa|ara|gorustum|ulasamadim|yonlendirdim|ilgisiz, not}): wa/ara → raw.ilk_temas; diğerleri result_note'a eklenir, ulasamadim dışındakiler görevi Tamamlandı yapar.
+-- public.reos_web_talepler: ilk_temas ve bolge_disi alanları.
+-- 10.12.2026: public.ingest_remax — Ataşehir/Ümraniye dışında yalnız 2024+ gerçekleşen satış/kiralama tutulur (yedek tag 'remax_filtre_20261210').
