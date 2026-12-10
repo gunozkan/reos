@@ -101,3 +101,6 @@ begin
       order by l.created_at desc limit 30) s), '[]'::jsonb));
 end $$;
 grant execute on function public.reos_web_talepler(jsonb) to authenticated;
+
+-- 10.12 ek: rehber adında kaynak kodu (WEB-IG, WEB-WA, WEB-G, WEB-LI, WEB-YT, WEB-FB, WEB-KART, WEB-AI); site kısa linkleri ozkangun.com/ig, /wa, /g …
+-- private.web_kaynak_kod(l) ve private.web_rehber_adi(l) canlıda (migration web_rehber_adi_kaynak).
