@@ -1,0 +1,12 @@
+-- 10.12.2026 (uygulandı, sabah sağlık bekçisi)
+-- SORUN: 09.12 18:03 Sevilay, İşler ekranında reos_fiyatlar "statement timeout" (8 sn) aldı.
+-- TEŞHİS: private.fiyat_ozet v4 dalında private.deger_v4_l(l)'i 4 kez çağırıyordu (~110 ms/çağrı);
+--         v4 ilanlarda ilan başına ~550-700 ms → 80 ilanlık istek 8 sn'yi aşabiliyordu.
+-- DÜZELTME: deger_v4_l bir kez hesaplanıp d4 değişkeninde tutuluyor (yv int; d4 jsonb;).
+--           Çıktı birebir aynı (281 ilanın md5'i değişmedi). Yavaş ilan ~300 ms; tüm portföy 17,4 → 10,3 sn,
+--           Sevilay'ın 108 ilanı 5,6 sn (ekran tek istekte en fazla 80 alır).
+-- Yedek: private.fn_backup tag 'saglik_20261210'.
+-- Uygulanan değişiklik (replace ile):
+--   'yv int;' → 'yv int; d4 jsonb;'
+--   'yv := coalesce((private.deger_v4_l(l)->>''n'')::int, 0);' → 'd4 := private.deger_v4_l(l); yv := coalesce((d4->>''n'')::int, 0);'
+--   'private.deger_v4_l(l)->>' → 'd4->>'
