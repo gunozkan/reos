@@ -249,6 +249,21 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Web talebi] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await ctx.close();
 }
+{
+  const { p, ctx, hatalar } = await ac('ozkan');
+  await p.evaluate(() => { location.hash = '#webziyaret'; });
+  await p.waitForSelector('text=Web sayfam (ozkangun.com)', { timeout: 5000 });
+  const wz = await p.locator('body').innerText();
+  ok('[Web sayfam] bugün/dün ve kaynaklar', wz.includes('Bugün') && wz.includes('Dün') && wz.includes('LinkedIn') && wz.includes('Kayışdağı Cd. plaza'), wz.slice(0, 300));
+  ok('[Web sayfam] "site" kelimesi yok', !/\bsite\b/i.test(wz.replace(/ozkangun\.com/g, '')), wz.slice(0, 300));
+  for (const y of YASAK) ok(`[Web sayfam] ekranda "${y}" yok`, !wz.includes(y));
+  await p.getByRole('button', { name: '30 gün' }).click(); await p.waitForTimeout(300);
+  const wc = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_web_ziyaret').map(c => c.args.p.gun));
+  ok('[Web sayfam] gün seçimi 14 → 30', wc[0] === 14 && wc[wc.length - 1] === 30, JSON.stringify(wc));
+  await p.screenshot({ path: path.join(out, 'web-sayfam.png'), fullPage: true });
+  ok('[Web sayfam] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await ctx.close();
+}
 await tarayici.close();
 
 const kotu = sonuc.filter(s => !s.ok);

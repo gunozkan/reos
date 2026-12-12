@@ -403,7 +403,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.10b';
+var SURUM = '2026.12.12a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -428,7 +428,7 @@ function gfetch(u, o){
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
 var OKUMA = {reos_ben:1, reos_bugun:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
-  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1};
+  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? 'n' : '') + u + 'n'; }
@@ -2103,6 +2103,40 @@ function vcfIndir(ad, tel, not){
   var a = h('a', {href:URL.createObjectURL(new Blob([v], {type:'text/vcard'})), download:(ad || 'kisi').replace(/[^\wçğıöşüÇĞİÖŞÜ+ -]/g, '').slice(0, 60) + '.vcf'});
   document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
 }
+function webZiyaret(){
+  loading('Web sayfası ziyaretleri…');
+  var GUN = WZ_GUN || 14;
+  rpc('reos_web_ziyaret', {p:{gun:GUN}}).then(function(d){
+    var g = d.gunluk || [], top = function(k){ return g.reduce(function(a, x){ return a + (x[k] || 0); }, 0); };
+    var bugun = g[0] || {}, dun = g[1] || {}, maks = Math.max.apply(null, g.map(function(x){ return x.ziyaretci || 0; }).concat([1]));
+    var KAY = {dogrudan:'Doğrudan / bilinmiyor', google:'Google', linkedin:'LinkedIn', instagram:'Instagram', facebook:'Facebook', whatsapp:'WhatsApp', youtube:'YouTube', chatgpt:'ChatGPT', bing:'Bing', x:'X (Twitter)'};
+    function sayfaAdi(y){ var m = {'/':'Ana sayfa', '/en/':'Ana sayfa (İngilizce)', '/ticari/':'Ticari portföy', '/piyasa-notlari/':'Piyasa notları', '/gizlilik/':'Gizlilik', '/atasehir-emlak-danismani/':'Ataşehir sayfası', '/umraniye-emlak-danismani/':'Ümraniye sayfası', '/kadikoy-emlak-danismani/':'Kadıköy sayfası', '/rehber/evim-neden-satilmiyor/':'Yazı: Evim neden satılmıyor?', '/piyasa-notlari/evim-neden-satilmiyor/':'Yazı: Evim neden satılmıyor?'}; if (m[y]) return m[y];
+      if (/^\/ticari\/kayisdagi/.test(y)) return 'Kayışdağı Cd. plaza'; if (/^\/ticari\/imes/.test(y)) return 'İMES plaza';
+      return decodeURIComponent(y).replace(/^\/|\/$/g, '').replace(/[-\/]/g, ' '); }
+    function kutu(baslik, deger, alt){ return h('div', {cls:'card', style:'display:grid;gap:2px;text-align:center'}, [h('div', {cls:'m', text:baslik}), h('div', {style:'font-size:28px;font-weight:800', text:String(deger)}), alt ? h('div', {cls:'m', text:alt}) : null]); }
+    function liste(baslik, rows, ad){ return h('div', {cls:'card', style:'display:grid;gap:6px'}, [h('b', {text:baslik})].concat(rows.length ? rows.map(function(r){ return h('div', {style:'display:flex;justify-content:space-between;gap:8px'}, [h('span', {text:ad(r)}), h('b', {text:String(r.n)})]); }) : [h('div', {cls:'m', text:'Henüz veri yok.'})])); }
+    var secim = h('div', {cls:'acts'}, [7, 14, 30, 90].map(function(n){ return h('button', {type:'button', cls:n === GUN ? 'pri' : '', text:n + ' gün', onclick:function(){ WZ_GUN = n; webZiyaret(); }}); }));
+    var grafik = h('div', {cls:'card', style:'display:grid;gap:4px'}, [h('b', {text:'Günlük ziyaretçi'})].concat(g.map(function(x){
+      var w = Math.round((x.ziyaretci || 0) / maks * 100);
+      return h('div', {style:'display:grid;grid-template-columns:52px 1fr auto;gap:8px;align-items:center'}, [
+        h('span', {cls:'m', text:x.etiket}),
+        h('div', {style:'height:14px;border-radius:7px;background:var(--line,#e3e8f0)'}, [h('div', {style:'height:14px;border-radius:7px;background:var(--accent);width:' + w + '%'})]),
+        h('span', {text:(x.ziyaretci || 0) + (x.wa ? ' · WA ' + x.wa : '') + (x.tel ? ' · Tel ' + x.tel : '')})]); })));
+    var c = d.cihaz || {}, mob = c.mobil || 0, mas = c.masaustu || 0;
+    view.replaceChildren(
+      sec('Web sayfam (ozkangun.com)', null, 'ozkangun.com\'a gelen ziyaretler. Yalnız sen görürsün; web sayfasında hiçbir sayı gösterilmez. Kendi sayacımız: çerez ve IP tutmaz, telefondan ve WhatsApp/Instagram içinden açılan ziyaretleri de sayar. Senin kendi girişlerin de sayıya dahildir. Kayıt başlangıcı: ' + (d.ilk_kayit || '-') + '.'),
+      secim,
+      h('div', {style:'display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px'}, [
+        kutu('Bugün', bugun.ziyaretci || 0, 'ziyaretçi'), kutu('Dün', dun.ziyaretci || 0, 'ziyaretçi'),
+        kutu('Son ' + GUN + ' gün', top('ziyaretci'), top('sayfa') + ' sayfa görüntüleme'),
+        kutu('WhatsApp / Tel', top('wa') + ' / ' + top('tel'), 'tıklama'), kutu('Değerleme talebi', d.talep || 0, 'son ' + GUN + ' gün')]),
+      grafik,
+      liste('En çok bakılan sayfalar', d.sayfalar || [], function(r){ return sayfaAdi(r.yol || '/'); }),
+      liste('Nereden geldiler?', d.kaynaklar || [], function(r){ return KAY[r.kaynak] || r.kaynak; }),
+      h('div', {cls:'m', text:'Cihaz: ' + mob + ' telefon, ' + mas + ' bilgisayar (son ' + GUN + ' gün).'}));
+  }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+}
+var WZ_GUN = 14;
 function webTalep(){
   loading('Web talepleri…');
   var sec1 = WEB_SEC; WEB_SEC = '';
@@ -2150,7 +2184,7 @@ function webTalep(){
     if (sec1) { var el = document.getElementById('web-' + sec1); if (el) el.scrollIntoView({block:'start'}); }
   }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
 }
-var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep};
+var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep, webziyaret:webZiyaret};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'ekip';
@@ -2197,7 +2231,7 @@ function basla(){
 }
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ROL === 'ozkan' ? ['#webtalep', 'Web talepleri (siteden gelenler)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#hafta', 'Haftalık performans'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
+  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ROL === 'ozkan' ? ['#webtalep', 'Web talepleri (ozkangun.com formundan)'] : null, ROL === 'ozkan' ? ['#webziyaret', 'Web sayfam (ozkangun.com ziyaretleri)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#hafta', 'Haftalık performans'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
     ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {

@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 12.12.2026 · s2026.12.12a
+- Menü → "Web sayfam (ozkangun.com ziyaretleri)" (yalnız Özkan): bugün/dün ziyaretçi, son 7/14/30/90 gün, günlük grafik, WhatsApp/telefon tıklamaları, değerleme talebi sayısı, en çok bakılan sayfalar, nereden geldikleri, telefon/bilgisayar oranı. Kaynak kendi çerezsiz sayacımız. Sayılar web sayfasında gösterilmez. DB: 20261212_01_web_ziyaret.sql.
+
 ## 10.12.2026 · s2026.12.10b
 - Web talepleri: kartta "Sonucu işaretle" (Görüştüm / Ulaşamadım / Yönlendirdim / Yalnız merak). WhatsApp'tan yaz ya da Ara'ya basmak ilk teması kaydeder. Aranmamış talep için telefonuna 30 dk ve 2 saat sonra hatırlatma bildirimi (08:30–21:30). Ataşehir/Ümraniye/Kadıköy dışı talepler "Bölge dışı" işaretli, danışman arkadaşa hazır yönlendirme mesajı. DB: 20261210_03_web_talep_hatirlatma.sql.
 
