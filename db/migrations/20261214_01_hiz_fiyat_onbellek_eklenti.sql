@@ -1,0 +1,11 @@
+-- 14.12.2026 · Hız: zaman aşımı hataları (Supabase'de uygulandı; yedek private.fn_backup tag 'fiyatcache_20261214')
+-- 1) Sevilay İlan bul / İşler: reos_fiyatlar 8 sn sınırını aşıyordu (80 ilan × ~0,33 sn canlı fiyat özeti).
+--    private.fiyat_ozet_cache + private.fiyat_imza(l) + private.fiyat_ozet_c(l) (önbellek; yoksa ve istek 3 sn'yi geçmediyse canlı, yoksa null)
+--    cron 'fiyat-ozet-yenile' */10 dk → private.fiyat_ozet_yenile(40) (pipeline ilanları).
+--    reos_fiyatlar / _fid / _ref / reos_ilan_bul artık fiyat_ozet_c kullanır. 80 ilan: 8 sn+ → 75 ms, çıktı birebir aynı.
+-- 2) Eklenti enrich_queue: 5.338 telefonsuz danışmanın tamamı taranıyordu (4,2 sn, anon sınırı 3 sn).
+--    Öncelik sırasıyla ilk N danışman + lateral tek ilan; indeksler listings_aktif_danisman_idx, agents_telefonsuz_idx. → 0,19 sn (lim 300).
+-- 3) Eklenti ingest_sahibinden: url like '%-NO/detay%' her satırda tam tarama.
+--    private.url_ilan_no(url) + listings_url_no_idx; eşleşme 300 örnekte eskisiyle aynı. 50 detay satırı 0,57 sn.
+-- Tam tanımlar: Supabase migration geçmişi fiyat_ozet_onbellek_20261214, ilan_bul_fiyat_onbellek_20261214,
+-- enrich_queue_hiz_20261214, ingest_sahibinden_hiz_20261214.

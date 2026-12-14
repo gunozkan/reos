@@ -3,6 +3,10 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 14.12.2026 · veritabanı (ekran değişmedi, sürüm aynı: s2026.12.12a)
+- Düzeltme: Sevilay'ın İlan bul ve İşler ekranında fiyat bilgisi "statement timeout" ile düşüyordu (09.12 ve 14.12). Fiyat özetleri artık arka planda 10 dakikada bir hazırlanıyor; ekran hazır olanı okuyor: 8 sn+ → 0,08 sn, gösterilen değerler aynı.
+- Eklenti: danışman telefonu tamamlama kuyruğu 4,2 sn → 0,2 sn, sahibinden detay/tarihçe yazımı tam tarama yerine indeksle. Eşitlemede görülen zaman aşımları bunlardı.
+
 ## 12.12.2026 · s2026.12.12a
 - Menü → "Web sayfam (ozkangun.com ziyaretleri)" (yalnız Özkan): bugün/dün ziyaretçi, son 7/14/30/90 gün, günlük grafik, WhatsApp/telefon tıklamaları, değerleme talebi sayısı, en çok bakılan sayfalar, nereden geldikleri, telefon/bilgisayar oranı. Kaynak kendi çerezsiz sayacımız. Sayılar web sayfasında gösterilmez. DB: 20261212_01_web_ziyaret.sql.
 
