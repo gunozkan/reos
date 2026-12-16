@@ -1,0 +1,8 @@
+-- 16.12.2026 · Bugün ekranı ve Gelenler (Supabase'de uygulandı: migration bugun_kalem_ve_gelenler_20261216)
+-- private.bugun_kalem: sabah görevlerinin (Günün Özeti, haftalık paket, Piyasa Notları) Özkan için bıraktığı kalemler
+--   tur: ara / mesaj / paylas / not · durum: bekliyor / yapildi / atlandi · (gun, kaynak, anahtar) tekil · paylaşım gecerli_gun kadar açık kalır.
+-- private.bugun_ekle(kaynak, jsonb[]) — görevlerin tek yazma kapısı; yapılmış kalemi bozmaz.
+-- private.ekran_acilis(gun, ad, ekran, n) — Bugün ekranının günde kaç kez açıldığı (ölçüm).
+-- public.reos_bugun_kalem() (Özkan) kalemler + gelen sayaçları (açık web talebi, 24 sa web'den WhatsApp, okunmamış ekip mesajı) + bugün yapılan.
+-- public.reos_bugun_isaretle({id, durum}) · public.reos_site_wa() son 60 gün private.site_wa_temas.
+-- Görevler şöyle yazar: select private.bugun_ekle('gunun_ozeti', '[{"tur":"mesaj","baslik":"...","kisi":"...","tel":"05...","metin":"...","anahtar":"..."}]'::jsonb);

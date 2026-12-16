@@ -56,6 +56,21 @@ window.__FIX = {
   },
   /* 03.12: ekipte işi olmayan ilan (İlan bul → elle atama) */
   diger: {
+    /* 16.12: Bugün ekranı */
+    reos_bugun: {simdi: '16.12 09:10', tazelik: {fizbot: '16.12 08:25', aktif: 32972}, huni: {Aday: 12, Temas: 5, 'Görüşme': 2, Yetki: 1},
+      piyasa: {baslik: 'Piyasa (çalışma bölgen)', son_esitleme: '16.12 08:25', bayat: false, aktif: 3100, yeni: 120, yeni_fsbo: 18, kalkan: 90, dusen: 40, bolge: {yeni: 14, kalkan: 9, dusen: 6, aktif: 640}},
+      olaylar: [['16.12.2026', 'yeni_fsbo', 'X1', 'Barbaros 3+1 140 m²', '', '14500000', 'FSBO', '', '', '', '', '', 'https://www.sahibinden.com/ilan/test-1000000077/detay', '']],
+      devral: [{id: 'H0061', ad: 'Murat N.', baslik: 'Yenişehir 3+1', cevap: 'olumlu', tel: '05301112233', fiyat: 11750000, not: 'Görüşmek istiyor'}],
+      takip: [], gorevler: [{id: 'G0101', tarih: '2026-12-16', saat: '', durum: 'Açık', ad: 'Buğra Can', is: 'Gösterim sonrası ara', not: '', tel: '05321234567'}]},
+    reos_bugun_kalem: {gelen: {web_acik: 1, web_yeni: 0, site_wa: 2, mesaj: 1}, yapilan_bugun: 0, kalemler: [
+      {id: 11, tur: 'ara', baslik: 'Şerifali 3+1 FSBO, fiyatı %6 düştü', kisi: 'Ayşe K.', tel: '05329998877', kaynak: 'gunun_ozeti', durum: 'bekliyor', gun: '2026-12-16', eski: false},
+      {id: 12, tur: 'mesaj', baslik: 'Gösterimden 4 gün sonra takip', kisi: 'Kemal Y.', tel: '05051112233', metin: 'Merhaba Kemal Bey, geçen hafta gördüğümüz Barbaros dairesi hakkında düşünceniz oluştu mu?', kaynak: 'gunun_ozeti', durum: 'bekliyor', gun: '2026-12-16', eski: false},
+      {id: 13, tur: 'paylas', baslik: 'Haftalık paket: Barbaros son 3 ay', kanal: 'google', metin: 'Barbaros\'ta son 3 ayda satılan evlerin ortanca m² fiyatı...', kaynak: 'haftalik_paket', durum: 'bekliyor', gun: '2026-12-14', eski: true},
+      {id: 14, tur: 'mesaj', baslik: 'Teşekkür', kisi: 'Cem S.', tel: '05055556677', metin: 'Cem abi teşekkürler.', kaynak: 'gunun_ozeti', durum: 'yapildi', gun: '2026-12-16', eski: false}]},
+    reos_bugun_isaretle: {ok: true},
+    reos_site_wa: {rows: [{id: 1, zaman: '15.12 21:04', tel: '05327776655', ad: 'Selin A.', konu: 'abone', sayfa: '/piyasa-notlari/', metin: 'Merhaba, Piyasa Notları\'na abone olmak istiyorum', kisi: null, tanidik: false},
+      {id: 2, zaman: '16.12 08:40', tel: '05321231231', ad: 'Hakan T.', konu: 'degerleme', sayfa: '/', metin: 'Şerifali\'de evimi satmayı düşünüyorum', kisi: 'K0301', tanidik: true}]},
+    reos_ara: {n: 1, rows: [{no: '1000000088', ilce: 'Kadıköy', mahalle: 'Göztepe', oda: '3+1', brut: 130, fiyat: 19500000, gun: 12, fsbo: true, kullanim: 'Boş', fid: 'FZ8', url: 'https://www.sahibinden.com/ilan/test-1000000088/detay', tel: '05330001122', deg: {oneri: 18900000, yorum: 'Fiyat makul.', kaynak: 'test'}}]},
     /* 04.12: iş bazında mesajlar */
     reos_is_mesaj_sayi: {H0061: {n: 2, yeni: 1}},
     reos_is_mesajlar: {ok: true, sahip: 'Sevilay', rows: [

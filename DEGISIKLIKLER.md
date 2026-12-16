@@ -3,6 +3,13 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 16.12.2026 · s2026.12.16a
+- Sade düzen (Özkan 16.12: "kayboluyorum"). Alt çubuk: **Bugün · İşler · İlan bul · Gelenler**. Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu) · Ölçüm · Kişinin gözüyle bak · Yardım · en altta Sistem (Hareket geçmişi, yenile, çıkış). Sevilay ve Arzu'nun ekranı değişmedi.
+- **Bugün** (açılış): 1) Önce cevap ver (açık web talebi, web'den WhatsApp, okunmamış mesaj sayıları + MS'si cevap veren ekip işleri) 2) Ara 3) Gönder (hazır mesaj: "WhatsApp'ta aç ve gönder" → kalem kendiliğinden yapıldı) 4) Paylaş (haftalık paket, Piyasa Notları). Üstte "X / Y tamam" çubuğu; "Geri al". Piyasa özeti, huni sayıları ve gece olayları en altta katlı. Eski "Piyasa özeti ve görevlerim" ekranı bunun içine girdi.
+- **Gelenler** sekmeleri: Web talepleri · Web'den WhatsApp (yeni: web sayfası düğmesinden ve Piyasa Notları kanalından yazanlar) · Ekip mesajları. Alt çubukta toplam rozet.
+- **İlan bul** sekmeleri: İlan no / ad · **Alıcı çalışması** (eski "Alıcıya ilan bul"; Kadıköy ve üç ilçe birlikte eklendi). **Ölçüm** sekmeleri: Portföy hunisi · Haftalık · Web sayfam.
+- Kılavuz yeni düzene göre yazıldı; testte yeni kural: menüdeki ve alt çubuktaki her ekran adı kılavuzda geçmezse yayın durur. Test 214/214.
+
 ## 14.12.2026 · veritabanı (ekran değişmedi, sürüm aynı: s2026.12.12a)
 - Düzeltme: Sevilay'ın İlan bul ve İşler ekranında fiyat bilgisi "statement timeout" ile düşüyordu (09.12 ve 14.12). Fiyat özetleri artık arka planda 10 dakikada bir hazırlanıyor; ekran hazır olanı okuyor: 8 sn+ → 0,08 sn, gösterilen değerler aynı.
 - Eklenti: danışman telefonu tamamlama kuyruğu 4,2 sn → 0,2 sn, sahibinden detay/tarihçe yazımı tam tarama yerine indeksle. Eşitlemede görülen zaman aşımları bunlardı.

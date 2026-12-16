@@ -264,6 +264,91 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Web sayfam] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await ctx.close();
 }
+/* ---------- 16.12: sade menü, Bugün, Gelenler, İlan bul sekmeleri, kılavuz güncel ---------- */
+{
+  const { p, ctx, hatalar } = await ac('ozkan');
+  const nav = await p.locator('nav a:visible').allInnerTexts();
+  ok('[Menü] Özkan alt çubuk: Bugün · İşler · İlan bul · Gelenler', JSON.stringify(nav.map(x => x.replace(/\d+$/, '').trim())) === JSON.stringify(['Bugün', 'İşler', 'İlan bul', 'Gelenler']), JSON.stringify(nav));
+  await p.click('#menuBtn'); await p.waitForTimeout(150);
+  const menu = await p.locator('#menu').innerText(), MU = menu.toLocaleUpperCase('tr');
+  const gr = ['Çalışma', 'Ölçüm', 'Kişinin gözüyle bak', 'Yardım', 'Sistem'].map(g => MU.indexOf(g.toLocaleUpperCase('tr')));
+  ok('[Menü] gruplar sırayla: Çalışma, Ölçüm, Kişinin gözüyle bak, Yardım, Sistem', gr.every((x, i) => x >= 0 && (i === 0 || x > gr[i - 1])), JSON.stringify(gr) + ' ' + menu);
+  ok('[Menü] Sevilay\'ın ve Arzu\'nun ekranı duruyor', menu.includes("Sevilay'ın ekranı") && menu.includes("Arzu'nun ekranı"), menu);
+  ok('[Menü] eski dağınık maddeler yok', !menu.includes('Piyasa özeti ve görevlerim') && !menu.includes('Alıcıya ilan bul') && !menu.includes('Web talepleri (ozkangun.com'), menu);
+  const menuAdlar = (await p.locator('#menu a').allInnerTexts()).map(x => x.split(' (')[0].trim()).filter(x => !['Sayfayı yenile', 'Çıkış', 'Kendi ekranıma dön'].includes(x) && !/ekranı$/.test(x));
+  await p.click('#menuBtn');
+  /* Bugün */
+  await p.evaluate(() => { location.hash = '#bugun'; });
+  await p.waitForSelector('text=1 · Önce cevap ver', { timeout: 5000 });
+  const bg = await p.locator('#view').innerText();
+  ok('[Bugün] 4 adım sırayla', ['1 · Önce cevap ver', '2 · Ara', '3 · Gönder', '4 · Paylaş'].every((x, i, a) => bg.indexOf(x) >= 0 && (i === 0 || bg.indexOf(x) > bg.indexOf(a[i - 1]))), bg.slice(0, 400));
+  ok('[Bugün] gelen sayaçları 1 / 2 / 1', /1\s*açık web talebi/.test(bg) && /2\s*web'den WhatsApp/.test(bg) && /1\s*okunmamış ekip mesajı/.test(bg), bg.slice(0, 400));
+  ok('[Bugün] ilerleme "1 / 4 tamam"', bg.includes('1 / 4 tamam'));
+  ok('[Bugün] devral kartı (MS cevap verdi)', bg.includes('Ekipten devral: MS cevap verdi') && bg.includes('Murat N.'));
+  ok('[Bugün] Ara: sabah özeti kalemi + görev', bg.includes('Ayşe K.') && bg.includes('Gösterim sonrası ara'));
+  ok('[Bugün] eski paylaşım tarihli rozet', bg.includes('14.12.2026 tarihli') || bg.includes('14.12 tarihli'), bg);
+  ok('[Bugün] piyasa ve olaylar katlı başlar', await p.locator('details.katlanir').evaluate(e => !e.open));
+  const waHref = await p.locator('.kalem', { hasText: 'Kemal Y.' }).locator('a', { hasText: "WhatsApp'ta aç ve gönder" }).getAttribute('href');
+  ok('[Bugün] mesaj: WhatsApp linki numara + hazır metin', /^https:\/\/wa\.me\/905051112233\?text=Merhaba%20Kemal/.test(waHref || ''), waHref);
+  await p.locator('.kalem', { hasText: 'Kemal Y.' }).locator('a', { hasText: "WhatsApp'ta aç ve gönder" }).evaluate(a => { a.removeAttribute('target'); a.href = 'javascript:void 0'; a.click(); });
+  await p.waitForTimeout(250);
+  const isr = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_bugun_isaretle').map(c => c.args.p));
+  ok('[Bugün] WhatsApp\'ta açınca kalem yapıldı', isr.length === 1 && isr[0].id === 12 && isr[0].durum === 'yapildi', JSON.stringify(isr));
+  ok('[Bugün] ilerleme 2 / 4', (await p.locator('#view').innerText()).includes('2 / 4 tamam'));
+  await p.locator('.kalem', { hasText: 'Barbaros son 3 ay' }).getByRole('button', { name: 'Paylaştım' }).click(); await p.waitForTimeout(250);
+  ok('[Bugün] Paylaştım → 3 / 4', (await p.locator('#view').innerText()).includes('3 / 4 tamam'));
+  ok('[Bugün] yapılan kalemde "Geri al"', await p.locator('.kalem.bitti', { hasText: 'Cem S.' }).getByRole('button', { name: 'Geri al' }).isVisible());
+  ok('[Gelenler] alt çubuk rozeti 4', (await p.locator('nav a[href="#gelen"] .rozet').innerText()).trim() === '4');
+  for (const y of YASAK) ok(`[Bugün] ekranda "${y}" yok`, !bg.includes(y));
+  ok('[Bugün] "site" kelimesi tek başına yok', !/\bsite\b/i.test(bg.replace(/ozkangun\.com/g, '')), bg.match(/.{20}\bsite\b.{20}/i));
+  await p.screenshot({ path: path.join(out, 'bugun.png'), fullPage: true });
+  /* Gelenler */
+  await p.click('nav a[href="#gelen"]');
+  await p.waitForSelector('#web-WEB0010', { timeout: 5000 });
+  const alt = await p.locator('#altsekme a').allInnerTexts();
+  ok('[Gelenler] sekmeler: Web talepleri · Web\'den WhatsApp · Ekip mesajları', JSON.stringify(alt) === JSON.stringify(['Web talepleri', "Web'den WhatsApp", 'Ekip mesajları']), JSON.stringify(alt));
+  ok('[Gelenler] alt çubukta Gelenler seçili', await p.locator('nav a[href="#gelen"]').getAttribute('aria-current') === 'page');
+  await p.click('#altsekme a[href="#sitewa"]');
+  await p.waitForSelector('text=Selin A.', { timeout: 5000 });
+  const sw = await p.locator('#view').innerText();
+  ok('[Web\'den WhatsApp] konu, tanıdık, CRM', sw.includes('Piyasa Notları abonesi') && sw.includes('tanıdık') && sw.includes('CRM K0301') && sw.includes('Hakan T.'), sw.slice(0, 300));
+  ok('[Web\'den WhatsApp] Gelenler hâlâ seçili', await p.locator('nav a[href="#gelen"]').getAttribute('aria-current') === 'page');
+  await p.screenshot({ path: path.join(out, 'gelenler-webwa.png'), fullPage: true });
+  /* İlan bul → Alıcı çalışması */
+  await p.click('nav a[href="#ilanbul"]'); await p.waitForSelector('#q_bul');
+  ok('[İlan bul] sekmeler: İlan no / ad · Alıcı çalışması', JSON.stringify(await p.locator('#altsekme a').allInnerTexts()) === JSON.stringify(['İlan no / ad', 'Alıcı çalışması']));
+  await p.click('#altsekme a[href="#ara"]'); await p.waitForSelector('text=Alıcı çalışması');
+  ok('[Alıcı çalışması] Kadıköy seçeneği', (await p.locator('#a_ilce').innerText()).includes('Kadıköy'));
+  await p.selectOption('#a_ilce', 'Kadıköy'); await p.getByRole('button', { name: 'Ara' }).click(); await p.waitForSelector('text=Göztepe', { timeout: 5000 });
+  const ac2 = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_ara').map(c => c.args.p.ilce));
+  ok('[Alıcı çalışması] reos_ara(ilce=Kadıköy)', ac2[0] === 'Kadıköy', JSON.stringify(ac2));
+  ok('[Alıcı çalışması] İlan bul seçili kalır', await p.locator('nav a[href="#ilanbul"]').getAttribute('aria-current') === 'page');
+  await p.screenshot({ path: path.join(out, 'alici-calismasi.png'), fullPage: true });
+  /* Ölçüm */
+  await p.evaluate(() => { location.hash = '#olcum'; }); await p.waitForTimeout(400);
+  ok('[Ölçüm] sekmeler: Portföy hunisi · Haftalık · Web sayfam', JSON.stringify(await p.locator('#altsekme a').allInnerTexts()) === JSON.stringify(['Portföy hunisi', 'Haftalık', 'Web sayfam']));
+  /* Kılavuz güncel: alt çubuk ve menüdeki her ekran adı kılavuzda geçer */
+  await p.evaluate(() => { location.hash = '#kilavuz'; }); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelectorAll('#view details').forEach(d => { d.open = true; }));
+  const kv = (await p.locator('#view').innerText()).toLocaleLowerCase('tr');
+  const eksik = nav.map(x => x.replace(/\d+$/, '').trim()).concat(menuAdlar).filter(x => !kv.includes(x.toLocaleLowerCase('tr')));
+  ok('[Kılavuz] menüdeki ve alt çubuktaki her ekran kılavuzda anlatılıyor', !eksik.length, 'eksik: ' + eksik.join(', '));
+  ok('[16.12 düzen] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await ctx.close();
+}
+{
+  const { p, ctx, hatalar } = await ac('uye');
+  const nav = (await p.locator('nav a:visible').allInnerTexts()).map(x => x.trim());
+  ok('[Sevilay] alt çubuk değişmedi: İşlerim · İlan bul · Hareket geçmişi', JSON.stringify(nav) === JSON.stringify(['İşlerim', 'İlan bul', 'Hareket geçmişi']), JSON.stringify(nav));
+  await p.click('#menuBtn'); await p.waitForTimeout(150);
+  const menu = await p.locator('#menu').innerText();
+  ok('[Sevilay] menü: Mesajlar, Haftalık, Kılavuz; Özkan ekranları yok', menu.includes('Mesajlar') && menu.includes('Kullanım kılavuzu') && !menu.includes('Ölçüm') && !menu.includes('Fırsatlar') && !menu.includes('null'), menu);
+  await p.click('#menuBtn');
+  await p.evaluate(() => { location.hash = '#ilanbul'; }); await p.waitForSelector('#q_bul');
+  ok('[Sevilay] İlan bul\'da Alıcı çalışması sekmesi yok', await p.locator('#altsekme').isHidden());
+  ok('[Sevilay] JS hatası yok', !hatalar.length, hatalar.join(' | '));
+  await ctx.close();
+}
 await tarayici.close();
 
 const kotu = sonuc.filter(s => !s.ok);

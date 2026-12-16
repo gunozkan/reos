@@ -50,6 +50,24 @@ nav[hidden]{display:none}
 nav a{padding:10px 2px 12px;text-align:center;color:var(--muted);text-decoration:none;font-weight:600;font-size:13px}
 nav a[hidden]{display:none}
 nav a[aria-current="page"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+nav a .rozet{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;line-height:17px}
+nav a .rozet[hidden]{display:none}
+#altsekme{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;max-width:760px;margin:0 auto}
+#altsekme[hidden]{display:none}
+#altsekme a{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+#altsekme a[aria-current="page"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.kalem{display:grid;gap:6px}
+.kalem.bitti{background:var(--bg);border-style:dashed}
+.kalem.bitti .t{text-decoration:line-through}
+.kalem .metin{white-space:pre-wrap;font-size:15px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.ilerleme{display:flex;align-items:center;gap:10px;font-weight:700}
+.ilerleme .bar{flex:1;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.ilerleme .bar i{display:block;height:100%;background:var(--good)}
+.gelen-ozet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gelen-ozet a{display:grid;gap:2px;text-align:center;padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);text-decoration:none}
+.gelen-ozet a b{font-size:22px}
+.gelen-ozet a.var{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.gelen-ozet a span{font-size:13px;color:var(--muted)}
 h2{margin:8px 0 0;font:700 16px/1.2 var(--display);letter-spacing:.1px;text-wrap:balance;display:flex;gap:8px;align-items:baseline}
 h2 .n{font:600 13px var(--body);color:var(--muted)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(15,27,51,.05);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0}
@@ -181,9 +199,10 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px
   <button id="menuBtn" type="button" aria-label="Menü" aria-expanded="false" hidden><span aria-hidden="true">☰</span> Menü</button></div>
 </header>
 <div id="menu" hidden></div>
+<div id="altsekme" hidden></div>
 <main id="view"><div class="spin">Yükleniyor…</div></main>
 <nav id="nav" hidden>
-  <a href="#ekip" data-r="ozkan">Ekip</a><a href="#isler" data-r="ozkan uye">İşler</a><a href="#ilanbul" data-r="ozkan uye">İlan bul</a><a href="#pano" data-r="uye">Hareket geçmişi</a><a href="#firsat" data-r="ozkan">Fırsatlar</a>
+  <a href="#bugun" data-r="ozkan">Bugün</a><a href="#isler" data-r="ozkan uye">İşler</a><a href="#ilanbul" data-r="ozkan uye">İlan bul</a><a href="#gelen" data-r="ozkan">Gelenler<b class="rozet" hidden></b></a><a href="#pano" data-r="uye">Hareket geçmişi</a>
 </nav>
 
 <dialog id="dlg">
@@ -403,7 +422,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.12a';
+var SURUM = '2026.12.16a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -428,7 +447,7 @@ function gfetch(u, o){
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
 var OKUMA = {reos_ben:1, reos_bugun:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
-  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1};
+  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1, reos_site_wa:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? 'n' : '') + u + 'n'; }
@@ -532,36 +551,106 @@ var EV = {arama_onerisi:'Arama listesi', yeni_fsbo:'Yeni FSBO', fsbo_fiyat_dustu
   tanidik_ilan:'Tanıdık ilan', dokunus_onerisi:'Ağ dokunuşu', takibe_al:'Takibe al', ilan_fiyat_dustu:'İlan fiyat düştü',
   pazar_ozeti:'Pazar özeti', haftalik_huni:'Haftalık huni', yeni_portfoy:'Yeni portföy', portfoy_fiyat_dustu:'Portföy fiyat düştü',
   yeni_alici:'Yeni alıcı', teklif_reddedildi:'Teklif reddedildi', temassiz_alici:'Temassız alıcı'};
+/* ---------- Bugün (16.12): sabah tek giriş kapısı — önce cevap ver, ara, gönder, paylaş; piyasa ve olaylar katlanır ---------- */
+var KANAL_AD = {whatsapp_kanal:'WhatsApp kanalı', whatsapp_durum:'WhatsApp durumu', google:'Google İşletme', instagram:'Instagram', linkedin:'LinkedIn'};
+function kalemKart(k, yenile){
+  var bitti = k.durum !== 'bekliyor', res = h('div', {cls:'m'});
+  function isaretle(durum, btn){
+    if (btn) btn.disabled = true;
+    return rpc('reos_bugun_isaretle', {p:{id:k.id, durum:durum}}).then(function(){ k.durum = durum; yenile(); })
+      .catch(function(e){ if (btn) btn.disabled = false; res.textContent = 'Kaydedilemedi: ' + e.message; });
+  }
+  var dugme = [];
+  if (!bitti) {
+    var wa = k.tur === 'mesaj' && waLink(k.tel), tel = k.tur === 'ara' && digits(k.tel);
+    if (wa) dugme.push(h('a', {cls:'btn pri', href:waLink(k.tel, k.metin || ''), target:'_blank', rel:'noopener', text:'WhatsApp\'ta aç ve gönder', onclick:function(){ isaretle('yapildi'); }}));
+    if (tel) dugme.push(h('a', {cls:'btn pri', href:'tel:+90' + tel, text:'Ara 0' + tel.slice(0,3) + ' ' + tel.slice(3,6) + ' ' + tel.slice(6,8) + ' ' + tel.slice(8), onclick:function(){ isaretle('yapildi'); }}));
+    if (k.metin) { var kop = h('button', {type:'button', text:'Metni kopyala'}); kop.addEventListener('click', function(){ kopyala(k.metin, kop); }); dugme.push(kop); }
+    if (k.link && /^https:\/\//.test(k.link)) dugme.push(link(k.link, 'Aç'));
+    if (!wa && !tel) { var bY = h('button', {type:'button', text:k.tur === 'paylas' ? 'Paylaştım' : 'Yapıldı'}); bY.addEventListener('click', function(){ isaretle('yapildi', bY); }); dugme.push(bY); }
+    var bA = h('button', {type:'button', text:'Atla'}); bA.addEventListener('click', function(){ isaretle('atlandi', bA); }); dugme.push(bA);
+  } else {
+    var bG = h('button', {type:'button', text:'Geri al'}); bG.addEventListener('click', function(){ isaretle('bekliyor', bG); });
+    dugme.push(bG);
+  }
+  return h('div', {cls:'card kalem' + (bitti ? ' bitti' : '')}, [
+    h('div', {cls:'row'}, [bitti ? chip(k.durum === 'yapildi' ? '✓ yapıldı' : 'atlandı', k.durum === 'yapildi' ? 'good' : null) : null,
+      k.kanal ? chip(KANAL_AD[k.kanal] || k.kanal) : null, k.eski ? chip(fmtDate(k.gun) + ' tarihli', 'warn') : null]),
+    h('div', {cls:'t', text:(k.kisi ? k.kisi + ' · ' : '') + k.baslik}),
+    (!bitti && k.metin) ? h('div', {cls:'metin', text:k.metin}) : null,
+    (!bitti && k.tur === 'paylas') ? h('div', {cls:'m', text:'Görsel ya da video sabahki Claude bildiriminde; metni buradan kopyala.'}) : null,
+    h('div', {cls:'acts'}, dugme), res]);
+}
 function bugun(){
   loading('Bugünün listesi hazırlanıyor…');
-  rpc('reos_bugun').then(function(d){
+  Promise.all([rpc('reos_bugun'), rpc('reos_bugun_kalem').catch(function(){ return null; })]).then(function(ikili){
+    var d = ikili[0], kd = ikili[1] || {kalemler:[], gelen:{}, yapilan_bugun:0};
     view.dataset.t = 1;
+    GELEN = {web_acik:(kd.gelen || {}).web_acik || 0, site_wa:(kd.gelen || {}).site_wa || 0, mesaj:(kd.gelen || {}).mesaj || 0}; gelenRozet();
     var hn = d.huni || {}, bPid = {}, bRef = {};
-    var out = [h('div', {cls:'m', text:'Güncellendi ' + d.simdi + ' · Fizbot ' + (d.tazelik.fizbot || '?') + ' · aktif ilan ' + (d.tazelik.aktif || '?')}), h('div', {cls:'stat'}, ['Aday','Temas','Görüşme','Yetki'].map(function(s){
-      return h('div', null, [h('b', {text:String(hn[s] || 0)}), h('span', {text:s})]); }))];
-
+    var kal = kd.kalemler || [];
     var ev = d.olaylar || [];
+    var bugunKutu = h('div', {style:'display:grid;gap:12px'});
+    function ciz(){
+      var out = [];
+      kal.sort(function(a, b){ return (a.durum !== 'bekliyor') - (b.durum !== 'bekliyor'); });
+      var top = kal.length, yap = kal.filter(function(k){ return k.durum !== 'bekliyor'; }).length;
+      var tarih = new Date().toLocaleDateString('tr-TR', {day:'numeric', month:'long', weekday:'long'});
+      out.push(h('div', {cls:'card', style:'display:grid;gap:8px'}, [
+        h('div', {cls:'t', text:'Bugün · ' + tarih}),
+        top ? h('div', {cls:'ilerleme'}, [h('span', {text:yap + ' / ' + top + ' tamam'}), h('span', {cls:'bar'}, [h('i', {style:'width:' + Math.round(yap * 100 / top) + '%'})])])
+            : h('div', {cls:'m', text:'Sabah görevlerinin hazırladığı mesaj ve paylaşımlar buraya düşer. Yukarıdan aşağı git.'})]));
+
+      /* 1 · Önce cevap ver */
+      var g = GELEN, gToplam = g.web_acik + g.site_wa + g.mesaj;
+      out.push(sec('1 · Önce cevap ver', gToplam || null, 'Seni bekleyen insanlar: web sayfandan gelen değerleme talepleri, web sayfasından ya da kanaldan WhatsApp yazanlar, ekipten gelen mesajlar. Hepsi Gelenler\'de tek yerde.'));
+      out.push(h('div', {cls:'gelen-ozet'}, [['#webtalep', g.web_acik, 'açık web talebi'], ['#sitewa', g.site_wa, 'web\'den WhatsApp (24 sa)'], ['#mesaj', g.mesaj, 'okunmamış ekip mesajı']].map(function(x){
+        return h('a', {href:x[0], cls:x[1] ? 'var' : ''}, [h('b', {text:String(x[1])}), h('span', {text:x[2]})]); })));
+      out.push.apply(out, devralKartlar);
+
+      /* 2 · Ara */
+      var aranacak = kal.filter(function(k){ return k.tur === 'ara'; });
+      out.push(sec('2 · Ara', (aranacak.length + takipKartlar.length + gorevKartlar.length) || null, 'Bugün telefonla aranacaklar: sabah özetinin seçtikleri, portföy hunisinde takip günü gelenler ve açık görevlerin. Aradıktan sonra sonucu kaydet.'));
+      aranacak.forEach(function(k){ out.push(kalemKart(k, ciz)); });
+      out.push.apply(out, takipKartlar); out.push.apply(out, gorevKartlar);
+      if (!aranacak.length && !takipKartlar.length && !gorevKartlar.length) out.push(empty('Bugün aranacak kayıt yok.'));
+
+      /* 3 · Gönder */
+      var mesaj = kal.filter(function(k){ return k.tur === 'mesaj' || k.tur === 'not'; });
+      out.push(sec('3 · Gönder', mesaj.filter(function(k){ return k.durum === 'bekliyor'; }).length || null, 'Hazır mesajlar: "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen yalnız Gönder\'e basarsın; kalem kendiliğinden "yapıldı" olur. Göndermeyeceksen "Atla".'));
+      if (mesaj.length) mesaj.forEach(function(k){ out.push(kalemKart(k, ciz)); }); else out.push(empty('Bugün için hazır mesaj yok.'));
+
+      /* 4 · Paylaş */
+      var pay = kal.filter(function(k){ return k.tur === 'paylas'; });
+      out.push(sec('4 · Paylaş', pay.filter(function(k){ return k.durum === 'bekliyor'; }).length || null, 'Haftalık paylaşım paketi ve Piyasa Notları. Metni kopyala, görseli sabahki Claude bildiriminden kaydet, paylaşınca "Paylaştım"a bas.'));
+      if (pay.length) pay.forEach(function(k){ out.push(kalemKart(k, ciz)); }); else out.push(empty('Bugün paylaşılacak içerik yok.'));
+
+      /* Piyasa, huni ve olaylar: katlanır */
+      out.push(h('details', {cls:'card katlanir'}, [h('summary', {text:'Piyasa özeti, huni ve olaylar'}), h('div', {style:'display:grid;gap:10px;margin-top:10px'}, piyasaKutu.concat(olayOut))]));
+      bugunKutu.replaceChildren.apply(bugunKutu, out);
+    }
+    var piyasaKutu = [h('div', {cls:'m', text:'Güncellendi ' + d.simdi + ' · Fizbot ' + (d.tazelik.fizbot || '?') + ' · aktif ilan ' + (d.tazelik.aktif || '?')}), h('div', {cls:'stat'}, ['Aday','Temas','Görüşme','Yetki'].map(function(s){
+      return h('div', null, [h('b', {text:String(hn[s] || 0)}), h('span', {text:s})]); }))];
     var pz = d.piyasa;
-    if (pz) out.push(h('div', {cls:'msg'}, [sec(pz.baslik, null, 'Sayfayı açtığın anda canlı hesaplanır (Fizbot ilan verisi). Kalkan ve düşen: dünden bu yana. Çalışma bölgesi: Ataşehir ve Ümraniye\'deki öncelikli 10 mahalle.'),
+    if (pz) piyasaKutu.push(h('div', {cls:'msg'}, [sec(pz.baslik, null, 'Sayfayı açtığın anda canlı hesaplanır (Fizbot ilan verisi). Kalkan ve düşen: dünden bu yana. Çalışma bölgesi: Ataşehir ve Ümraniye\'deki öncelikli 10 mahalle.'),
       h('div', {cls:'m', text:'Son eşitleme ' + (pz.son_esitleme || '?') + (pz.bayat ? ' · ESKİ: Fizbot eşitlemesi 30 saatten uzun süredir gelmedi' : '') + ' · ' + pz.aktif + ' aktif ilan'}),
       h('div', {cls:'piyasa'}, [['yeni', 'yeni (24 saat)'], ['kalkan', 'kalkan'], ['dusen', 'fiyatı düşen'], ['aktif', 'aktif']].map(function(k){
         return h('div', null, [h('b', {text:String(pz.bolge[k[0]])}), h('span', {text:k[1]})]); })),
       h('div', {cls:'m', text:'Üstteki sayılar çalışma bölgen. Tüm Ataşehir + Ümraniye: ' + pz.yeni + ' yeni (' + pz.yeni_fsbo + ' FSBO), ' + pz.kalkan + ' kalkan, ' + pz.dusen + ' fiyatı düşen.'})]));
-    ev.filter(function(r){ return r[1] === 'haftalik_huni'; }).forEach(function(r){ out.push(h('div', {cls:'msg', text:r[13]})); });
+    ev.filter(function(r){ return r[1] === 'haftalik_huni'; }).forEach(function(r){ piyasaKutu.push(h('div', {cls:'msg', text:r[13]})); });
 
+    var devralKartlar = [], takipKartlar = [], gorevKartlar = [];
     if ((d.devral || []).length) {
-      out.push(sec('Ekipten devral: sahip cevap verdi', d.devral.length, 'Ekipten biri (Sevilay, Arzu) mesaj attı ve ilan sahibi olumlu döndü. Bundan sonrası senin: ara, randevu al.'));
-      d.devral.forEach(function(p){ out.push(h('div', {cls:'card hot'}, [
+      devralKartlar.push(sec('Ekipten devral: MS cevap verdi', d.devral.length, 'Ekipten biri (Sevilay, Arzu) mesaj attı ve ilan sahibi olumlu döndü. Bundan sonrası senin: ara, randevu al.'));
+      d.devral.forEach(function(p){ devralKartlar.push(h('div', {cls:'card hot'}, [
         h('div', {cls:'row'}, [chip(p.id), chip('cevap ' + (p.cevap || ''), 'warn')]),
         h('div', {cls:'t', text:(p.ad ? p.ad + ' · ' : '') + (p.baslik || '')}),
         fiyatBagla(bPid, p.id) || (p.fiyat ? h('div', {cls:'price', text:tl(p.fiyat)}) : null),
         p.not ? h('div', {cls:'m', text:p.not}) : null,
         h('div', {cls:'acts'}, [telLinks(p.tel), link(p.url), h('button', {cls:'pri', text:'Sonucu kaydet', onclick:function(){ kaydetAc(p.id, p.ad || p.baslik, p.tel, p.ad); }})])])); });
     }
-    out.push(sec('Takip günü gelenler', d.takip.length, 'Portföy hunisinde takip tarihi bugün ya da geçmiş olan kayıtlar. Aradıktan sonra "Sonucu kaydet"e bas; sonraki tarih kendiliğinden dolar.'));
-    if (!d.takip.length) out.push(empty('Bugün takip günü gelen huni kaydı yok.'));
     d.takip.forEach(function(p){
-      out.push(h('div', {cls:'card hot'}, [
+      takipKartlar.push(h('div', {cls:'card hot'}, [
         h('div', {cls:'row'}, [chip(p.id), chip(p.asama), p.gecikme > 0 ? chip(p.gecikme + ' gün gecikti', 'bad') : chip('bugün', 'warn')]),
         h('div', {cls:'t', text:(p.ad ? p.ad + ' · ' : '') + (p.baslik || '')}),
         fiyatBagla(bPid, p.id),
@@ -569,17 +658,16 @@ function bugun(){
         h('div', {cls:'acts'}, [telLinks(p.tel), link(p.url), h('button', {cls:'pri', text:'Sonucu kaydet', onclick:function(){ kaydetAc(p.id, p.ad || p.baslik, p.tel, p.ad); }})])]));
     });
 
-    out.push(sec('Görevler (bugün + yarın + geciken)', d.gorevler.length, 'Açık görevler. Not kutusuna ne olduğunu söyle, sonra Kapat ya da Ertele. "Ulaşılamıyor / vazgeçti" görevi kapatır ve bir daha çıkmaz.'));
-    if (!d.gorevler.length) out.push(empty('Açık görev yok.'));
     d.gorevler.forEach(function(t){
-      out.push(gorevKart(t));
+      gorevKartlar.push(gorevKart(t));
     });
 
     var rest = ev.filter(function(r){ return r[1] !== 'pazar_ozeti' && r[1] !== 'haftalik_huni'; });
     var groups = {}; var order = [];
     rest.forEach(function(r){ if (!groups[r[1]]) { groups[r[1]] = []; order.push(r[1]); } groups[r[1]].push(r); });
-    out.push(sec('Fırsatlar ve olaylar (son 36 saat)', rest.length, 'Gece ve sabah işlerinin bulduğu fırsatlar: yeni FSBO, fiyatı düşen, alıcına uyan ilan, pes eden satıcı. Bir ilan tek kart; uyan alıcılar altında puana göre sıralı.'));
-    if (!rest.length) out.push(empty('Olay yok. Gece işleri çalışmamış olabilir.'));
+    var olayOut = [];
+    olayOut.push(sec('Fırsatlar ve olaylar (son 36 saat)', rest.length, 'Gece ve sabah işlerinin bulduğu fırsatlar: yeni FSBO, fiyatı düşen, alıcına uyan ilan, pes eden satıcı. Bir ilan tek kart; uyan alıcılar altında puana göre sıralı.'));
+    if (!rest.length) olayOut.push(empty('Olay yok. Gece işleri çalışmamış olabilir.'));
     order.forEach(function(tp){
       var rows = groups[tp];
       var det = h('details', {open: (tp === 'arama_onerisi' || tp.indexOf('favori') === 0) ? '' : null}, [
@@ -606,7 +694,7 @@ function bugun(){
             [h('div', {cls:'acts'}, [link(r[12]), noKopya(no),
               r[12] ? h('button', {text:'Değerle', onclick:function(){ goIlan(r[12]); }}) : null])])));
         });
-        det.appendChild(box); out.push(det); return;
+        det.appendChild(box); olayOut.push(det); return;
       }
       rows.forEach(function(r){
         // [tarih, tür, kayıt, mülk, eski, fiyat, fsbo, kişi, tel, talep, puan, neden, link, not]
@@ -622,9 +710,10 @@ function bugun(){
             r[12] ? h('button', {text:'Değerle', onclick:function(){ goIlan(r[12]); }}) : null,
             (tp === 'arama_onerisi' || r[6] === 'FSBO') ? h('button', {cls:'pri', text:'Sonucu kaydet', onclick:function(){ kaydetAc(r[12] || r[2], r[3], '', ''); }}) : null])]));
       });
-      det.appendChild(box); out.push(det);
+      det.appendChild(box); olayOut.push(det);
     });
-    view.replaceChildren.apply(view, out);
+    ciz();
+    view.replaceChildren(bugunKutu);
     fiyatYukle(bPid, false); fiyatYukle(bRef, 'ref');
   }).catch(fail);
 }
@@ -714,7 +803,7 @@ var lastAra = null;
 function ara(){
   function fld(id, lab, el){ el.id = id; return h('label', {'for':id}, [lab, el]); }
   var tur = h('select', null, [h('option', {text:'Satılık'}), h('option', {text:'Kiralık'})]);
-  var ilce = h('select', null, [h('option', {value:'Ataşehir,Ümraniye', text:'Ataşehir + Ümraniye'}), h('option', {text:'Ataşehir'}), h('option', {text:'Ümraniye'})]);
+  var ilce = h('select', null, [h('option', {value:'Ataşehir,Ümraniye,Kadıköy', text:'Ataşehir + Ümraniye + Kadıköy'}), h('option', {value:'Ataşehir,Ümraniye', text:'Ataşehir + Ümraniye'}), h('option', {text:'Ataşehir'}), h('option', {text:'Ümraniye'}), h('option', {text:'Kadıköy'})]);
   var oda = h('input', {placeholder:'3+1 ya da 2+1,3+1'});
   var kelime = h('input', {placeholder:'mahalle / site (isteğe bağlı)'});
   var min = h('input', {inputmode:'numeric', placeholder:'en az (M)'});
@@ -727,7 +816,7 @@ function ara(){
     h('div', {cls:'grid2'}, [fld('a_oda', 'Oda', oda), fld('a_kel', 'Yer', kelime)]),
     h('div', {cls:'grid3'}, [fld('a_min', 'Bütçe alt', min), fld('a_max', 'Bütçe üst', max), fld('a_fsbo', 'Sahiplik', fsbo)]),
     h('div', {cls:'acts'}, [h('button', {cls:'pri', type:'submit', text:'Ara'})])]);
-  view.replaceChildren(sec('İlan ara (Ataşehir + Ümraniye, Fizbot havuzu)'), h('div', {cls:'m', text:'Her sonuçta önerilen fiyat (RE/MAX gerçekleşen satışlar, yoksa değerleme motoru) ve yaklaşım yorumu var. Sıra: önce FSBO, sonra boş / sahibi oturan, en son kiracılı. Fiyatlar Fizbot\'un son eşitlemesinden: aramadan önce ilanı açıp teyit et.'}), f, res);
+  view.replaceChildren(sec('Alıcı çalışması', null, 'Alıcının kriterlerini gir: Fizbot havuzundaki bütün aktif ilanlar (danışman ilanları dahil) süzülür. Alıcı kaydedilmez, yalnız arama yapılır.'), h('div', {cls:'m', text:'Her sonuçta önerilen fiyat (RE/MAX gerçekleşen satışlar, yoksa değerleme motoru) ve yaklaşım yorumu var. Sıra: önce FSBO, sonra boş / sahibi oturan, en son kiracılı. Fiyatlar Fizbot\'un son eşitlemesinden: aramadan önce ilanı açıp teyit et.'}), f, res);
   if (lastAra) { tur.value = lastAra.tur; ilce.value = lastAra.ilce; oda.value = lastAra.oda; kelime.value = lastAra.kelime; min.value = lastAra.minT; max.value = lastAra.maxT; fsbo.value = lastAra.fsboV; }
   function go(){
     var p = {tur:tur.value, ilce:ilce.value, oda:oda.value.replace(/\s/g, ''), kelime:kelime.value.trim(), min:mn(min.value), max:mn(max.value), fsbo:fsbo.value === '1'};
@@ -1939,6 +2028,7 @@ function mesajRozet(){
     MESAJ_SAYI = d.okunmamis || 0;
     var z = document.getElementById('zilBtn');
     if (z) { z.hidden = false; z.onclick = function(){ location.hash = '#mesaj'; }; var zr = z.querySelector('.rozet'); zr.textContent = MESAJ_SAYI || ''; zr.hidden = !MESAJ_SAYI; z.setAttribute('aria-label', 'Mesajlar' + (MESAJ_SAYI ? ' (' + MESAJ_SAYI + ' okunmamış)' : '')); }
+    gelenRozet();
     var b = document.getElementById('menuBtn'); if (!b) return;
     var r = b.querySelector('.rozet'); if (!r) { r = h('b', {cls:'rozet'}); b.appendChild(r); }
     r.textContent = MESAJ_SAYI ? ' ' + MESAJ_SAYI : ''; r.hidden = !MESAJ_SAYI;
@@ -2137,6 +2227,22 @@ function webZiyaret(){
   }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
 }
 var WZ_GUN = 14;
+/* 16.12: Gelenler → web sayfasından ve WhatsApp kanalından gelen mesajlar */
+var KONU_AD = {abone:'Piyasa Notları abonesi', degerleme:'değerleme', kanal:'kanaldan', genel:'genel'};
+function siteWa(){
+  loading('Web\'den gelen WhatsApp mesajları…');
+  rpc('reos_site_wa', {p:{}}).then(function(d){
+    var rows = d.rows || [];
+    view.replaceChildren(sec('Web\'den WhatsApp', rows.length, 'ozkangun.com\'daki WhatsApp düğmesinden ya da Piyasa Notları kanalından sana yazanlar (son 60 gün). WhatsApp eşitlemesi okudukça buraya düşer. "Tanıdık" = numara zaten CRM\'de.'),
+      rows.length ? h('div', {style:'display:grid;gap:8px'}, rows.map(function(r){
+        return h('div', {cls:'card', style:'display:grid;gap:6px'}, [
+          h('div', {cls:'row'}, [chip(r.zaman), r.konu ? chip(KONU_AD[r.konu] || r.konu, r.konu === 'degerleme' ? 'good' : null) : null, r.tanidik ? chip('tanıdık') : null, r.kisi ? chip('CRM ' + r.kisi) : null]),
+          h('b', {text:r.ad || 'Adı yok'}),
+          r.metin ? h('div', {style:'white-space:pre-wrap', text:r.metin}) : null,
+          r.sayfa ? h('div', {cls:'m', text:'Geldiği sayfa: ' + r.sayfa}) : null,
+          telLinks(r.tel)]); })) : empty('Henüz web sayfasından ya da kanaldan WhatsApp mesajı yok.'));
+  }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+}
 function webTalep(){
   loading('Web talepleri…');
   var sec1 = WEB_SEC; WEB_SEC = '';
@@ -2184,10 +2290,10 @@ function webTalep(){
     if (sec1) { var el = document.getElementById('web-' + sec1); if (el) el.scrollIntoView({block:'start'}); }
   }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
 }
-var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep, webziyaret:webZiyaret};
+var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep, webziyaret:webZiyaret, sitewa:siteWa};
 function route(){
   if (!ROL) return;
-  var def = uyeMi() ? 'isler' : 'ekip';
+  var def = uyeMi() ? 'isler' : 'bugun';
   document.getElementById('menu').hidden = true;
   var k = (location.hash || '#' + def).slice(1);
   /* 04.12: bildirimden gelen bağlantı #isler?is=H0083 → doğrudan o iş */
@@ -2195,13 +2301,16 @@ function route(){
   if (isq) { isFiltre = {sekme:'bugun', kim:uyeMi() ? AD : 'hepsi', ara:isq[2], tumu:true}; IS_SCROLL_GERI = false; history.replaceState(null, '', '#isler'); k = 'isler'; }
   var wq = /^webtalep(?:\?id=(WEB\d{3,6}))?$/.exec(k);
   if (wq) { WEB_SEC = wq[1] || ''; history.replaceState(null, '', '#webtalep'); k = 'webtalep'; }
+  if (k === 'gelen') k = 'webtalep';
+  if (k === 'olcum') k = 'huni';
   if (!R[k] || (uyeMi() && ['pano','isler','sevilay','takip','kilavuz','ilanbul','mesaj','hafta'].indexOf(k) < 0)) k = def;
   var mb = document.getElementById('menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false');
   if (k !== 'mesaj') mesajRozet();
   var isLink = document.querySelector('nav a[href="#isler"]'); if (isLink) isLink.textContent = uyeMi() ? 'İşlerim' : 'İşler';
   [].forEach.call(document.querySelectorAll('nav a'), function(a){
     a.hidden = (a.getAttribute('data-r') || '').split(' ').indexOf(ROL) < 0;
-    if (a.getAttribute('href') === '#' + (k === 'takip' || k === 'sevilay' ? 'isler' : k)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (a.getAttribute('href') === '#' + navAnahtar(k)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  altSekmeKur(k);
   /* 04.12: başka ekrandan İşler'e dönülünce son dokunulan karta git */
   var isEkrani = ['isler','sevilay','takip'].indexOf(k) >= 0;
   if (isEkrani && SON_ROUTE && ['isler','sevilay','takip'].indexOf(SON_ROUTE) < 0) IS_SCROLL_GERI = true;
@@ -2229,10 +2338,32 @@ function basla(){
     route();
   }).catch(function(e){ girisEkrani(e.message); });
 }
+var ALT_GRUP = {
+  gelen: [['webtalep', 'Web talepleri'], ['sitewa', 'Web\'den WhatsApp'], ['mesaj', 'Ekip mesajları']],
+  ilanbul: [['ilanbul', 'İlan no / ad'], ['ara', 'Alıcı çalışması']],
+  olcum: [['huni', 'Portföy hunisi'], ['hafta', 'Haftalık'], ['webziyaret', 'Web sayfam']]};
+function altGrup(k){ for (var g in ALT_GRUP) if (ALT_GRUP[g].some(function(x){ return x[0] === k; })) return g; return ''; }
+function navAnahtar(k){ if (k === 'takip' || k === 'sevilay') return 'isler'; var g = ROL === 'ozkan' ? altGrup(k) : ''; return g === 'gelen' || g === 'ilanbul' ? g : k; }
+function altSekmeKur(k){
+  var el = document.getElementById('altsekme'), g = ROL === 'ozkan' && !GOZUYLE ? altGrup(k) : '';
+  if (!el) return;
+  if (!g) { el.hidden = true; el.replaceChildren(); return; }
+  el.hidden = false;
+  el.replaceChildren.apply(el, ALT_GRUP[g].map(function(x){ var a = h('a', {href:'#' + x[0], text:x[1]}); if (x[0] === k) a.setAttribute('aria-current', 'page'); return a; }));
+}
+var GELEN = {web_acik:0, site_wa:0, mesaj:0};
+function gelenRozet(){
+  var a = document.querySelector('nav a[href="#gelen"]'); if (!a) return;
+  var n = (GELEN.web_acik || 0) + (GELEN.site_wa || 0) + (MESAJ_SAYI || 0), r = a.querySelector('.rozet');
+  if (r) { r.textContent = n ? String(n) : ''; r.hidden = !n; }
+}
 function menuKur(){
   var m = document.getElementById('menu'), b = document.getElementById('menuBtn');
-  var items = [['grp', 'Çalışma'], ROL === 'ozkan' ? ['#listever', 'Özel görev ver (ekibe iş ver)'] : null, ROL === 'ozkan' ? ['#telturu', 'Telefon turu (eksik numaralar)'] : null, ROL === 'ozkan' ? ['#webtalep', 'Web talepleri (ozkangun.com formundan)'] : null, ROL === 'ozkan' ? ['#webziyaret', 'Web sayfam (ozkangun.com ziyaretleri)'] : null, ['#mesaj', 'Mesajlar (ekibe yaz, geri bildirim)'], ['#hafta', 'Haftalık performans'], ['#pano', 'Hareket geçmişi (kim, kime, ne yazdı)'], ROL === 'ozkan' ? ['#bugun', 'Piyasa özeti ve görevlerim'] : null, ROL === 'ozkan' ? ['#ara', 'Alıcıya ilan bul'] : null, ROL === 'ozkan' ? ['#kisi', 'Kişi ara'] : null, ROL === 'ozkan' ? ['#huni', 'Portföy hunisi (aday → yetki sayıları)'] : null,
-    ['grp', 'Yardım'], ['#kilavuz', 'Kullanım kılavuzu']].filter(Boolean);
+  /* 16.12: sade menü. Bugün · İşler · İlan bul · Gelenler alt çubukta; teknik ekranlar en altta "Sistem" */
+  var oz = ROL === 'ozkan';
+  var items = (oz ? [['grp', 'Çalışma'], ['#ekip', 'Ekip (Sevilay, Arzu durumu)'], ['#firsat', 'Fırsatlar'], ['#kisi', 'Kişi ara'], ['#listever', 'Özel görev ver (ekibe iş ver)'], ['#telturu', 'Telefon turu (eksik numaralar)'],
+      ['grp', 'Ölçüm'], ['#olcum', 'Ölçüm (huni, haftalık, web sayfam)']]
+    : [['grp', 'Çalışma'], ['#mesaj', 'Mesajlar'], ['#hafta', 'Haftalık performans']]);
   var gozler = [];
   if (ROL === 'ozkan' && !GOZUYLE) {
     gozler.push(h('div', {cls:'grp', text:'Kişinin gözüyle bak (yalnız bakış)'}));
@@ -2240,9 +2371,10 @@ function menuKur(){
       gozler.push(h('a', {href:'#', text:ilgiEki(e.ad) + ' ekranı', onclick:function(ev){ ev.preventDefault(); gozuyleAc(e.ad); }})); });
   }
   if (GOZUYLE) gozler.push(h('a', {href:'#', text:'Kendi ekranıma dön', onclick:function(ev){ ev.preventDefault(); gozuyleAc(''); }}));
-  m.replaceChildren.apply(m, items.map(function(x){ return x[0] === 'grp' ? h('div', {cls:'grp', text:x[1]}) : h('a', {href:x[0], text:x[1]}); }).concat(gozler).concat([h('div', {cls:'grp', text:'Hesap'}),
+  m.replaceChildren.apply(m, items.map(function(x){ return x[0] === 'grp' ? h('div', {cls:'grp', text:x[1]}) : h('a', {href:x[0], text:x[1]}); }).concat(gozler).concat([h('div', {cls:'grp', text:'Yardım'}), h('a', {href:'#kilavuz', text:'Kullanım kılavuzu'}), h('div', {cls:'grp', text:'Sistem'}),
+    oz ? h('a', {href:'#pano', text:'Hareket geçmişi (kim, kime, ne yazdı)'}) : null,
     h('a', {href:'#', text:'Sayfayı yenile', onclick:function(e){ e.preventDefault(); location.reload(); }}),
-    h('a', {href:'#', text:'Çıkış', onclick:function(e){ e.preventDefault(); m.hidden = true; cikis(); }})]));
+    h('a', {href:'#', text:'Çıkış', onclick:function(e){ e.preventDefault(); m.hidden = true; cikis(); }})]).filter(Boolean));
   b.hidden = false;
   b.onclick = function(){ m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); };
   document.addEventListener('click', function(e){ if (!m.hidden && !m.contains(e.target) && e.target !== b) m.hidden = true; });
@@ -2303,14 +2435,17 @@ var KILAVUZ_UYE = [
   ['Bir şey takıldıysa', ['☰ Menü → "Sayfayı yenile". Olmazsa Özkan\'a ilan numarasıyla birlikte ekran görüntüsü at.']]
 ];
 var KILAVUZ_OZKAN = [
-  ['Ekranlar ve menü', [
-    'Alttaki çubuk: EKİP, İŞLER, İLAN BUL, FIRSATLAR. Sağ üstte ☰ Menü: Hareket geçmişi, Piyasa özeti ve görevlerim, Alıcıya ilan bul, Kişi ara, Portföy hunisi, Kullanım kılavuzu, Kişinin gözüyle bak, Sayfayı yenile, Çıkış.',
-    'EKİP (açılış): her kişinin bugün yapacağı, bugün yaptığı ve geciken işleri. Kişiye dokununca İŞLER o kişiyle açılır. Altta "Bende: aranacak" (ekipten gelen sıcak işler) ve atama kuralları.',
+  ['Ekranlar ve menü (16.12 sade düzen)', [
+    'Alttaki çubuk: BUGÜN, İŞLER, İLAN BUL, GELENLER. Sağ üstte ☰ Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu), Ölçüm, Kişinin gözüyle bak, Kullanım kılavuzu ve en altta Sistem (Hareket geçmişi, Sayfayı yenile, Çıkış).',
+    'BUGÜN (açılış, sabah 15 dakika): yukarıdan aşağı 4 adım. 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları metni; görsel sabahki Claude bildiriminde. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
+    'Bir kalemi yanlışlıkla "yapıldı" ya da "Atla" yaptıysan kartta "Geri al".',
     'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Sekmeler BUGÜN / BEKLEYEN / BİTEN. Kartta "İşi ver" ile işi başkasına ver ya da kendine al; verince o kişiye bildirim gider.',
-    'İLAN BUL: herhangi bir ilanı numarasıyla ya da linkiyle bul; değerleme, emsaller, ekipte kimde olduğu görünür.',
-    'FIRSATLAR: fırsat puanına göre sıralı ilanlar; kartta "Neden?" puanın kalemlerini gösterir.',
-    'Menü → Hareket geçmişi: kim kime ne yazdı, kim cevap verdi. Bildirimleri aç düğmesi burada.',
-    'Menü → Kişinin gözüyle bak → "Arzu\'nun ekranı" / "Sevilay\'ın ekranı": onların ekranını birebir görürsün. Üst bant kırmızı olur; kayıt, atama ve mesaj kapalıdır. Çıkmak için "Kendi ekranıma dön".']],
+    'İLAN BUL iki sekme: "İlan no / ad" herhangi bir ilanı numarası, linki, ilan sahibinin adı ya da telefonuyla bulur (değerleme, emsaller, ekipte kimde). "Alıcı çalışması" alıcının kriterleriyle (satılık/kiralık, Ataşehir, Ümraniye, Kadıköy, oda, mahalle/site, bütçe, yalnız FSBO) Fizbot havuzundaki bütün aktif ilanları süzer; önce FSBO, kiracılılar en sonda. Alıcı kaydedilmez.',
+    'GELENLER üç sekme: Web talepleri (ozkangun.com formu), Web\'den WhatsApp (web sayfasındaki düğmeden ya da Piyasa Notları kanalından yazanlar), Ekip mesajları. Alt çubuktaki kırmızı sayı cevap bekleyenlerin toplamıdır.',
+    'Menü → Ölçüm üç sekme: Portföy hunisi (aday → yetki sayıları), Haftalık performans, Web sayfam (ozkangun.com ziyaretleri).',
+    'Menü → Ekip: her kişinin bugün yapacağı, yaptığı ve geciken işleri. Fırsatlar: fırsat puanına göre sıralı ilanlar.',
+    'Menü → Kişinin gözüyle bak → "Arzu\'nun ekranı" / "Sevilay\'ın ekranı": onların ekranını birebir görürsün. Üst bant kırmızı olur; kayıt, atama ve mesaj kapalıdır. Çıkmak için "Kendi ekranıma dön".',
+    'Bu kılavuz her REOS değişikliğiyle aynı yayında güncellenir.']],
   KILAVUZ_ORTAK_KART,
   ['Özkan\'a özel kart düğmeleri', [
     'İşi ver (şu an X): işi ekipte başka birine ya da kendine verir.',
