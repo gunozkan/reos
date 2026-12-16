@@ -134,6 +134,16 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok("[Claude'a sor] claude.ai açılır, kurallar + ilan + MS mesajı içinde", acilan.startsWith('https://claude.ai/new?q=') && q.includes('Yetkisiz çalışmıyoruz') && q.includes('Findeks') && q.includes('Son 60bin') && q.includes('İLAN:'), q.slice(-300));
   await t4.locator('.card.hot').screenshot({ path: path.join(out, 'claude-sor.png') });
   await t4.getByRole('button', { name: 'Vazgeç' }).click();
+  /* 16.12: Ön RPA kartın üstünde, iki dokunuşla (onaylı) */
+  await t4.getByRole('button', { name: 'Ön RPA', exact: true }).click(); await p.waitForTimeout(80);
+  ok('[Ön RPA] ilk dokunuş onay sorar, kayıt yok', (await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_is' && c.args.p.olay === 'ozet').length)) === 0);
+  await t4.getByRole('button', { name: /Evet → Ön RPA hazırla/ }).click(); await p.waitForTimeout(250);
+  const rpa = await metin(t4);
+  ok('[Ön RPA] metin açılır, WhatsApp\'ta gönder + kopyala', rpa.includes('Ön RPA hazır') && rpa.includes('Özkan Bey 15 dakikada') && (await t4.getByRole('link', { name: "WhatsApp'ta gönder" }).count()) === 1, rpa.slice(0, 300));
+  ok('[Ön RPA] düğme "✓ Ön RPA hazır" olur, takılı kalmaz', rpa.includes('✓ Ön RPA hazır') && !rpa.includes('Hazırlanıyor'));
+  ok('[Ön RPA] reos_is(olay=ozet) + Özkan\'a haber', (await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_is' && c.args.p.olay === 'ozet').length)) === 1);
+  ok('[Ön RPA] Ön RPA metninde mülke özel rakam yok (TL)', !/\d[\d.]*\s*TL/.test(rpa.split('Ön RPA hazır')[1] || ''));
+  await t4.screenshot({ path: path.join(out, 'on-rpa.png') });
   await t4.getByRole('button', { name: 'Ne oldu?' }).click(); await p.waitForTimeout(100);
   const tk = t4.locator('.kisi button', { hasText: 'Kopyala' });
   ok('[Sevilay] MS satırında numara "Kopyala"', await tk.count() === 1);

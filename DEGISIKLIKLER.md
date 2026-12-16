@@ -3,6 +3,11 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 16.12.2026 · s2026.12.16b
+- **Ön RPA** kartın üstünde (Sevilay'ın isteği): MS "bilgi / özet gönderin" derse "Ön RPA" → "Evet → Ön RPA hazırla"; rakamsız özet + "WhatsApp'ta gönder" / "Özeti kopyala", iş Özkan'a geçer. 27.11'den beri yalnız "Ne oldu? → Özet / bilgi istedi" içindeydi (o da duruyor). Kılavuza eklendi.
+- **Bugün hızı:** piyasa özeti 10 dakikalık önbellekten (0,7–6 sn → 50 ms); katlı "Piyasa, huni ve olaylar" kutusundaki fiyatlar yalnız kutu açılınca yüklenir.
+- **Değerleme:** Ataşehir/Ümraniye/Kadıköy dışı ilçelerde ve 2024 satışlarında eski işlemler artık TCMB İstanbul konut (kirada kira) endeksiyle bugüne getiriliyor; web talebi değerlemesi formdaki site adını kullanıyor. Test 219/219.
+
 ## 16.12.2026 · s2026.12.16a
 - Sade düzen (Özkan 16.12: "kayboluyorum"). Alt çubuk: **Bugün · İşler · İlan bul · Gelenler**. Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu) · Ölçüm · Kişinin gözüyle bak · Yardım · en altta Sistem (Hareket geçmişi, yenile, çıkış). Sevilay ve Arzu'nun ekranı değişmedi.
 - **Bugün** (açılış): 1) Önce cevap ver (açık web talebi, web'den WhatsApp, okunmamış mesaj sayıları + MS'si cevap veren ekip işleri) 2) Ara 3) Gönder (hazır mesaj: "WhatsApp'ta aç ve gönder" → kalem kendiliğinden yapıldı) 4) Paylaş (haftalık paket, Piyasa Notları). Üstte "X / Y tamam" çubuğu; "Geri al". Piyasa özeti, huni sayıları ve gece olayları en altta katlı. Eski "Piyasa özeti ve görevlerim" ekranı bunun içine girdi.

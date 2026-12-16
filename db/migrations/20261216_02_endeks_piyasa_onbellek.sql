@@ -1,0 +1,5 @@
+-- 16.12.2026 · (Supabase'de uygulandı: endeks_tum_ilceler_20261216, bugun_piyasa_onbellek_20261216; yedek fn_backup 'endeks_ilce_20261216', 'bugun_hiz_20261216', tablo private.endeks_yedek_20261216)
+-- 1) Endeks: yerel endeksi olmayan ilçe/çeyrekler (Sancaktepe vb., 2024 satışları) TCMB İstanbul KFE ile bugüne getirilir; kirada TCMB İstanbul YKKE.
+--    2024 KFE_IST ayları eklendi (TCMB Aralık 2024 İstanbul yıllık %26,3; Ocak 2025 kaydından geri, ara aylar geometrik). Üç ana ilçenin eski değerleri değişmedi (0 fark). 14 ilçe.
+-- 2) Web talebi değerlemesi formdaki site adını da motora verir (trg_web_task_deger: p_hay = site, p_site = true).
+-- 3) Bugün ekranı: private.piyasa_cache (cron 'piyasa-cache' 10 dk) — app.bugun piyasa özetini 25 dk'dan taze önbellekten okur. reos_bugun 0,7–6 sn → 50 ms.

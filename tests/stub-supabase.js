@@ -15,6 +15,7 @@
     else if (name === 'reos_fiyatlar') { d = {}; ((args && args.p_ids) || []).forEach(function(id){ if (f.fiyatlar[id]) d[id] = f.fiyatlar[id]; }); }
     else if (name === 'reos_gecmis') d = f.gecmis[args.p_id] || null;
     else if (name === 'reos_ata') d = {ok: true, kim: args.p_kime, yeniden: false};
+    else if (name === 'reos_is' && (args.p || {}).olay === 'ozet') d = {ok: true, tel: '05321112233', metin: 'Merhaba, kısa özet şöyle:\n• Mahallede şu an 132 satılık 3+1 ilanı var.\nBu tabloyu Özkan Bey 15 dakikada yüz yüze anlatıyor. Bugün ya da yarın size uygun bir saat var mı?', kart: {durum: 'liderde', durum_ad: 'Özkan\'da'}};
     else if (name === 'reos_is') d = (args.p || {}).olay === 'sahibinden_mesaj' ? {ok: true, sonraki: {ad: 'Uyuyor'}, takip: '2027-04-03', kart: {durum: 'beklemede', durum_ad: 'Beklemeye alındı', takip: '2027-04-03'}} : {ok: true};
     else if (name === 'reos_ilan_kalkmis') d = {ok: true};
     else if (name === 'reos_mesaj_gonder') d = {ok: true, kime: (args.p || {}).kime, id: 99};

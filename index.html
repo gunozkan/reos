@@ -422,7 +422,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.16a';
+var SURUM = '2026.12.16b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -626,7 +626,10 @@ function bugun(){
       if (pay.length) pay.forEach(function(k){ out.push(kalemKart(k, ciz)); }); else out.push(empty('Bugün paylaşılacak içerik yok.'));
 
       /* Piyasa, huni ve olaylar: katlanır */
-      out.push(h('details', {cls:'card katlanir'}, [h('summary', {text:'Piyasa özeti, huni ve olaylar'}), h('div', {style:'display:grid;gap:10px;margin-top:10px'}, piyasaKutu.concat(olayOut))]));
+      var kat = h('details', {cls:'card katlanir'}, [h('summary', {text:'Piyasa özeti, huni ve olaylar'}), h('div', {style:'display:grid;gap:10px;margin-top:10px'}, piyasaKutu.concat(olayOut))]);
+      /* 16.12: olayların fiyatları yalnız kutu açılınca yüklenir (açılış hızı) */
+      kat.addEventListener('toggle', function(){ if (kat.open && !refYuklendi) { refYuklendi = true; fiyatYukle(bRef, 'ref'); } });
+      out.push(kat);
       bugunKutu.replaceChildren.apply(bugunKutu, out);
     }
     var piyasaKutu = [h('div', {cls:'m', text:'Güncellendi ' + d.simdi + ' · Fizbot ' + (d.tazelik.fizbot || '?') + ' · aktif ilan ' + (d.tazelik.aktif || '?')}), h('div', {cls:'stat'}, ['Aday','Temas','Görüşme','Yetki'].map(function(s){
@@ -639,7 +642,7 @@ function bugun(){
       h('div', {cls:'m', text:'Üstteki sayılar çalışma bölgen. Tüm Ataşehir + Ümraniye: ' + pz.yeni + ' yeni (' + pz.yeni_fsbo + ' FSBO), ' + pz.kalkan + ' kalkan, ' + pz.dusen + ' fiyatı düşen.'})]));
     ev.filter(function(r){ return r[1] === 'haftalik_huni'; }).forEach(function(r){ piyasaKutu.push(h('div', {cls:'msg', text:r[13]})); });
 
-    var devralKartlar = [], takipKartlar = [], gorevKartlar = [];
+    var devralKartlar = [], takipKartlar = [], gorevKartlar = [], refYuklendi = false;
     if ((d.devral || []).length) {
       devralKartlar.push(sec('Ekipten devral: MS cevap verdi', d.devral.length, 'Ekipten biri (Sevilay, Arzu) mesaj attı ve ilan sahibi olumlu döndü. Bundan sonrası senin: ara, randevu al.'));
       d.devral.forEach(function(p){ devralKartlar.push(h('div', {cls:'card hot'}, [
@@ -714,7 +717,7 @@ function bugun(){
     });
     ciz();
     view.replaceChildren(bugunKutu);
-    fiyatYukle(bPid, false); fiyatYukle(bRef, 'ref');
+    fiyatYukle(bPid, false);
   }).catch(fail);
 }
 
@@ -1589,6 +1592,21 @@ function telYaz(p){ var d = digits(p); return d ? '0' + d.slice(0,3) + ' ' + d.s
 function kalktiMesaj(x){ return kimim().giris + ilanYer(x) + ' ilanınızı yayında göremedim. Sattınız mı, yoksa bir süre ara mı verdiniz? Ara verdiyseniz uygun bir zamanda kısaca görüşebiliriz.'; }
 function isBaslik(x){ return [mah(x.mahalle), siteAdi(x), x.oda].filter(Boolean).join(' ') + (x.no ? ' (ilan ' + x.no + ')' : ''); }
 
+/* 16.12 Sevilay: "Ön RPA" kartın üstünde (eskiden "Ne oldu? → Özet / bilgi istedi" içindeydi). MS bilgi/özet isteyince basılır: rakamsız özet + iş Özkan'a. */
+function onRpaBtn(x, kutu){
+  var b = h('button', {type:'button', text:'Ön RPA'}), ilk = true;
+  b.addEventListener('click', function(){
+    if (ilk) { ilk = false; b.textContent = 'MS özet/bilgi istedi mi? Evet → Ön RPA hazırla'; b.classList.add('birak'); return; }
+    b.disabled = true; b.textContent = 'Hazırlanıyor…';
+    isHareket(x, 'ozet', 'Ön RPA istendi').then(function(r){
+      if (!r.ok || !r.metin) { b.disabled = false; b.textContent = 'Ön RPA'; ilk = true; b.classList.remove('birak'); kutu.replaceChildren(h('div', {cls:'kural', text:r.neden || 'Ön RPA hazırlanamadı'})); return; }
+      if (uyeMi() && LIDERE_BILDIRIM.ozet) atamaHaber('Özkan', x.id, isBaslik(x), LIDERE_BILDIRIM.ozet + '. ' + AD + ': Ön RPA gönderildi.');
+      b.textContent = '✓ Ön RPA hazır'; b.classList.remove('birak');
+      ozetGoster(kutu, r);
+    }).catch(function(e){ b.disabled = false; b.textContent = 'Ön RPA'; ilk = true; kutu.replaceChildren(h('div', {cls:'kural', text:e.message})); });
+  });
+  return b;
+}
 function ozetGoster(kutu, r){
   var cp = h('button', {text:'Özeti kopyala'}); cp.addEventListener('click', function(){ kopyala(r.metin, cp); });
   kutu.replaceChildren(h('div', {cls:'card hot', style:'display:grid;gap:8px'}, [
@@ -1783,7 +1801,7 @@ function isKart(x, yenile, fiyatYer){
     x.kapanis ? h('div', {cls:'m', text:'Kapanış: ' + x.kapanis}) : null,
     h('div', {cls:'sira', text:'Sıradaki: ' + ((x.sonraki || {}).ad || '-') + (x.beklenen ? ' → ' + (x.beklenen === AD ? 'SEN' : x.beklenen) : '')}),
     msjYer,
-    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn, h('button', {type:'button', text:'Claude\'a sor', onclick:function(){ claudeSor(x, kutu, fiyatYer); }})]).filter(Boolean)) : null,
+    ana.length || x.durum !== 'kapandi' || geriBtn ? h('div', {cls:'acts'}, ana.concat(x.durum === 'kapandi' ? [geriBtn] : [noBtn, onRpaBtn(x, kutu), h('button', {type:'button', text:'Claude\'a sor', onclick:function(){ claudeSor(x, kutu, fiyatYer); }})]).filter(Boolean)) : null,
     kutu,
     ayrinti.length ? h('details', {cls:'ayrinti', ontoggle:function(e){ var k = e.target.closest('.card.is'); if (k) k.classList.toggle('ayr-acik', e.target.open); }}, [h('summary', {cls:'ayr-ozet', text:'Ayrıntı'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, ayrinti)]) : null];
   var c = h('div', {cls:'card is ' + ac[0] + (x.yayinda === false ? ' pasif' : ''), 'data-id':x.id}, kids.filter(Boolean));
@@ -2383,6 +2401,7 @@ var KILAVUZ_ORTAK_KART = ['Kart nasıl okunur (yukarıdan aşağı)', [
     'Üst satır rozetleri: işin durumu (Atandı, Temas edildi, Cevap geldi, Özkan\'da, Randevu, Beklemede, Kapandı), "Deneme: N" (kaç kez temas edildi), "Sonraki takip: GG.AA" (gecikmişse kaç gün gecikti yazar). Özkan\'ın ekranında ayrıca "Sahibi: kim".',
     'Başlık: mahalle · site · oda · m². Altındaki renkli bant işin aciliyetini söyler (BUGÜN, SAHİP CEVAP VERDİ, İLAN KALKTI gibi).',
     'Fiyat satırı: "İlan fiyatı X · Önerilen Y (%Z üstünde/altında)". Önerilen fiyat RE/MAX\'in gerçekleşen satışlarından gelir, Fizbot\'tan değil.',
+    'Ön RPA: MS "bilgi / özet gönderin" derse kartta "Ön RPA"ya bas, "Evet → Ön RPA hazırla" ile onayla. Rakamsız kısa özet açılır: "WhatsApp\'ta gönder" ya da "Özeti kopyala". İş Özkan\'a geçer, o arar. ("Ne oldu? → Özet / bilgi istedi" aynı işi yapar.)',
     'Telefonu olan her kartta "Sahip: ad · numara" satırı vardır; ilan kalkmış olsa da numara görünür, ARA ve WhatsApp oradan.',
     '"Dayanak" satırı: muhtemel işlem aralığı (önerilen fiyatın ±%5\'i), hangi kuralla bulunduğu (AYNI SİTE / eş segment / mahalle segmenti), kaç emsal olduğu ve güven. Dokununca satışlar tek tek açılır: tarih, site, m², kat, yaş, liste ve satış fiyatı, ofis ve danışman.',
     '"GÜVEN DÜŞÜK, tek rakam yok": benzer satış yetmedi; sistem rakam uydurmaz. Sahibe fiyat söyleme.',
