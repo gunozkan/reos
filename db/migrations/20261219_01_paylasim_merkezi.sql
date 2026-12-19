@@ -1,0 +1,9 @@
+-- 19.12.2026 · İçerik paylaşım merkezi (Supabase migration: paylasim_merkezi_20261219)
+-- private.paylasim: kalem_id → bugun_kalem, kanal ig_reels|ig_story|ig_gorsel|fb_reels|fb_gorsel, medya_url (https), metin, durum
+--   taslak → (REOS "Paylaş") onayli → ig_konteyner → ig_isleniyor → ig_yayin → yayinda
+--                                    → fb_basla → fb_yukle → fb_son → yayinda ; hata
+-- private.paylasim_isle(): pg_cron 'paylasim_isle' her dakika; pg_net cevapları net._http_response'tan (private.net_cevap).
+--   Tüm kanallar bitince bugun_kalem 'yapildi' (yapan 'Otomatik paylaşım'); hata varsa Özkan'a ic_mesaj.
+-- private.paylasim_ekle(kaynak, kalem jsonb, kanallar jsonb): haftalık paket görevi tek çağrıda kalem + kanallar yazar.
+-- public.reos_paylas({id}): yalnız Özkan; taslak kanalları onayli yapar.
+-- public.reos_bugun_kalem: kalemlere 'oto' dizisi (kanal, durum, hata) eklendi. Yedek: private.fn_backup tag 'paylasim_20261219'.

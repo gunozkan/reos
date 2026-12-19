@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 19.12.2026 · s2026.12.19a
+- **Otomatik paylaşım (İçerik paylaşım merkezi):** Bugün → 4 · Paylaş'ta Instagram/Facebook kalemlerinde "Paylaş: Instagram + Facebook" düğmesi; onaylayınca sunucu Reels, hikâye ve Facebook sayfasına 1–3 dakikada yayınlar, kalem kendiliğinden "yapıldı" olur, kartta kanal kanal durum yazar. Google, LinkedIn, WhatsApp kalemleri eskisi gibi ("Paylaştım"). Veritabanı: db/migrations/20261219_01_paylasim_merkezi.sql. Kılavuz güncel. Test 223/223.
+
 ## 16.12.2026 · s2026.12.16b
 - **Ön RPA** kartın üstünde (Sevilay'ın isteği): MS "bilgi / özet gönderin" derse "Ön RPA" → "Evet → Ön RPA hazırla"; rakamsız özet + "WhatsApp'ta gönder" / "Özeti kopyala", iş Özkan'a geçer. 27.11'den beri yalnız "Ne oldu? → Özet / bilgi istedi" içindeydi (o da duruyor). Kılavuza eklendi.
 - **Bugün hızı:** piyasa özeti 10 dakikalık önbellekten (0,7–6 sn → 50 ms); katlı "Piyasa, huni ve olaylar" kutusundaki fiyatlar yalnız kutu açılınca yüklenir.
