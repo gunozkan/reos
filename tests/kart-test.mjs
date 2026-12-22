@@ -319,6 +319,17 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Bugün] yapılan kalemde "Geri al"', await p.locator('.kalem.bitti', { hasText: 'Cem S.' }).getByRole('button', { name: 'Geri al' }).isVisible());
   ok('[Gelenler] alt çubuk rozeti 4', (await p.locator('nav a[href="#gelen"] .rozet').innerText()).trim() === '4');
   for (const y of YASAK) ok(`[Bugün] ekranda "${y}" yok`, !bg.includes(y));
+  /* 22.12: Veriler satırı */
+  const vr = p.locator('#veriler');
+  ok('[Veriler] Bugün\'ün en üstünde', await p.evaluate(() => { const v = document.getElementById('veriler'); return !!v && !v.previousElementSibling; }));
+  const vt = await vr.innerText();
+  ok('[Veriler] iki son okuma saati + son sonuç', /Fizbot bugün \d\d:\d\d/.test(vt) && /RE\/MAX 21\.12 \d\d:\d\d/.test(vt) && vt.includes('✓ Bitti') && vt.includes('33.258 ilan'), vt);
+  await vr.getByRole('button', { name: 'İlanları yenile' }).click(); await p.waitForTimeout(300);
+  ok('[Veriler] basınca istek veritabanına (reos_veri_iste tur=ilan)', (await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_veri_iste').map(c => c.args.p.tur))).join() === 'ilan');
+  const vt2 = await vr.innerText();
+  ok('[Veriler] bilgisayar/Chrome kapalıysa açıkça yazar, düğme kilitlenir', vt2.includes('bilgisayar ya da Chrome kapalı görünüyor') && vt2.includes('Açılınca kendiliğinden başlar') && await vr.getByRole('button', { name: 'İstendi…' }).isDisabled(), vt2);
+  ok('[Veriler] WhatsApp düğmesi yok (kurulu değil)', !vt2.includes('WhatsApp'));
+  await vr.screenshot({ path: path.join(out, 'veriler.png') });
   ok('[Bugün] "site" kelimesi tek başına yok', !/\bsite\b/i.test(bg.replace(/ozkangun\.com/g, '')), bg.match(/.{20}\bsite\b.{20}/i));
   /* 22.12: Para listesi */
   const para = p.locator('#para'), pt = await para.innerText();
@@ -376,6 +387,7 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   const menu = await p.locator('#menu').innerText();
   ok('[Sevilay] menü: Mesajlar, Haftalık, Kılavuz; Özkan ekranları yok', menu.includes('Mesajlar') && menu.includes('Kullanım kılavuzu') && !menu.includes('Ölçüm') && !menu.includes('Fırsatlar') && !menu.includes('null'), menu);
   await p.click('#menuBtn');
+  ok('[Sevilay] Veriler satırı yok', (await p.locator('#veriler').count()) === 0 && !(await p.evaluate(() => (window.__CAGRI || []).some(c => c.name === 'reos_veri_durum'))));
   await p.evaluate(() => { location.hash = '#ilanbul'; }); await p.waitForSelector('#q_bul');
   ok('[Sevilay] İlan bul\'da Alıcı çalışması sekmesi yok', await p.locator('#altsekme').isHidden());
   ok('[Sevilay] JS hatası yok', !hatalar.length, hatalar.join(' | '));

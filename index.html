@@ -422,7 +422,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.22a';
+var SURUM = '2026.12.22b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -447,7 +447,7 @@ function gfetch(u, o){
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
 var OKUMA = {reos_ben:1, reos_bugun:1, reos_para:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
-  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1, reos_site_wa:1};
+  reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1, reos_site_wa:1, reos_veri_durum:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
   return ad + '\'' + ('aeıioöuü'.indexOf(son) >= 0 ? 'n' : '') + u + 'n'; }
@@ -621,6 +621,43 @@ function paraKart(x, tazele){
       h('div', {cls:'acts'}, [telLinks(x.tel), link(x.link, 'İlan')]),
       not, adim, tar, h('div', {cls:'acts'}, [bK, bB]), res])]);
 }
+/* 22.12: "Veriler" satırı — İlanları yenile (Fizbot + RE/MAX). İstek veritabanına yazılır; Chrome eklentisi (4.14+) dakikada bir alır. Telefondan da çalışır. */
+function saatGun(ts){
+  if (!ts) return '—';
+  var d = new Date(ts), n = new Date(), iki = function(x){ return ('0' + x).slice(-2); }, s = iki(d.getHours()) + ':' + iki(d.getMinutes());
+  return d.toDateString() === n.toDateString() ? 'bugün ' + s : iki(d.getDate()) + '.' + iki(d.getMonth() + 1) + ' ' + s;
+}
+function veriYukle(kutu){
+  var bekle = null;
+  function yukle(){ rpc('reos_veri_durum').then(ciz).catch(function(){ kutu.replaceChildren(); }); }
+  function ciz(d){
+    var i = d.ilan, simdi = new Date(d.simdi).getTime();
+    var nabizYas = d.nabiz ? simdi - new Date(d.nabiz).getTime() : Infinity, kapali = nabizYas > 3 * 60000;
+    var aktif = i && ['istendi', 'alindi', 'calisiyor'].indexOf(i.durum) >= 0;
+    var yakin = i && simdi - new Date(i.durum_at).getTime() < 12 * 3600000;
+    var durum = '', renk = 'var(--ink)';
+    if (i && aktif) {
+      if (!d.nabiz) { durum = 'İstendi ' + saatGun(i.istendi) + ' · Chrome eklentisi henüz yeni sürümde (4.14) değil: bilgisayarda chrome://extensions → "Fizbot → Özkan CRM" kartında yenile (↻).'; renk = 'var(--warn)'; }
+      else if (kapali) { durum = (i.durum === 'calisiyor' ? 'Çalışırken' : 'İstendi ' + saatGun(i.istendi) + ' ·') + ' bilgisayar ya da Chrome kapalı görünüyor (eklenti son görüldü ' + saatGun(d.nabiz) + '). Açılınca kendiliğinden başlar.'; renk = 'var(--warn)'; }
+      else if (i.durum === 'calisiyor') { durum = 'Çalışıyor: Fizbot + RE/MAX okunuyor (birkaç dakika sürer)…'; renk = 'var(--accent)'; }
+      else { durum = 'İstendi ' + saatGun(i.istendi) + ' · eklenti bir dakika içinde başlatacak…'; renk = 'var(--accent)'; }
+    } else if (i && yakin && i.durum === 'bitti') { durum = '✓ Bitti ' + saatGun(i.durum_at) + (i.mesaj ? ' · ' + i.mesaj : ''); renk = 'var(--good)'; }
+    else if (i && yakin && i.durum === 'hata') { durum = 'Hata ' + saatGun(i.durum_at) + ': ' + (i.mesaj || 'bilinmiyor'); renk = 'var(--bad)'; }
+    var btn = h('button', {type:'button', cls:'pri', text:aktif ? 'İstendi…' : 'İlanları yenile'});
+    btn.disabled = !!aktif;
+    btn.addEventListener('click', function(){
+      btn.disabled = true; btn.textContent = 'İsteniyor…';
+      rpc('reos_veri_iste', {p:{tur:'ilan'}}).then(yukle).catch(function(e){ btn.disabled = false; btn.textContent = 'İlanları yenile'; alert(e.message); });
+    });
+    kutu.replaceChildren(h('div', {cls:'card', style:'display:grid;gap:8px'}, [
+      h('div', {cls:'row', style:'align-items:center;gap:10px'}, [h('b', {text:'Veriler'}), btn]),
+      h('div', {cls:'m', text:'Fizbot ' + saatGun(d.fizbot) + ' · RE/MAX ' + saatGun(d.remax)}),
+      durum ? h('div', {cls:'veri-durum', style:'font-weight:600;color:' + renk, text:durum}) : null]));
+    clearTimeout(bekle);
+    if (aktif) bekle = setTimeout(function(){ if (kutu.isConnected) yukle(); }, 15000);
+  }
+  yukle();
+}
 function paraYukle(kutu){
   return rpc('reos_para').then(function(d){
     var l = (d && d.isler) || [];
@@ -638,10 +675,10 @@ function bugun(){
     var hn = d.huni || {}, bPid = {}, bRef = {};
     var kal = kd.kalemler || [];
     var ev = d.olaylar || [];
-    var bugunKutu = h('div', {style:'display:grid;gap:12px'}), paraKutu = h('div', {id:'para', style:'display:grid;gap:10px'});
-    paraYukle(paraKutu);
+    var bugunKutu = h('div', {style:'display:grid;gap:12px'}), paraKutu = h('div', {id:'para', style:'display:grid;gap:10px'}), veriKutu = h('div', {id:'veriler'});
+    paraYukle(paraKutu); veriYukle(veriKutu);
     function ciz(){
-      var out = [];
+      var out = [veriKutu];
       kal.sort(function(a, b){ return (a.durum !== 'bekliyor') - (b.durum !== 'bekliyor'); });
       var top = kal.length, yap = kal.filter(function(k){ return k.durum !== 'bekliyor'; }).length;
       var tarih = new Date().toLocaleDateString('tr-TR', {day:'numeric', month:'long', weekday:'long'});
@@ -2507,6 +2544,7 @@ var KILAVUZ_UYE = [
 var KILAVUZ_OZKAN = [
   ['Ekranlar ve menü (16.12 sade düzen)', [
     'Alttaki çubuk: BUGÜN, İŞLER, İLAN BUL, GELENLER. Sağ üstte ☰ Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu), Ölçüm, Kişinin gözüyle bak, Kullanım kılavuzu ve en altta Sistem (Hareket geçmişi, Sayfayı yenile, Çıkış).',
+    'VERİLER (Bugün\'ün en üstü): "İlanları yenile" Fizbot ve RE/MAX Pazaryeri\'ni birlikte okutur; yanında ikisinin son okuma saati yazar. Telefondan da basılır: istek kaydedilir, bilgisayardaki Chrome eklentisi bir dakika içinde alır. Durum satırı: istendi → çalışıyor → bitti ya da hata. Bilgisayar veya Chrome kapalıysa bunu yazar; açılınca kendiliğinden başlar. Yalnız senin ekranında.',
     'BUGÜN (açılış, sabah 15 dakika): en üstte PARA LİSTESİ, altında 4 adım. Para listesi: kapanınca para getirecek canlı işler; işe dokununca durum, telefon ve "Ne oldu?" açılır, sıradaki adımı ve tarihi yazıp Kaydet\'e bas, iş bitince "İş kapandı". 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları. Instagram + Facebook kaleminde "Paylaş: Instagram + Facebook" düğmesine bas, onayla: Reels, hikâye ve Facebook sayfası 1–3 dakikada kendiliğinden yayınlanır, kalem kendiliğinden "yapıldı" olur. Google, LinkedIn ve WhatsApp kalemlerinde metni kopyala, görsel sabahki Claude bildiriminde; paylaşınca "Paylaştım"a bas. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
     'Bir kalemi yanlışlıkla "yapıldı" ya da "Atla" yaptıysan kartta "Geri al".',
     'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Sekmeler BUGÜN / BEKLEYEN / BİTEN. Kartta "İşi ver" ile işi başkasına ver ya da kendine al; verince o kişiye bildirim gider.',

@@ -1,0 +1,6 @@
+-- 22.12.2026 · REOS "Veriler" satırı (Supabase'de uygulandı: migration veri_istek_20261222)
+-- private.veri_istek (tur ilan|whatsapp, durum istendi→alindi→calisiyor→bitti|hata, mesaj), private.eklenti_nabiz (eklentinin son görülmesi + sürüm)
+-- Eklenti (anon + ingest token): public.veri_istek_al(p_token, p_surum) dakikada bir — nabız + bekleyen ilan isteğini alır; 24 saatte alınmayan istek "hata: süresi doldu".
+--   public.veri_istek_durum(p_token, p_id, p_durum, p_mesaj).
+-- REOS (yalnız Özkan): public.reos_veri_durum() (fizbot/remax son okuma, nabız, son istek), public.reos_veri_iste({tur:'ilan'}) — 2 saat içinde açık istek varsa yenisini açmaz.
+-- WhatsApp: tablo hazır, düğme yok — WhatsApp eşitlemesi görevinin API (fire) anahtarı kurulmadı.

@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 22.12.2026 · s2026.12.22b
+- **Veriler satırı** (Bugün'ün en üstü, yalnız Özkan): "İlanları yenile" Fizbot + RE/MAX Pazaryeri'ni birlikte okutur; yanında ikisinin son okuma saati. Telefondan da çalışır: istek veritabanına yazılır, Chrome eklentisi (v4.14.0) dakikada bir alır. Durum: istendi → çalışıyor → bitti / hata; eklenti 3 dakikadır görülmediyse "bilgisayar ya da Chrome kapalı görünüyor". WhatsApp düğmesi bu sürümde yok (görevin API anahtarı kurulu değil). Kılavuz güncellendi, test 234/234.
+
 ## 22.12.2026 · s2026.12.22a
 - **Para listesi:** Bugün'ün en üstünde, kapanınca para getirecek canlı işler. İş katlı durur; dokununca durum, telefon, "Ne oldu?", sıradaki adım ve tarih. "İş kapandı" deyince listeden kalkar. Yalnız Özkan görür. Veritabanı: db/migrations/20261222_01_para_listesi.sql. Kılavuz güncel. Test 228/228.
 
