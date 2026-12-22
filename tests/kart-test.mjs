@@ -320,6 +320,19 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Gelenler] alt çubuk rozeti 4', (await p.locator('nav a[href="#gelen"] .rozet').innerText()).trim() === '4');
   for (const y of YASAK) ok(`[Bugün] ekranda "${y}" yok`, !bg.includes(y));
   ok('[Bugün] "site" kelimesi tek başına yok', !/\bsite\b/i.test(bg.replace(/ozkangun\.com/g, '')), bg.match(/.{20}\bsite\b.{20}/i));
+  /* 22.12: Para listesi */
+  const para = p.locator('#para'), pt = await para.innerText();
+  ok('[Para] Bugün\'de 1. adımdan önce', bg.indexOf('Para listesi') >= 0 && bg.indexOf('Para listesi') < bg.indexOf('1 · Önce cevap ver'));
+  ok('[Para] 3 iş, katlı, sıradaki adım görünür', await para.locator('details.para').count() === 3 && !(await para.locator('details.para').first().evaluate(e => e.open)) && pt.includes('Sıradaki: Tech Plaza gösterimi 10:30'), pt);
+  ok('[Para] tarih rozetleri: bugün / gecikti', pt.includes('bugün') && pt.includes('2 gün gecikti'), pt);
+  const pk = para.locator('details.para').first();
+  await pk.locator('summary').click();
+  ok('[Para] açılınca arama linki', await pk.locator('a[href="tel:+905320000001"]').isVisible());
+  await p.screenshot({ path: path.join(out, 'bugun-para.png') });
+  await pk.getByLabel('Ne oldu?').fill('Beğendi, rakam konuşulacak'); await pk.getByLabel('Sıradaki adım').fill('Rakamı al'); await pk.getByLabel('Adım tarihi').fill('2026-12-20');
+  await pk.getByRole('button', { name: 'Kaydet' }).click(); await p.waitForTimeout(200);
+  const pc = await p.evaluate(() => window.__CAGRI.filter(c => c.name === 'reos_para_kaydet').map(c => c.args.p));
+  ok('[Para] Kaydet → reos_para_kaydet', pc.length === 1 && pc[0].id === 1 && pc[0].not === 'Beğendi, rakam konuşulacak' && pc[0].adim === 'Rakamı al' && pc[0].tarih === '2026-12-20', JSON.stringify(pc));
   await p.screenshot({ path: path.join(out, 'bugun.png'), fullPage: true });
   /* Gelenler */
   await p.click('nav a[href="#gelen"]');

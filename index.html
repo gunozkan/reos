@@ -422,7 +422,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.19a';
+var SURUM = '2026.12.22a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -446,7 +446,7 @@ function gfetch(u, o){
   return fetch(u, o);
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
-var OKUMA = {reos_ben:1, reos_bugun:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
+var OKUMA = {reos_ben:1, reos_bugun:1, reos_para:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
   reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1, reos_site_wa:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
@@ -602,6 +602,33 @@ function kalemKart(k, yenile){
     (k.oto && k.oto.length) ? h('div', {cls:'m', text:otoDurum(k.oto)}) : null,
     h('div', {cls:'acts'}, dugme), res]);
 }
+/* ---------- Para listesi (22.12): canlı işler, Bugün'ün en üstünde. Bitene kadar durur; her işte sıradaki adım ve tarih. ---------- */
+function paraKart(x, tazele){
+  var gec = x.tarih && x.gecikme > 0, bg = x.tarih && x.gecikme === 0;
+  var not = h('textarea', {'aria-label':'Ne oldu?', placeholder:'Ne oldu? Örn: "Yazılı teklif getirecek"', style:'min-height:56px'}),
+      adim = h('input', {type:'text', 'aria-label':'Sıradaki adım', placeholder:'Sıradaki adım', value:x.adim || ''}),
+      tar = h('input', {type:'date', 'aria-label':'Adım tarihi', value:x.tarih || ''}), res = h('div', {cls:'m'});
+  function gonder(p, btn){ btn.disabled = true; res.textContent = 'Kaydediliyor…'; p.id = x.id;
+    rpc('reos_para_kaydet', {p:p}).then(tazele).catch(function(e){ btn.disabled = false; res.textContent = 'Kaydedilemedi: ' + e.message; }); }
+  var bK = h('button', {type:'button', cls:'pri', text:'Kaydet'}), bB = h('button', {type:'button', text:'İş kapandı'});
+  bK.addEventListener('click', function(){ gonder({not:not.value.trim(), adim:adim.value.trim(), tarih:tar.value}, bK); });
+  bB.addEventListener('click', function(){ if (confirm('"' + x.baslik + '" listeden kalksın mı?')) gonder({not:not.value.trim(), kapat:true}, bB); });
+  return h('details', {cls:'card para' + (gec || bg ? ' hot' : '')}, [
+    h('summary', null, [h('span', {cls:'t', text:x.baslik}), ' ', x.tarih ? chip(gec ? fmtDate(x.tarih) + ' · ' + x.gecikme + ' gün gecikti' : (bg ? 'bugün' : fmtDate(x.tarih)), gec ? 'bad' : (bg ? 'warn' : null)) : null,
+      h('div', {cls:'m', text:'Sıradaki: ' + (x.adim || 'yazılmadı')})]),
+    h('div', {style:'display:grid;gap:10px;margin-top:10px'}, [
+      x.durum_notu ? h('div', {cls:'metin', text:x.durum_notu}) : null,
+      h('div', {cls:'acts'}, [telLinks(x.tel), link(x.link, 'İlan')]),
+      not, adim, tar, h('div', {cls:'acts'}, [bK, bB]), res])]);
+}
+function paraYukle(kutu){
+  return rpc('reos_para').then(function(d){
+    var l = (d && d.isler) || [];
+    kutu.replaceChildren(sec('Para listesi', l.length || null, 'Kapanınca para getirecek canlı işler. İşe dokun: durumu gör, ara, ne olduğunu yaz, sıradaki adımı ve tarihi değiştir. İş kapanana kadar burada kalır.'));
+    if (!l.length) kutu.appendChild(empty('Canlı iş yok.'));
+    l.forEach(function(x){ kutu.appendChild(paraKart(x, function(){ return paraYukle(kutu); })); });
+  }).catch(function(e){ kutu.replaceChildren(sec('Para listesi'), empty('Yüklenemedi: ' + e.message)); });
+}
 function bugun(){
   loading('Bugünün listesi hazırlanıyor…');
   Promise.all([rpc('reos_bugun'), rpc('reos_bugun_kalem').catch(function(){ return null; })]).then(function(ikili){
@@ -611,7 +638,8 @@ function bugun(){
     var hn = d.huni || {}, bPid = {}, bRef = {};
     var kal = kd.kalemler || [];
     var ev = d.olaylar || [];
-    var bugunKutu = h('div', {style:'display:grid;gap:12px'});
+    var bugunKutu = h('div', {style:'display:grid;gap:12px'}), paraKutu = h('div', {id:'para', style:'display:grid;gap:10px'});
+    paraYukle(paraKutu);
     function ciz(){
       var out = [];
       kal.sort(function(a, b){ return (a.durum !== 'bekliyor') - (b.durum !== 'bekliyor'); });
@@ -621,6 +649,8 @@ function bugun(){
         h('div', {cls:'t', text:'Bugün · ' + tarih}),
         top ? h('div', {cls:'ilerleme'}, [h('span', {text:yap + ' / ' + top + ' tamam'}), h('span', {cls:'bar'}, [h('i', {style:'width:' + Math.round(yap * 100 / top) + '%'})])])
             : h('div', {cls:'m', text:'Sabah görevlerinin hazırladığı mesaj ve paylaşımlar buraya düşer. Yukarıdan aşağı git.'})]));
+
+      out.push(paraKutu);
 
       /* 1 · Önce cevap ver */
       var g = GELEN, gToplam = g.web_acik + g.site_wa + g.mesaj;
@@ -2477,7 +2507,7 @@ var KILAVUZ_UYE = [
 var KILAVUZ_OZKAN = [
   ['Ekranlar ve menü (16.12 sade düzen)', [
     'Alttaki çubuk: BUGÜN, İŞLER, İLAN BUL, GELENLER. Sağ üstte ☰ Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu), Ölçüm, Kişinin gözüyle bak, Kullanım kılavuzu ve en altta Sistem (Hareket geçmişi, Sayfayı yenile, Çıkış).',
-    'BUGÜN (açılış, sabah 15 dakika): yukarıdan aşağı 4 adım. 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları. Instagram + Facebook kaleminde "Paylaş: Instagram + Facebook" düğmesine bas, onayla: Reels, hikâye ve Facebook sayfası 1–3 dakikada kendiliğinden yayınlanır, kalem kendiliğinden "yapıldı" olur. Google, LinkedIn ve WhatsApp kalemlerinde metni kopyala, görsel sabahki Claude bildiriminde; paylaşınca "Paylaştım"a bas. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
+    'BUGÜN (açılış, sabah 15 dakika): en üstte PARA LİSTESİ, altında 4 adım. Para listesi: kapanınca para getirecek canlı işler; işe dokununca durum, telefon ve "Ne oldu?" açılır, sıradaki adımı ve tarihi yazıp Kaydet\'e bas, iş bitince "İş kapandı". 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları. Instagram + Facebook kaleminde "Paylaş: Instagram + Facebook" düğmesine bas, onayla: Reels, hikâye ve Facebook sayfası 1–3 dakikada kendiliğinden yayınlanır, kalem kendiliğinden "yapıldı" olur. Google, LinkedIn ve WhatsApp kalemlerinde metni kopyala, görsel sabahki Claude bildiriminde; paylaşınca "Paylaştım"a bas. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
     'Bir kalemi yanlışlıkla "yapıldı" ya da "Atla" yaptıysan kartta "Geri al".',
     'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Sekmeler BUGÜN / BEKLEYEN / BİTEN. Kartta "İşi ver" ile işi başkasına ver ya da kendine al; verince o kişiye bildirim gider.',
     'İLAN BUL iki sekme: "İlan no / ad" herhangi bir ilanı numarası, linki, ilan sahibinin adı ya da telefonuyla bulur (değerleme, emsaller, ekipte kimde). "Alıcı çalışması" alıcının kriterleriyle (satılık/kiralık, Ataşehir, Ümraniye, Kadıköy, oda, mahalle/site, bütçe, yalnız FSBO) Fizbot havuzundaki bütün aktif ilanları süzer; önce FSBO, kiracılılar en sonda. Alıcı kaydedilmez.',

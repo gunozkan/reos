@@ -1,0 +1,3 @@
+-- 22.12.2026 · Para listesi (Supabase'de uygulandı: migration para_listesi_20261222)
+-- private.para_listesi: kapanınca para getirecek canlı işler (baslik, kisi, tel, link, durum_notu, adim, tarih, durum acik/kapandi, gecmis jsonb).
+-- public.reos_para() (yalnız Özkan) açık işler, tarihe göre · public.reos_para_kaydet({id, not, adim, tarih, kapat}) her değişiklik gecmis'e yazılır.

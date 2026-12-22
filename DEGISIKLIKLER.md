@@ -3,6 +3,9 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 22.12.2026 · s2026.12.22a
+- **Para listesi:** Bugün'ün en üstünde, kapanınca para getirecek canlı işler. İş katlı durur; dokununca durum, telefon, "Ne oldu?", sıradaki adım ve tarih. "İş kapandı" deyince listeden kalkar. Yalnız Özkan görür. Veritabanı: db/migrations/20261222_01_para_listesi.sql. Kılavuz güncel. Test 228/228.
+
 ## 19.12.2026 · s2026.12.19a
 - **Otomatik paylaşım (İçerik paylaşım merkezi):** Bugün → 4 · Paylaş'ta Instagram/Facebook kalemlerinde "Paylaş: Instagram + Facebook" düğmesi; onaylayınca sunucu Reels, hikâye ve Facebook sayfasına 1–3 dakikada yayınlar, kalem kendiliğinden "yapıldı" olur, kartta kanal kanal durum yazar. Google, LinkedIn, WhatsApp kalemleri eskisi gibi ("Paylaştım"). Veritabanı: db/migrations/20261219_01_paylasim_merkezi.sql. Kılavuz güncel. Test 223/223.
 

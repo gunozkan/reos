@@ -69,6 +69,11 @@ window.__FIX = {
       {id: 14, tur: 'mesaj', baslik: 'Teşekkür', kisi: 'Cem S.', tel: '05055556677', metin: 'Cem abi teşekkürler.', kaynak: 'gunun_ozeti', durum: 'yapildi', gun: '2026-12-16', eski: false},
       {id: 15, tur: 'paylas', baslik: 'Reels: ilan fiyatı başka', kanal: 'meta', metin: 'Komşunuzun evini kaça ilana koyduğunu biliyorsunuz.', kaynak: 'haftalik_paket', durum: 'bekliyor', gun: '2026-12-16', eski: false,
         oto: [{kanal: 'ig_reels', durum: 'taslak'}, {kanal: 'ig_story', durum: 'taslak'}, {kanal: 'fb_reels', durum: 'taslak'}]}]},
+    reos_para: {isler: [
+      {id: 1, baslik: 'Tech Plaza takası', kisi: 'Barış G.', tel: '05320000001', adim: 'Tech Plaza gösterimi 10:30', tarih: '2026-12-16', gecikme: 0, durum_notu: 'Takas + nakit. Karşı taraf plazayı beğendi.', link: 'https://www.sahibinden.com/1000000099'},
+      {id: 2, baslik: 'Kayışdağı plaza · Ekber N.', tel: '05320000002', adim: 'Banka cevabını sor', tarih: '2026-12-14', gecikme: 2, durum_notu: '', link: null},
+      {id: 3, baslik: 'Kayışdağı plaza · kiracılar', tel: null, adim: 'Yazılı niyet topla', tarih: null, gecikme: null, durum_notu: null, link: null}]},
+    reos_para_kaydet: {ok: true},
     reos_paylas: {ok: true, kanal: 3},
     reos_bugun_isaretle: {ok: true},
     reos_site_wa: {rows: [{id: 1, zaman: '15.12 21:04', tel: '05327776655', ad: 'Selin A.', konu: 'abone', sayfa: '/piyasa-notlari/', metin: 'Merhaba, Piyasa Notları\'na abone olmak istiyorum', kisi: null, tanidik: false},
