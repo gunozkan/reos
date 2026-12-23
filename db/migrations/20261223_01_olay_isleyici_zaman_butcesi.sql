@@ -1,0 +1,6 @@
+-- 23.12.2026 sağlık bekçisi: olay-isleyici (private.process_events) 22.12 13:45'ten beri 2 dk statement timeout'a düşüyordu.
+-- Neden: Fizbot eşitlemesi ~1010 'ilan_fiyat_dustu' olayı üretti; her biri match_buyers (~0.14 sn) -> tek çalışma 2 dk'yı aşıp geri alınıyor, olaylar hiç işlenmiyordu.
+-- Çözüm: döngüye 75 sn zaman bütçesi eklendi (exit when clock_timestamp() - t0 > 75 sn); kalan olaylar sonraki çalışmada devam eder.
+-- Yedek: private.fn_backup tag 'saglik_20261223'. Birikmiş 1018 olay elle boşaltıldı (kalan 0).
+-- declare e record;  ->  declare t0 timestamptz := clock_timestamp(); e record;
+-- loop res := null;  ->  loop exit when clock_timestamp() - t0 > interval '75 seconds'; res := null;
