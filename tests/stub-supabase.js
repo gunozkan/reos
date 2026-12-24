@@ -17,11 +17,12 @@
     else if (name === 'reos_ata') d = {ok: true, kim: args.p_kime, yeniden: false};
     else if (name === 'reos_is' && (args.p || {}).olay === 'ozet') d = {ok: true, tel: '05321112233', metin: 'Merhaba, kısa özet şöyle:\n• Mahallede şu an 132 satılık 3+1 ilanı var.\nBu tabloyu Özkan Bey 15 dakikada yüz yüze anlatıyor. Bugün ya da yarın size uygun bir saat var mı?', kart: {durum: 'liderde', durum_ad: 'Özkan\'da'}};
     else if (name === 'reos_is') d = (args.p || {}).olay === 'sahibinden_mesaj' ? {ok: true, sonraki: {ad: 'Uyuyor'}, takip: '2027-04-03', kart: {durum: 'beklemede', durum_ad: 'Beklemeye alındı', takip: '2027-04-03'}} : {ok: true};
-    else if (name === 'reos_veri_durum') {   /* 22.12: istek sonrası: istendi + eklenti 2 saattir görülmedi (bilgisayar kapalı) */
-      var now = Date.now(), iste = (window.__CAGRI || []).some(function(c){ return c.name === 'reos_veri_iste'; });
-      d = {simdi: new Date(now).toISOString(), fizbot: new Date(now - 3 * 3600000).toISOString(), remax: '2026-12-21T05:51:48Z', nabiz: new Date(now - 2 * 3600000).toISOString(), surum: '4.14.0',
-        ilan: iste ? {id: 2, durum: 'istendi', istendi: new Date(now).toISOString(), durum_at: new Date(now).toISOString(), mesaj: null}
-                   : {id: 1, durum: 'bitti', istendi: new Date(now - 3600000).toISOString(), durum_at: new Date(now - 3000000).toISOString(), mesaj: 'Fizbot: tamam (33.258 ilan) · RE/MAX: tamam: 120 kayıt'}};
+    else if (name === 'reos_veri_durum') {   /* 24.12b: üç kaynak ayrı; istek sonrası eklenti 2 saattir görülmedi (bilgisayar kapalı) */
+      var now = Date.now(), ist = (window.__CAGRI || []).filter(function(c){ return c.name === 'reos_veri_iste'; }).map(function(c){ return c.args.p.tur; });
+      var z = function(ms){ return new Date(now - ms).toISOString(); }, bitti = {id: 1, tur: 'ilan', durum: 'bitti', istendi: z(3600000), durum_at: z(3000000), mesaj: 'Fizbot: tamam (33.258 ilan) · RE/MAX: tamam: 120 kayıt'};
+      var yeni = function(k){ return ist.indexOf(k) >= 0 ? {id: 2, tur: k, durum: k === 'whatsapp' ? 'acildi' : 'istendi', istendi: z(0), durum_at: z(0), mesaj: null} : null; };
+      d = {simdi: z(0), fizbot: z(3 * 3600000), remax: '2026-12-21T05:51:48Z', whatsapp: '2026-12-21T06:01:00Z', nabiz: z(2 * 3600000), surum: '4.15.0',
+        istekler: {fizbot: yeni('fizbot') || bitti, remax: yeni('remax') || bitti, whatsapp: yeni('whatsapp')}};
     }
     else if (name === 'reos_veri_iste') d = {ok: true, id: 2, durum: 'istendi'};
     else if (name === 'reos_ilan_kalkmis') d = {ok: true};

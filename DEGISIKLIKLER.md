@@ -3,6 +3,12 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 24.12.2026 · s2026.12.24b
+- **Portföy hamleleri:** standart açılış cümlesi kalktı. "Ararsan" ve "Yazarsan" metinleri ilana özel (private.portfoy_mesaj; sabah private.mesaj_bekleyen → private.mesaj_yaz). Yazılmamış adayda yeni yedek metin (hamleYedek). Sonuçla birlikte mesaj türü ve kanal kaydedilir; karne: private.mesaj_karnesi().
+- **Adaylar:** uyan alıcı (uyum ≥75, son 45 günde temas) puana ve neden satırına eklendi. "TOKİ" adı tek başına "işlemin var" saydırmaz. Açıklamasında giriş altı, zemin, bodrum yazan ilan gelmez.
+- **Verileri eşitle:** Fizbot, RE/MAX Pazaryeri ve WhatsApp ayrı satır, ayrı düğme; basınca önce sorar. Chrome eklentisi 4.15.0. WhatsApp düğmesi Claude'u hazır yazıyla açar.
+- DB: db/migrations/20261224_02_ilana_ozel_mesaj.sql. Geri alma: private.fn_backup tag 'bolgem_20261224c'.
+
 ## 24.12.2026 · s2026.12.24a
 - **Bölgem** (alt çubukta yeni ekran, yalnız Özkan): Konut / Ticari. Üstte haftalık sayaç (arama, görüşme, yetki), altında portföy motorunun seçtiği mülk sahipleri, sonra mahalle mahalle: ilan sayıları, RE/MAX gerçekleşen, site site tablo, o mahallenin adayları. Mahalleler Özkan'ın 24.12 tarifi: Şerifali bölgesi (Şerifali, Tatlısu, Mehmet Akif + Çakmak, Çamlık, Site), Ataşehir (Atatürk, Mevlana, Yenişehir + Barbaros, Küçükbakkalköy, İçerenköy); ticari: Şerifali, Esenşehir, Küçükbakkalköy, İçerenköy.
 - **Portföy hamleleri:** Bugün'de para listesinin altında 3 kart. "Ne oldu?" → Ulaşamadım / Düşünecek / Görüşme aldım / Yetki aldım / Olmaz / Şimdi değil; "Geri al" var. Özkan'ın temas ettiği ilan ekibe dağıtılmaz (private.yeni_isler).

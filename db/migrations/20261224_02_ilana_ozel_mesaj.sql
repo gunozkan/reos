@@ -1,0 +1,5 @@
+-- 24.12.2026 · bolgem_6_ilana_ozel_mesaj_ve_ayri_esitleme_20261224, bolgem_7, bolgem_8 (Supabase'de uygulandı; bu dosya açıklamadır)
+-- Tablo: private.portfoy_mesaj(anahtar, aci, acilis, mesaj, yazan, at)
+-- Yeni: private.mesaj_bekleyen(adet), private.mesaj_yaz(jsonb) (fiyat yazılırsa reddeder), private.mesaj_karnesi()
+-- Değişen: private.portfoy_aday_tazele, private.portfoy_hamle_liste, public.reos_hamle_sonuc, reos_veri_iste, reos_veri_durum, veri_istek_al, veri_istek_durum
+-- Geri alma: private.fn_backup tag 'bolgem_20261224c'

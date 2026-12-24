@@ -436,7 +436,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.24a';
+var SURUM = '2026.12.24b';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -642,36 +642,62 @@ function saatGun(ts){
   return d.toDateString() === n.toDateString() ? 'bugün ' + s : iki(d.getDate()) + '.' + iki(d.getMonth() + 1) + ' ' + s;
 }
 function veriYukle(kutu){
-  var bekle = null;
-  function yukle(){ rpc('reos_veri_durum').then(ciz).catch(function(){ kutu.replaceChildren(); }); }
+  /* 24.12b: Fizbot, RE/MAX ve WhatsApp ayrı satır; her biri kendi düğmesiyle, basınca önce sorar */
+  var bekle = null, acik = null;
+  var KAYNAK = [
+    {k:'fizbot', ad:'Fizbot ilanları', soru:'Fizbot\'taki güncel ilanlar okunacak. Bu iş vakit alır; o sırada bilgisayarın ve Chrome açık kalsın. Başlatayım mı?'},
+    {k:'remax', ad:'RE/MAX Pazaryeri', soru:'RE/MAX Pazaryeri\'ndeki ilanlar ve gerçekleşen satış, kiralama kayıtları okunacak. Bu iş vakit alır; o sırada bilgisayarın ve Chrome açık, MyRE/MAX oturumun da açık olsun. Başlatayım mı?'},
+    {k:'whatsapp', ad:'WhatsApp', soru:'WhatsApp\'ı Claude okuyup CRM\'e işler. Başlat\'a basınca Claude hazır yazıyla açılır; sen Gönder\'e bas. Bu iş vakit alır, bilgisayarın ve Chrome açık kalsın. Başlatayım mı?'}];
+  var WA_YAZI = '"WhatsApp eşitlemesi (istek üzerine)" adlı zamanlanmış görevi şimdi bir kez çalıştır. Başka bir şey yapma, bitince kısa haber ver.';
+  function yukle(){ return rpc('reos_veri_durum').then(ciz).catch(function(){ kutu.replaceChildren(); }); }
+  function durumu(k, d, i, simdi){
+    if (!i) return null;
+    if (k === 'whatsapp') {
+      var geldi = d.whatsapp && new Date(d.whatsapp) > new Date(i.istendi);
+      return !geldi && simdi - new Date(i.istendi).getTime() < 3600000 ? ['Claude\'a gönderildi ' + saatGun(i.istendi) + '. Bitince Claude haber verir.', 'var(--accent)'] : null;
+    }
+    var kapali = !d.nabiz || simdi - new Date(d.nabiz).getTime() > 3 * 60000;
+    if (['istendi', 'alindi', 'calisiyor'].indexOf(i.durum) >= 0) {
+      if (kapali) return [(i.durum === 'calisiyor' ? 'Çalışırken' : 'İstendi ' + saatGun(i.istendi) + ' ·') + ' bilgisayar ya da Chrome kapalı görünüyor (son görüldü ' + (d.nabiz ? saatGun(d.nabiz) : 'yok') + '). Açılınca kendiliğinden başlar.', 'var(--warn)'];
+      return i.durum === 'calisiyor' ? ['Okunuyor…', 'var(--accent)'] : ['İstendi, bir dakika içinde başlar…', 'var(--accent)'];
+    }
+    if (simdi - new Date(i.durum_at).getTime() > 12 * 3600000) return null;
+    var m = String(i.mesaj || '');
+    if (i.tur === 'ilan') m = (m.split(' · ').filter(function(q){ return q.indexOf(k === 'fizbot' ? 'Fizbot:' : 'RE/MAX:') === 0; })[0] || m).replace(/^[^:]+: /, '');
+    if (i.durum === 'hata' && /^hata|^$/.test(m)) return ['Okunamadı ' + saatGun(i.durum_at) + ': ' + (m.replace(/^hata:? ?/, '') || 'bilinmiyor'), 'var(--bad)'];
+    if (i.durum === 'hata' && i.tur !== 'ilan') return ['Okunamadı ' + saatGun(i.durum_at) + ': ' + m, 'var(--bad)'];
+    return ['✓ Bitti ' + saatGun(i.durum_at) + (m ? ' · ' + m : ''), 'var(--good)'];
+  }
   function ciz(d){
-    var i = d.ilan, simdi = new Date(d.simdi).getTime();
-    var nabizYas = d.nabiz ? simdi - new Date(d.nabiz).getTime() : Infinity, kapali = nabizYas > 3 * 60000;
-    var aktif = i && ['istendi', 'alindi', 'calisiyor'].indexOf(i.durum) >= 0;
-    var yakin = i && simdi - new Date(i.durum_at).getTime() < 12 * 3600000;
-    var durum = '', renk = 'var(--ink)';
-    if (i && aktif) {
-      if (!d.nabiz) { durum = 'İstendi ' + saatGun(i.istendi) + ' · Chrome eklentisi henüz yeni sürümde (4.14) değil: bilgisayarda chrome://extensions → "Fizbot → Özkan CRM" kartında yenile (↻).'; renk = 'var(--warn)'; }
-      else if (kapali) { durum = (i.durum === 'calisiyor' ? 'Çalışırken' : 'İstendi ' + saatGun(i.istendi) + ' ·') + ' bilgisayar ya da Chrome kapalı görünüyor (eklenti son görüldü ' + saatGun(d.nabiz) + '). Açılınca kendiliğinden başlar.'; renk = 'var(--warn)'; }
-      else if (i.durum === 'calisiyor') { durum = 'Çalışıyor: Fizbot + RE/MAX okunuyor (birkaç dakika sürer)…'; renk = 'var(--accent)'; }
-      else { durum = 'İstendi ' + saatGun(i.istendi) + ' · eklenti bir dakika içinde başlatacak…'; renk = 'var(--accent)'; }
-    } else if (i && yakin && i.durum === 'bitti') { durum = '✓ Bitti ' + saatGun(i.durum_at) + (i.mesaj ? ' · ' + i.mesaj : ''); renk = 'var(--good)'; }
-    else if (i && yakin && i.durum === 'hata') { durum = 'Hata ' + saatGun(i.durum_at) + ': ' + (i.mesaj || 'bilinmiyor').replace(/RE\/MAX: hata: zaman aşımı/, 'RE/MAX okunamadı'); renk = 'var(--bad)'; }
-    /* 24.12: RE/MAX 48 saattir okunmadıysa en olası neden kapalı oturum; açıkça söyle */
-    var rmEski = !aktif && d.remax && simdi - new Date(d.remax).getTime() > 48 * 3600000;
-    var btn = h('button', {type:'button', cls:'pri', text:aktif ? 'İstendi…' : 'İlanları yenile'});
-    btn.disabled = !!aktif;
-    btn.addEventListener('click', function(){
-      btn.disabled = true; btn.textContent = 'İsteniyor…';
-      rpc('reos_veri_iste', {p:{tur:'ilan'}}).then(yukle).catch(function(e){ btn.disabled = false; btn.textContent = 'İlanları yenile'; alert(e.message); });
-    });
-    kutu.replaceChildren(h('div', {cls:'card', style:'display:grid;gap:8px'}, [
-      h('div', {cls:'row', style:'align-items:center;gap:10px'}, [h('b', {text:'Veriler'}), btn]),
-      h('div', {cls:'m', text:'Fizbot ' + saatGun(d.fizbot) + ' · RE/MAX ' + saatGun(d.remax)}),
-      rmEski ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'RE/MAX ' + Math.floor((simdi - new Date(d.remax).getTime()) / 864e5) + ' gündür okunmadı. MyRE/MAX oturumu kapalı olabilir: bilgisayarda Satıcı Pazaryeri\'ni aç, okuma kendiliğinden başlar.'}) : null,
-      durum ? h('div', {cls:'veri-durum', style:'font-weight:600;color:' + renk, text:durum}) : null]));
+    var simdi = new Date(d.simdi).getTime(), herhangi = false;
+    kutu.replaceChildren(h('div', {cls:'card', style:'display:grid;gap:12px'}, [h('b', {text:'Verileri eşitle'})].concat(KAYNAK.map(function(q){
+      var i = (d.istekler || {})[q.k], son = d[q.k], aktif = q.k !== 'whatsapp' && i && ['istendi', 'alindi', 'calisiyor'].indexOf(i.durum) >= 0;
+      if (aktif) herhangi = true;
+      var ds = durumu(q.k, d, i, simdi);
+      var rmEski = q.k === 'remax' && !aktif && son && simdi - new Date(son).getTime() > 48 * 3600000;
+      var btn = h('button', {type:'button', text:aktif ? 'İstendi' : 'Eşitle', 'aria-label':aktif ? q.ad + ' istendi' : q.ad + ' eşitle', style:'flex:0 0 auto'});
+      btn.disabled = !!aktif;
+      btn.addEventListener('click', function(){ acik = acik === q.k ? null : q.k; ciz(d); });
+      var onay = null;
+      if (acik === q.k && !aktif) {
+        var bas;
+        if (q.k === 'whatsapp') {
+          bas = h('a', {cls:'btn pri', href:'https://claude.ai/new?q=' + encodeURIComponent(WA_YAZI), target:'_blank', rel:'noopener', text:'Başlat'});
+          bas.addEventListener('click', function(){ acik = null; rpc('reos_veri_iste', {p:{tur:'whatsapp'}}).then(yukle).catch(function(){}); });
+        } else {
+          bas = h('button', {type:'button', cls:'pri', text:'Başlat'});
+          bas.addEventListener('click', function(){ bas.disabled = true; bas.textContent = 'İsteniyor…';
+            rpc('reos_veri_iste', {p:{tur:q.k}}).then(function(){ acik = null; return yukle(); }).catch(function(e){ bas.disabled = false; bas.textContent = 'Başlat'; alert(e.message); }); });
+        }
+        onay = h('div', {cls:'metin', style:'display:grid;gap:8px'}, [h('div', {text:q.soru}), h('div', {cls:'acts'}, [bas, h('button', {type:'button', text:'Vazgeç', onclick:function(){ acik = null; ciz(d); }})])]);
+      }
+      return h('div', {cls:'veri-satir', 'data-kaynak':q.k, style:'display:grid;gap:6px'}, [
+        h('div', {style:'display:flex;align-items:center;justify-content:space-between;gap:10px'}, [h('div', null, [h('div', {style:'font-weight:600', text:q.ad}), h('div', {cls:'m', text:'Son okuma: ' + (son ? saatGun(son) : 'yok')})]), btn]),
+        rmEski ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:Math.floor((simdi - new Date(son).getTime()) / 864e5) + ' gündür okunmadı. MyRE/MAX oturumu kapalı olabilir: bilgisayarda Satıcı Pazaryeri\'ni aç, sonra Eşitle\'ye bas.'}) : null,
+        ds ? h('div', {cls:'veri-durum', role:'status', style:'font-weight:600;color:' + ds[1], text:ds[0]}) : null, onay]);
+    }))));
     clearTimeout(bekle);
-    if (aktif) bekle = setTimeout(function(){ if (kutu.isConnected) yukle(); }, 15000);
+    if (herhangi) bekle = setTimeout(function yenile(){ if (!kutu.isConnected) return; if (acik) { bekle = setTimeout(yenile, 15000); return; } yukle(); }, 15000);
   }
   yukle();
 }
@@ -691,20 +717,29 @@ function hamleYer(x){
   if (hamleTicari(x)) return deki(mah(x.mahalle)) + (x.m2 ? ' ' + x.m2 + ' m²' : '');
   return ilanYer(x).trim();
 }
+/* 24.12b: metin ilana özel yazılır (private.portfoy_mesaj, her sabah). Yazılmamışsa buradaki yedek kullanılır:
+   mülk sahibine ne kazandıracağını söyler, görüşme ister; "hızlı mı, iyi fiyat mı" sorusu yok, rakam yok. */
+function hamleYedek(x, uzun){
+  var kira = /kiral/i.test(x.tur || ''), tic = hamleTicari(x), yer = hamleYer(x), g = 'Merhaba, ben Özkan Gün, RE/MAX DEHA\'dan. ';
+  var ref = x.benim && siteAdi(x) ? deki(siteAdi(x)).replace(/ki$/, '') + ' daha önce işlem yaptım. ' : '';
+  if (tic) return g + yer + ' ' + (kira ? 'kiralık' : 'satılık') + ' iş yeriniz için arıyorum. '.replace('arıyorum', uzun ? 'yazıyorum' : 'arıyorum') + 'Bu bölgede ticari mülk satıyor ve kiralıyorum. ' +
+    (uzun ? 'Ticari mülkte doğru alıcı ilana bakarak değil, tek tek ulaşılarak bulunuyor; bunu yapıyoruz. ' : '') + 'Mülkünüzü yerinde görüp planımı anlatmak isterim. Bu hafta hangi gün uygun?';
+  if (kira) return g + ref + yer + ' daireniz için doğru kiracıyı ben bulayım. ' + (uzun ? 'Bugün kiralamak kolay, kirayı düzenli ödeyecek kiracıyı bulmak zor. ' : '') + 'Gelirini ve Findeks raporunu kontrol edip size öyle getiriyorum, sizden ücret almıyorum. Bu hafta daireyi göreyim mi?';
+  if (x.alicilar) return g + ref + 'Bu bölgede ' + (x.oda ? x.oda + ' ' : '') + 'arayan alıcım var. ' + (uzun ? yer + ' dairenizi önce ben göreyim, uyuyorsa nasıl ilerleyeceğimizi yüz yüze konuşalım. ' : 'Dairenizi önce ben göreyim. ') + 'Bu hafta hangi gün uygun?';
+  return g + ref + yer + ' ilanınıza baktım, bu daire çok daha güçlü anlatılabilir. ' + (uzun ? 'Bugün alıcı az ve seçici; daire ilanda bekleyerek değil, doğru alıcının önüne konarak satılıyor. Ofis ağımız, diğer portföylerime gelen alıcılar, video ve reklamla bunu yapıyoruz. ' : '') + 'Ben olsam nasıl satardım, yerinde anlatayım. Bu hafta hangi gün uygun?';
+}
 function hamleAcilis(x){
   if (x.motor_tur === 'kira_yili') return 'Merhaba, nasılsınız? ' + deki(siteAdi(x) || mah(x.mahalle)) + ' dairenizin kira yılı ' + AY_LOK[x.ay || 0] + ' doluyor. Kiracınızla devam mı edeceksiniz, yoksa satış da aklınızda mı?';
-  var kira = /kiral/i.test(x.tur || ''), tic = hamleTicari(x);
-  return 'Merhaba, ben Özkan Gün, RE/MAX DEHA\'dan. ' + hamleYer(x) + ' ' + (kira ? 'kiralık' : 'satılık') + (tic ? ' iş yeri' : '') + ' ilanınız için arıyorum. ' +
-    (x.benim ? 'O sitede daha önce işlem yaptım. ' : '') + 'Bir dakikanız var mı? Sizin için öncelik ' + (kira ? 'hızlı kiralamak mı, doğru kiracı mı?' : 'hızlı satmak mı, iyi fiyat mı?');
+  return x.acilis || hamleYedek(x, false);
 }
-function hamleMesaj(x){
+function hamleMesaj(x, arandi){
   if (x.motor_tur === 'kira_yili') return hamleAcilis(x);
-  if (hamleTicari(x)) return kimim().giris + hamleYer(x) + ' ' + (/kiral/i.test(x.tur || '') ? 'kiralık' : 'satılık') + ' iş yeri ilanınızı gördüm. Bu bölgede ticari mülklerle yakından çalışıyorum. Kısaca görüşmek isterim, sizin için uygun bir saat var mı?';
-  return fsboMesaj(x, x.arama > 0);
+  var m = x.mesaj || hamleYedek(x, true);
+  return arandi ? m.replace(/^(Merhaba[^.]*\. )/, '$1Az önce aradım, ulaşamadım. ') : m;
 }
 var HAMLE_SONUC = [['ulasamadim', 'Ulaşamadım'], ['dusunecek', 'Düşünecek'], ['gorusme', 'Görüşme aldım'], ['yetki', 'Yetki aldım'], ['olmaz', 'Olmaz'], ['atla', 'Şimdi değil']];
 function hamleKart(x, bitince){
-  var kira = /kiral/i.test(x.tur || ''), yil = x.motor_tur === 'kira_yili', tel = digits(x.tel), acilis = hamleAcilis(x);
+  var kira = /kiral/i.test(x.tur || ''), yil = x.motor_tur === 'kira_yili', tel = digits(x.tel), acilis = hamleAcilis(x), kanal = '';
   var baslik = [mah(x.mahalle), siteAdi(x), hamleTicari(x) ? x.cins : x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ');
   var kart = h('div', {cls:'card hamle' + (x.durum === 'gorusme' ? ' hot' : ''), 'data-anahtar':x.anahtar});
   var not = h('input', {type:'text', 'aria-label':'Kısa not', placeholder:'Kısa not (isteğe bağlı)'}), tar = h('input', {type:'date', 'aria-label':'Görüşme ya da takip tarihi'}), res = h('div', {cls:'m'});
@@ -712,7 +747,7 @@ function hamleKart(x, bitince){
     if (kod === 'yetki' && !confirm('Yetki aldın mı? Tebrikler! Bu aday listeden kalkacak.')) return;
     if (kod === 'olmaz' && !confirm('Bu mülk bir daha önerilmesin mi?')) return;
     [].forEach.call(kart.querySelectorAll('.sonuclar button'), function(b){ b.disabled = true; }); res.textContent = 'Kaydediliyor…';
-    rpc('reos_hamle_sonuc', {p:{anahtar:x.anahtar, sonuc:kod, not:not.value.trim(), tarih:tar.value}}).then(function(r){
+    rpc('reos_hamle_sonuc', {p:{anahtar:x.anahtar, sonuc:kod, kanal:kanal, not:not.value.trim(), tarih:tar.value}}).then(function(r){
       var geri = h('button', {type:'button', text:'Geri al'});
       geri.addEventListener('click', function(){ geri.disabled = true; rpc('reos_hamle_sonuc', {p:{anahtar:x.anahtar, sonuc:'geri_al'}}).then(function(){ kart.replaceWith(hamleKart(x, bitince)); }).catch(function(e){ geri.disabled = false; alert(e.message); }); });
       kart.className = 'card hamle kalem bitti';
@@ -720,7 +755,11 @@ function hamleKart(x, bitince){
       if (bitince) bitince(kod);
     }).catch(function(e){ [].forEach.call(kart.querySelectorAll('.sonuclar button'), function(b){ b.disabled = false; }); res.textContent = 'Kaydedilemedi: ' + e.message; });
   }
-  var kop = h('button', {type:'button', text:'Mesajı kopyala'}); kop.addEventListener('click', function(){ kopyala(hamleMesaj(x), kop); });
+  var kop = h('button', {type:'button', text:'Mesajı kopyala'}); kop.addEventListener('click', function(){ kanal = 'mesaj'; kopyala(hamleMesaj(x), kop); });
+  var ara = tel ? h('a', {cls:'btn ara', href:'tel:+90' + tel, text:'ARA'}) : null, wa = tel ? h('a', {cls:'btn', href:waLink(tel, hamleMesaj(x)), target:'_blank', rel:'noopener', text:'WhatsApp'}) : null;
+  if (ara) ara.addEventListener('click', function(){ kanal = 'arama'; wa.href = waLink(tel, hamleMesaj(x, true)); yazi.textContent = hamleMesaj(x, true); });
+  if (wa) wa.addEventListener('click', function(){ kanal = 'mesaj'; });
+  var yazi = h('div', {cls:'metin', style:'margin-top:8px', text:hamleMesaj(x)});
   kart.replaceChildren.apply(kart, [
     h('div', {cls:'row'}, [chip(yil ? 'Eski müşterin' : (kira ? 'Kiralık' : 'Satılık'), yil ? 'good' : null), x.durum === 'gorusme' ? chip('Görüşme günü', 'warn') : (x.durum ? chip('Takip günü geldi', 'warn') : null),
       x.arama ? chip(x.arama + ' kez arandı') : null, x.kopuk ? chip('ilan kalkmış', 'bad') : null]),
@@ -728,9 +767,9 @@ function hamleKart(x, bitince){
     x.fiyat ? h('div', {cls:'price', style:'font-size:14px', text:(x.ilk_fiyat ? tl(x.ilk_fiyat) + ' → ' : '') + tl(x.fiyat)}) : null,
     (x.neden || []).length ? h('div', {cls:'m', text:'Neden: ' + x.neden.join(' · ')}) : null,
     (x.ad || tel) ? h('div', {cls:'m', text:'MS: ' + [x.ad, tel ? telYaz(tel) : ''].filter(Boolean).join(' · ')}) : null,
-    h('div', {cls:'metin', text:acilis}),
-    h('div', {cls:'acts'}, [tel ? h('a', {cls:'btn ara', href:'tel:+90' + tel, text:'ARA'}) : null,
-      tel ? h('a', {cls:'btn', href:waLink(tel, hamleMesaj(x)), target:'_blank', rel:'noopener', text:'WhatsApp'}) : null,
+    h('div', {cls:'m', style:'font-weight:600', text:'Ararsan'}), h('div', {cls:'metin', text:acilis}),
+    yil ? null : h('details', {cls:'yazarsan'}, [h('summary', {text:'Yazarsan: WhatsApp mesajı'}), yazi]),
+    h('div', {cls:'acts'}, [ara, wa,
       x.url ? h('a', {cls:'btn' + (tel ? '' : ' pri'), href:x.url, target:'_blank', rel:'noopener', text:tel ? 'İlanı aç' : 'İlanı aç, numarayı gör'}) : null, tel ? null : kop]),
     h('details', {cls:'sonuclar'}, [h('summary', {text:'Ne oldu?'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, [not,
       h('label', null, ['Görüşme ya da takip tarihi (isteğe bağlı)', tar]),
@@ -2677,10 +2716,10 @@ var KILAVUZ_UYE = [
 var KILAVUZ_OZKAN = [
   ['Ekranlar ve menü (16.12 sade düzen)', [
     'Alttaki çubuk: BUGÜN, BÖLGEM, İŞLER, İLAN BUL, GELENLER. Sağ üstte ☰ Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu), Ölçüm, Kişinin gözüyle bak, Kullanım kılavuzu ve en altta Sistem (Hareket geçmişi, Sayfayı yenile, Çıkış).',
-    'VERİLER (Bugün\'ün en üstü): "İlanları yenile" Fizbot ve RE/MAX Pazaryeri\'ni birlikte okutur; yanında ikisinin son okuma saati yazar. Telefondan da basılır: istek kaydedilir, bilgisayardaki Chrome eklentisi bir dakika içinde alır. Durum satırı: istendi → çalışıyor → bitti ya da hata. Bilgisayar veya Chrome kapalıysa bunu yazar; açılınca kendiliğinden başlar. RE/MAX iki günden uzun süredir okunmadıysa turuncu uyarı çıkar: bilgisayarda MyRE/MAX → Satıcı Pazaryeri\'ni açman yeter. Yalnız senin ekranında.',
+    'VERİLERİ EŞİTLE (Bugün\'ün en üstü): üç ayrı satır, her birinde son okuma saati ve "Eşitle". FİZBOT İLANLARI: güncel ilanlar. RE/MAX PAZARYERİ: ofislerin ilanları ve gerçekleşen satış, kiralama kayıtları. İkisi telefondan da çalışır: basınca önce sorar, "Başlat" deyince istek kaydedilir, bilgisayardaki Chrome eklentisi bir dakika içinde başlar; bilgisayar kapalıysa yazar ve açılınca kendiliğinden başlar. WHATSAPP: onu Claude okur; "Başlat" Claude\'u hazır yazıyla açar, sen Gönder\'e basarsın. Yalnız senin ekranında.',
     'BUGÜN (açılış, sabah 15 dakika): en üstte PARA LİSTESİ, altında 3 PORTFÖY HAMLESİ, sonra 4 adım. Para listesi: kapanınca para getirecek canlı işler; işe dokununca durum, telefon ve "Ne oldu?" açılır, sıradaki adımı ve tarihi yazıp Kaydet\'e bas, iş bitince "İş kapandı". 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları. Instagram + Facebook kaleminde "Paylaş: Instagram + Facebook" düğmesine bas, onayla: Reels, hikâye ve Facebook sayfası 1–3 dakikada kendiliğinden yayınlanır, kalem kendiliğinden "yapıldı" olur. Google, LinkedIn ve WhatsApp kalemlerinde metni kopyala, görsel sabahki Claude bildiriminde; paylaşınca "Paylaştım"a bas. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
     'Bir kalemi yanlışlıkla "yapıldı" ya da "Atla" yaptıysan kartta "Geri al".',
-    'BÖLGEM (portföy motoru): üstte Konut / Ticari. "Bu hafta" sayacı: arama, görüşme, yetki. "Sıradaki portföy hamleleri": sistemin seçtiği mülk sahipleri; kartta neden seçildiği, okuyacağın açılış cümlesi, ARA ve WhatsApp var. Numara bilinmiyorsa "İlanı aç, numarayı gör". Aradıktan sonra "Ne oldu?": Ulaşamadım (2 gün sonra, ikinciden sonra 30 gün sonra döner), Düşünecek (1 hafta ya da yazdığın tarih), Görüşme aldım (tarihini yaz, o gün en üste gelir), Yetki aldım, Olmaz (bir daha gelmez), Şimdi değil (30 gün). Yanlış bastıysan "Geri al". Senin temas ettiğin ilan ekibe verilmez.',
+    'BÖLGEM (portföy motoru): üstte Konut / Ticari. "Bu hafta" sayacı: arama, görüşme, yetki. "Sıradaki portföy hamleleri": sistemin seçtiği mülk sahipleri; kartta neden seçildiği, "Ararsan" (telefonda söyleyeceğin) ve "Yazarsan" (WhatsApp mesajı) var. Metinler ilan okunarak o kişiye özel yazılır; her sabah yeni adaylarınki eklenir. Uyan alıcın varsa neden satırında adı yazar. Numara bilinmiyorsa "İlanı aç, numarayı gör". Aradıktan sonra "Ne oldu?": Ulaşamadım (2 gün sonra, ikinciden sonra 30 gün sonra döner), Düşünecek (1 hafta ya da yazdığın tarih), Görüşme aldım (tarihini yaz, o gün en üste gelir), Yetki aldım, Olmaz (bir daha gelmez), Şimdi değil (30 gün). Yanlış bastıysan "Geri al". Senin temas ettiğin ilan ekibe verilmez.',
     'BÖLGEM → mahalleler: Şerifali bölgesi (Şerifali, Tatlısu, Mehmet Akif; komşu Çakmak, Çamlık, Site) ve Ataşehir (Atatürk, Mevlana, Yenişehir; Barbaros, komşu Küçükbakkalköy, İçerenköy). Ticari tarafta Şerifali, Esenşehir, Küçükbakkalköy, İçerenköy. Mahalleye dokununca ilan sayıları, RE/MAX gerçekleşen satışlar, site site tablo (senin işlem yaptığın siteler üstte) ve o mahallenin mülk sahipleri açılır. Site adları ilan başlığından okunur; başlıkta adı geçmeyen ilan tabloda sayılmaz.',
     'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Sekmeler BUGÜN / BEKLEYEN / BİTEN. Kartta "İşi ver" ile işi başkasına ver ya da kendine al; verince o kişiye bildirim gider.',
     'İLAN BUL iki sekme: "İlan no / ad" herhangi bir ilanı numarası, linki, ilan sahibinin adı ya da telefonuyla bulur (değerleme, emsaller, ekipte kimde). "Alıcı çalışması" alıcının kriterleriyle (satılık/kiralık, Ataşehir, Ümraniye, Kadıköy, oda, mahalle/site, bütçe, yalnız FSBO) Fizbot havuzundaki bütün aktif ilanları süzer; önce FSBO, kiracılılar en sonda. Alıcı kaydedilmez.',
