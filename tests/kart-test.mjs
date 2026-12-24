@@ -424,6 +424,8 @@ const metin = async (l) => (await l.innerText()).replace(/\s+/g, ' ');
   ok('[Sevilay] JS hatası yok', !hatalar.length, hatalar.join(' | '));
   await ctx.close();
 }
+/* 24.12: version.txt boş ya da SURUM'dan farklıysa telefonlar yeni sürümü görmez */
+if (path.basename(sayfa) === 'index.html') { const v = fs.readFileSync(path.join(kok, 'version.txt'), 'utf8').trim(), sr = (fs.readFileSync(sayfa, 'utf8').match(/var SURUM = '([^']+)'/) || [])[1]; ok('[Yayın] version.txt = SURUM', v && v === sr, v + ' ≠ ' + sr); }
 await tarayici.close();
 
 const kotu = sonuc.filter(s => !s.ok);
