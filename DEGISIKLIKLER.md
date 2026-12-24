@@ -3,6 +3,15 @@
 Her yayın: tarih · sürüm (version.txt) · GitHub etiketi · ne değişti. Veritabanı tarafı: `db/migrations/`.
 "Eskiden şu vardı, geri getir" → bu listeden sürümü bul, `git show <etiket>:index.html` ile eski hali al.
 
+## 24.12.2026 · s2026.12.24a
+- **Bölgem** (alt çubukta yeni ekran, yalnız Özkan): Konut / Ticari. Üstte haftalık sayaç (arama, görüşme, yetki), altında portföy motorunun seçtiği mülk sahipleri, sonra mahalle mahalle: ilan sayıları, RE/MAX gerçekleşen, site site tablo, o mahallenin adayları. Mahalleler Özkan'ın 24.12 tarifi: Şerifali bölgesi (Şerifali, Tatlısu, Mehmet Akif + Çakmak, Çamlık, Site), Ataşehir (Atatürk, Mevlana, Yenişehir + Barbaros, Küçükbakkalköy, İçerenköy); ticari: Şerifali, Esenşehir, Küçükbakkalköy, İçerenköy.
+- **Portföy hamleleri:** Bugün'de para listesinin altında 3 kart. "Ne oldu?" → Ulaşamadım / Düşünecek / Görüşme aldım / Yetki aldım / Olmaz / Şimdi değil; "Geri al" var. Özkan'ın temas ettiği ilan ekibe dağıtılmaz (private.yeni_isler).
+- **Site adları:** ilan linkinden okunur (private.site_adi). listings.site_name'e yazılmaz, değerleme motoru etkilenmez.
+- **Telefon turu:** günlük sınır aynı; sıra önce portföy motorunun numarasız adaylarında (sb_tel_kuyrugu).
+- **Veriler satırı:** RE/MAX 48 saattir okunmadıysa oturum uyarısı.
+- **Türkçe ek:** "Gardenya 2'deki", "Türk-İş Blokları'ndaki", "Tatlısu'daki", "Site Mahallesi'ndeki".
+- Test verisindeki gerçek kişiler uydurma adlarla değiştirildi. Kılavuz güncel. DB: db/migrations/20261224_01_bolgem_portfoy_motoru.sql. Geri alma: private.fn_backup tag 'bolgem_20261224'.
+
 ## 22.12.2026 · s2026.12.22b
 - **Veriler satırı** (Bugün'ün en üstü, yalnız Özkan): "İlanları yenile" Fizbot + RE/MAX Pazaryeri'ni birlikte okutur; yanında ikisinin son okuma saati. Telefondan da çalışır: istek veritabanına yazılır, Chrome eklentisi (v4.14.0) dakikada bir alır. Durum: istendi → çalışıyor → bitti / hata; eklenti 3 dakikadır görülmediyse "bilgisayar ya da Chrome kapalı görünüyor". WhatsApp düğmesi bu sürümde yok (görevin API anahtarı kurulu değil). Kılavuz güncellendi, test 234/234.
 

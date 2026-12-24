@@ -61,14 +61,27 @@ window.__FIX = {
       piyasa: {baslik: 'Piyasa (çalışma bölgen)', son_esitleme: '16.12 08:25', bayat: false, aktif: 3100, yeni: 120, yeni_fsbo: 18, kalkan: 90, dusen: 40, bolge: {yeni: 14, kalkan: 9, dusen: 6, aktif: 640}},
       olaylar: [['16.12.2026', 'yeni_fsbo', 'X1', 'Barbaros 3+1 140 m²', '', '14500000', 'FSBO', '', '', '', '', '', 'https://www.sahibinden.com/ilan/test-1000000077/detay', '']],
       devral: [{id: 'H0061', ad: 'Murat N.', baslik: 'Yenişehir 3+1', cevap: 'olumlu', tel: '05301112233', fiyat: 11750000, not: 'Görüşmek istiyor'}],
-      takip: [], gorevler: [{id: 'G0101', tarih: '2026-12-16', saat: '', durum: 'Açık', ad: 'Buğra Can', is: 'Gösterim sonrası ara', not: '', tel: '05321234567'}]},
+      takip: [], gorevler: [{id: 'G0101', tarih: '2026-12-16', saat: '', durum: 'Açık', ad: 'Örnek Alıcı', is: 'Gösterim sonrası ara', not: '', tel: '05321234567'}]},
     reos_bugun_kalem: {gelen: {web_acik: 1, web_yeni: 0, site_wa: 2, mesaj: 1}, yapilan_bugun: 0, kalemler: [
       {id: 11, tur: 'ara', baslik: 'Şerifali 3+1 FSBO, fiyatı %6 düştü', kisi: 'Ayşe K.', tel: '05329998877', kaynak: 'gunun_ozeti', durum: 'bekliyor', gun: '2026-12-16', eski: false},
       {id: 12, tur: 'mesaj', baslik: 'Gösterimden 4 gün sonra takip', kisi: 'Kemal Y.', tel: '05051112233', metin: 'Merhaba Kemal Bey, geçen hafta gördüğümüz Barbaros dairesi hakkında düşünceniz oluştu mu?', kaynak: 'gunun_ozeti', durum: 'bekliyor', gun: '2026-12-16', eski: false},
       {id: 13, tur: 'paylas', baslik: 'Haftalık paket: Barbaros son 3 ay', kanal: 'google', metin: 'Barbaros\'ta son 3 ayda satılan evlerin ortanca m² fiyatı...', kaynak: 'haftalik_paket', durum: 'bekliyor', gun: '2026-12-14', eski: true},
-      {id: 14, tur: 'mesaj', baslik: 'Teşekkür', kisi: 'Cem S.', tel: '05055556677', metin: 'Cem abi teşekkürler.', kaynak: 'gunun_ozeti', durum: 'yapildi', gun: '2026-12-16', eski: false},
+      {id: 14, tur: 'mesaj', baslik: 'Teşekkür', kisi: 'Örnek K.', tel: '05055556677', metin: 'Çok teşekkürler.', kaynak: 'gunun_ozeti', durum: 'yapildi', gun: '2026-12-16', eski: false},
       {id: 15, tur: 'paylas', baslik: 'Reels: ilan fiyatı başka', kanal: 'meta', metin: 'Komşunuzun evini kaça ilana koyduğunu biliyorsunuz.', kaynak: 'haftalik_paket', durum: 'bekliyor', gun: '2026-12-16', eski: false,
         oto: [{kanal: 'ig_reels', durum: 'taslak'}, {kanal: 'ig_story', durum: 'taslak'}, {kanal: 'fb_reels', durum: 'taslak'}]}]},
+    /* 24.12: Bölgem + portföy motoru */
+    reos_hamleler: {hamleler: [
+      {anahtar: 'ilan-1', motor_tur: 'fsbo_satilik', tur: 'Satılık', cins: 'Daire', mahalle: 'Mehmet Akif', oda: '2+1', m2: 90, fiyat: 8100000, ilk_fiyat: 8250000, tel: '05300000021', ad: 'Deneme A.', neden: ['fiyatı %1,8 düştü', 'boş'], arama: 0, durum: null, url: 'https://www.sahibinden.com/ilan/test-1000000121/detay'},
+      {anahtar: 'ilan-2', motor_tur: 'fsbo_kiralik', tur: 'Kiralık', cins: 'Daire', mahalle: 'Şerifali', site: 'Sarissa', oda: '1+1', m2: 79, fiyat: 49000, benim: 6, neden: ['bu sitede 6 işlemin var', 'telefonu ilanda'], arama: 0, durum: null, url: 'https://www.sahibinden.com/ilan/test-1000000122/detay'},
+      {anahtar: 'kira-1', motor_tur: 'kira_yili', tur: 'Kira yılı', mahalle: 'Atatürk', site: 'Gardenya 2', oda: '1+1', tel: '05300000023', ad: 'Deneme M.', ay: 2, neden: ['kiraya sen verdin'], arama: 0, durum: null},
+      {anahtar: 'ilan-4', motor_tur: 'fsbo_satilik', tur: 'Satılık', cins: 'Ofis & Büro', mahalle: 'Esenşehir', m2: 350, fiyat: 44500000, tel: '05300000024', neden: ['306 gündür yayında'], arama: 1, durum: 'takip', url: 'https://www.sahibinden.com/ilan/test-1000000124/detay'}]},
+    reos_hamle_sonuc: {ok: true, durum: 'takip', tekrar: '2026-12-26'},
+    reos_bolge: {at: '2026-12-24T09:09:00Z', hafta: {arama: 4, gorusme: 1, yetki: 0}, mahalleler: [
+      {ilce: 'Ümraniye', mahalle: 'Şerifali', grup: 'Şerifali bölgesi', halka: 1, notu: null, tip: 'konut', satilik: 98, fsbo: 4, satis12: 13, benim: 9, aday: 5},
+      {ilce: 'Ümraniye', mahalle: 'Şerifali', grup: 'Şerifali bölgesi', halka: 1, notu: null, tip: 'ticari', satilik: 44, fsbo: 0, satis12: 1, benim: 0, aday: 4},
+      {ilce: 'Ataşehir', mahalle: 'Atatürk', grup: 'Ataşehir', halka: 1, notu: null, tip: 'konut', satilik: 289, fsbo: 12, satis12: 29, benim: 14, aday: 9}]},
+    reos_bolge_mahalle: {ok: true, satilik: 98, kiralik: 57, fsbo: 4, fsbo_kira: 3, eski90: 33, kalkan30: 44, satis12: 13, kira12: 17, satis_m2: 90900, kira_m2: 430, benim: 9, turler: [], hamleler: [],
+      siteler: [{ad: 'Sarissa', sat: 14, kir: 11, fs: 1, gs: 4, m2: 95300, benim: 6}, {ad: 'Lavella', sat: 8, kir: 5, fs: 1, gs: 2, m2: null, benim: 0}]},
     reos_para: {isler: [
       {id: 1, baslik: 'Tech Plaza takası', kisi: 'Barış G.', tel: '05320000001', adim: 'Tech Plaza gösterimi 10:30', tarih: '2026-12-16', gecikme: 0, durum_notu: 'Takas + nakit. Karşı taraf plazayı beğendi.', link: 'https://www.sahibinden.com/1000000099'},
       {id: 2, baslik: 'Kayışdağı plaza · Ekber N.', tel: '05320000002', adim: 'Banka cevabını sor', tarih: '2026-12-14', gecikme: 2, durum_notu: '', link: null},
@@ -87,7 +100,7 @@ window.__FIX = {
     reos_mesajlarim: {okunmamis: 1, gelen: [], giden: [], ekip: []},
     reos_web_sonuc: {ok: true, etiket: 'Görüştüm'},
     reos_web_ziyaret: {ok: true, gun: 14, ilk_kayit: '10.12.2026', talep: 1, cihaz: {mobil: 25, masaustu: 4}, gunluk: [{etiket:'12.12', ziyaretci:3, sayfa:3, wa:0, tel:0}, {etiket:'11.12', ziyaretci:14, sayfa:18, wa:0, tel:0}, {etiket:'10.12', ziyaretci:10, sayfa:12, wa:2, tel:0}, {etiket:'09.12', ziyaretci:0, sayfa:0, wa:0, tel:0}], sayfalar: [{yol:'/', n:26}, {yol:'/ticari/kayisdagi-caddesi-satilik-plaza/', n:3}, {yol:'/kadikoy-emlak-danismani/', n:1}], kaynaklar: [{kaynak:'dogrudan', n:14}, {kaynak:'linkedin', n:7}, {kaynak:'google', n:5}, {kaynak:'instagram', n:1}]},
-    reos_web_talepler: {ok: true, talepler: [{gorev: 'WEB0010', at: '2026-12-09T20:47:43Z', zaman: '09.12.2026 23:47', ad: 'Kazım Akalın', tel: '05058030389', ilce: 'Kadıköy', mahalle: 'Feneryolu', tip: 'Daire', oda: '2+1', m2: '', durum: 'Boş', kaynak: 'doğrudan / bilinmiyor', durum_gorev: 'Açık', bolge_disi: false, kisi: 'K0255', not: 'Web sitesinden değerleme talebi | Motor satış: ?–? TL, öneri ? (0 emsal, güven düşük)', rehber_adi: 'WEB Kazım Akalın Feneryolu 2+1 MS', ilk_mesaj: "Merhaba Kazım, ben RE/MAX DEHA'dan Özkan Gün. Sitem üzerinden Feneryolu 2+1 daire için değerleme talebinizi aldım."}]},
+    reos_web_talepler: {ok: true, talepler: [{gorev: 'WEB0010', at: '2026-12-09T20:47:43Z', zaman: '09.12.2026 23:47', ad: 'Deneme Talep', tel: '05300000010', ilce: 'Kadıköy', mahalle: 'Feneryolu', tip: 'Daire', oda: '2+1', m2: '', durum: 'Boş', kaynak: 'doğrudan / bilinmiyor', durum_gorev: 'Açık', bolge_disi: false, kisi: 'K0255', not: 'Web sitesinden değerleme talebi | Motor satış: ?–? TL, öneri ? (0 emsal, güven düşük)', rehber_adi: 'WEB Deneme Talep Feneryolu 2+1 MS', ilk_mesaj: "Merhaba Deneme, ben RE/MAX DEHA'dan Özkan Gün. Sitem üzerinden Feneryolu 2+1 daire için değerleme talebinizi aldım."}]},
     /* 04.12: emsal satırında RE/MAX portföy no; aynı marka başka mahalle etiketi */
     reos_emsal_liste: {ok:true, v4:true, ozet:{n:2, m2:120000, beklenen:10900000},
       rows:[{satis:9000000, tarih:'30.01.2026', site:'AYNI MARKA, başka mahalle: Galavia Test', brut:105, net:80, kat:'8', yas:8, kullanim:'Boş', ofis:'RE/MAX Beta', danisman:'Test Danışman', ilan:9600000, pazarlik:6, m2:85714, kod:'P37263828'},

@@ -1,0 +1,8 @@
+-- 24.12.2026 · Bölgem + portföy motoru (Supabase'de uygulandı: bolgem_1..4_20261224)
+-- Tablolar: private.bolge (mahalleler, grup, halka, konut/ticari) · private.site_sozluk (site adı + desen) · private.site_adi (ilan/remax/islem → site)
+--           private.bolge_cache (mahalle özeti) · private.portfoy_aday (adaylar) · private.portfoy_hamle (sonuçlar, gecmis jsonb)
+-- Görevler (cron, UTC): bolge-site-adi 02:05 ve 09:05 · bolge-ozet 02:09 ve 09:09 · portfoy-aday 02:13–18:13 iki saatte bir
+-- Ekran: public.reos_bolge · reos_bolge_mahalle · reos_hamleler · reos_hamle_sonuc (yalnız rol 'ozkan')
+-- Aday kuralı: FSBO + sahibinden.com, ≤365 gün, kural_disi ve C derece hariç, ekipte işlenmiş ilan hariç, aynı telefonla 4+ ilan hariç;
+--              kiralık daire 40–150 bin; ticari satılık ≥5 M, kiralık ≥50 bin, devren hariç; kira yılı 20–75 gün sonra dolacak eski ev sahipleri.
+-- Değişen: private.yeni_isler (portfoy_hamle'deki ilan dağıtılmaz), public.sb_tel_kuyrugu (motor adayları önce; sınır aynı). Yedek: private.fn_backup tag 'bolgem_20261224'

@@ -189,6 +189,20 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px
 #menu a{padding:10px 12px;color:var(--ink);text-decoration:none;font-weight:600;border-radius:8px}
 #menu a:hover{background:var(--chip)}
 .btn.ara{background:#0f7a4a;border-color:#0f7a4a;color:#fff;font-size:16px;padding:10px 22px;border-radius:999px}
+.uclu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.uclu div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.uclu b{display:block;font:800 22px var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.uclu span{font-size:13px;color:var(--muted)}
+.mah>summary{display:grid;gap:6px;list-style:none}
+.mah>summary::-webkit-details-marker{display:none}
+.mah>summary .t::after{content:' ▾'}
+.mah[open]>summary .t::after{content:' ▴'}
+.mah table.em td{vertical-align:top}
+.mah table.em th,.mah table.em td{padding:5px 3px}
+.mah table.em td:first-child{min-width:118px}
+.mah table.em th{font-size:13px}
+.mah table.em .say{text-align:right;white-space:nowrap}
+.hamle .metin{white-space:pre-wrap;font-size:15px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
 </style>
 </head>
@@ -202,7 +216,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px
 <div id="altsekme" hidden></div>
 <main id="view"><div class="spin">Yükleniyor…</div></main>
 <nav id="nav" hidden>
-  <a href="#bugun" data-r="ozkan">Bugün</a><a href="#isler" data-r="ozkan uye">İşler</a><a href="#ilanbul" data-r="ozkan uye">İlan bul</a><a href="#gelen" data-r="ozkan">Gelenler<b class="rozet" hidden></b></a><a href="#pano" data-r="uye">Hareket geçmişi</a>
+  <a href="#bugun" data-r="ozkan">Bugün</a><a href="#bolgem" data-r="ozkan">Bölgem</a><a href="#isler" data-r="ozkan uye">İşler</a><a href="#ilanbul" data-r="ozkan uye">İlan bul</a><a href="#gelen" data-r="ozkan">Gelenler<b class="rozet" hidden></b></a><a href="#pano" data-r="uye">Hareket geçmişi</a>
 </nav>
 
 <dialog id="dlg">
@@ -422,7 +436,7 @@ function fmtDate(d){ if (!d) return ''; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
 /* ---------- veri: Supabase (giriş yapmış kullanıcı, yetki DB'de) ---------- */
 var SB_URL = 'https://rmivnznwjdtbkcgrssal.supabase.co';
 /* ---------- otomatik güncelleme: telefon eski sürümü önbellekte tutmasın ---------- */
-var SURUM = '2026.12.22b';
+var SURUM = '2026.12.24a';
 function surumKontrol(){
   fetch('version.txt?t=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(v){
     v = (v || '').trim();
@@ -446,7 +460,7 @@ function gfetch(u, o){
   return fetch(u, o);
 }
 var sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}, global:{fetch:gfetch}});
-var OKUMA = {reos_ben:1, reos_bugun:1, reos_para:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
+var OKUMA = {reos_ben:1, reos_bugun:1, reos_para:1, reos_bolge:1, reos_bolge_mahalle:1, reos_hamleler:1, reos_takip:1, reos_sevilay:1, reos_pano:1, reos_neden:1, reos_kisi_ara:1, reos_kisi:1, reos_islerim:1, reos_ilan_bul:1, reos_ilan:1,
   reos_huni:1, reos_gecmis:1, reos_fiyatlar:1, reos_fiyatlar_fid:1, reos_fiyatlar_ref:1, reos_firsatlar:1, reos_emsal_liste:1, reos_ekip_ozet:1, reos_ara:1, reos_push_durum:1, reos_mesajlarim:1, reos_haftalik:1, reos_is_mesaj_sayi:1, reos_is_mesajlar:1, reos_web_ziyaret:1, reos_site_wa:1, reos_veri_durum:1};
 function ilgiEki(ad){ ad = String(ad || ''); var v = (ad.toLowerCase().match(/[aeıioöuü]/g) || ['a']).pop(), son = ad.slice(-1).toLowerCase();
   var u = {a:'ı', ı:'ı', e:'i', i:'i', o:'u', u:'u', ö:'ü', ü:'ü'}[v] || 'ı';
@@ -642,7 +656,9 @@ function veriYukle(kutu){
       else if (i.durum === 'calisiyor') { durum = 'Çalışıyor: Fizbot + RE/MAX okunuyor (birkaç dakika sürer)…'; renk = 'var(--accent)'; }
       else { durum = 'İstendi ' + saatGun(i.istendi) + ' · eklenti bir dakika içinde başlatacak…'; renk = 'var(--accent)'; }
     } else if (i && yakin && i.durum === 'bitti') { durum = '✓ Bitti ' + saatGun(i.durum_at) + (i.mesaj ? ' · ' + i.mesaj : ''); renk = 'var(--good)'; }
-    else if (i && yakin && i.durum === 'hata') { durum = 'Hata ' + saatGun(i.durum_at) + ': ' + (i.mesaj || 'bilinmiyor'); renk = 'var(--bad)'; }
+    else if (i && yakin && i.durum === 'hata') { durum = 'Hata ' + saatGun(i.durum_at) + ': ' + (i.mesaj || 'bilinmiyor').replace(/RE\/MAX: hata: zaman aşımı/, 'RE/MAX okunamadı'); renk = 'var(--bad)'; }
+    /* 24.12: RE/MAX 48 saattir okunmadıysa en olası neden kapalı oturum; açıkça söyle */
+    var rmEski = !aktif && d.remax && simdi - new Date(d.remax).getTime() > 48 * 3600000;
     var btn = h('button', {type:'button', cls:'pri', text:aktif ? 'İstendi…' : 'İlanları yenile'});
     btn.disabled = !!aktif;
     btn.addEventListener('click', function(){
@@ -652,6 +668,7 @@ function veriYukle(kutu){
     kutu.replaceChildren(h('div', {cls:'card', style:'display:grid;gap:8px'}, [
       h('div', {cls:'row', style:'align-items:center;gap:10px'}, [h('b', {text:'Veriler'}), btn]),
       h('div', {cls:'m', text:'Fizbot ' + saatGun(d.fizbot) + ' · RE/MAX ' + saatGun(d.remax)}),
+      rmEski ? h('div', {cls:'m', style:'color:var(--warn);font-weight:600', text:'RE/MAX ' + Math.floor((simdi - new Date(d.remax).getTime()) / 864e5) + ' gündür okunmadı. MyRE/MAX oturumu kapalı olabilir: bilgisayarda Satıcı Pazaryeri\'ni aç, okuma kendiliğinden başlar.'}) : null,
       durum ? h('div', {cls:'veri-durum', style:'font-weight:600;color:' + renk, text:durum}) : null]));
     clearTimeout(bekle);
     if (aktif) bekle = setTimeout(function(){ if (kutu.isConnected) yukle(); }, 15000);
@@ -666,6 +683,116 @@ function paraYukle(kutu){
     l.forEach(function(x){ kutu.appendChild(paraKart(x, function(){ return paraYukle(kutu); })); });
   }).catch(function(e){ kutu.replaceChildren(sec('Para listesi'), empty('Yüklenemedi: ' + e.message)); });
 }
+/* ---------- Bölgem + portföy motoru (24.12.2026) ----------
+   Amaç: portföy üretmek. Aday listesi private.portfoy_aday'dan (2 saatte bir), sonuçlar private.portfoy_hamle'ye. Yalnız Özkan. */
+var AY_LOK = ['', 'ocakta', 'şubatta', 'martta', 'nisanda', 'mayısta', 'haziranda', 'temmuzda', 'ağustosta', 'eylülde', 'ekimde', 'kasımda', 'aralıkta'];
+function hamleTicari(x){ return x.cins && !/^(Daire|Residence)$/.test(x.cins); }
+function hamleYer(x){
+  if (hamleTicari(x)) return deki(mah(x.mahalle)) + (x.m2 ? ' ' + x.m2 + ' m²' : '');
+  return ilanYer(x).trim();
+}
+function hamleAcilis(x){
+  if (x.motor_tur === 'kira_yili') return 'Merhaba, nasılsınız? ' + deki(siteAdi(x) || mah(x.mahalle)) + ' dairenizin kira yılı ' + AY_LOK[x.ay || 0] + ' doluyor. Kiracınızla devam mı edeceksiniz, yoksa satış da aklınızda mı?';
+  var kira = /kiral/i.test(x.tur || ''), tic = hamleTicari(x);
+  return 'Merhaba, ben Özkan Gün, RE/MAX DEHA\'dan. ' + hamleYer(x) + ' ' + (kira ? 'kiralık' : 'satılık') + (tic ? ' iş yeri' : '') + ' ilanınız için arıyorum. ' +
+    (x.benim ? 'O sitede daha önce işlem yaptım. ' : '') + 'Bir dakikanız var mı? Sizin için öncelik ' + (kira ? 'hızlı kiralamak mı, doğru kiracı mı?' : 'hızlı satmak mı, iyi fiyat mı?');
+}
+function hamleMesaj(x){
+  if (x.motor_tur === 'kira_yili') return hamleAcilis(x);
+  if (hamleTicari(x)) return kimim().giris + hamleYer(x) + ' ' + (/kiral/i.test(x.tur || '') ? 'kiralık' : 'satılık') + ' iş yeri ilanınızı gördüm. Bu bölgede ticari mülklerle yakından çalışıyorum. Kısaca görüşmek isterim, sizin için uygun bir saat var mı?';
+  return fsboMesaj(x, x.arama > 0);
+}
+var HAMLE_SONUC = [['ulasamadim', 'Ulaşamadım'], ['dusunecek', 'Düşünecek'], ['gorusme', 'Görüşme aldım'], ['yetki', 'Yetki aldım'], ['olmaz', 'Olmaz'], ['atla', 'Şimdi değil']];
+function hamleKart(x, bitince){
+  var kira = /kiral/i.test(x.tur || ''), yil = x.motor_tur === 'kira_yili', tel = digits(x.tel), acilis = hamleAcilis(x);
+  var baslik = [mah(x.mahalle), siteAdi(x), hamleTicari(x) ? x.cins : x.oda, x.m2 ? x.m2 + ' m²' : ''].filter(Boolean).join(' · ');
+  var kart = h('div', {cls:'card hamle' + (x.durum === 'gorusme' ? ' hot' : ''), 'data-anahtar':x.anahtar});
+  var not = h('input', {type:'text', 'aria-label':'Kısa not', placeholder:'Kısa not (isteğe bağlı)'}), tar = h('input', {type:'date', 'aria-label':'Görüşme ya da takip tarihi'}), res = h('div', {cls:'m'});
+  function kaydet(kod, ad){
+    if (kod === 'yetki' && !confirm('Yetki aldın mı? Tebrikler! Bu aday listeden kalkacak.')) return;
+    if (kod === 'olmaz' && !confirm('Bu mülk bir daha önerilmesin mi?')) return;
+    [].forEach.call(kart.querySelectorAll('.sonuclar button'), function(b){ b.disabled = true; }); res.textContent = 'Kaydediliyor…';
+    rpc('reos_hamle_sonuc', {p:{anahtar:x.anahtar, sonuc:kod, not:not.value.trim(), tarih:tar.value}}).then(function(r){
+      var geri = h('button', {type:'button', text:'Geri al'});
+      geri.addEventListener('click', function(){ geri.disabled = true; rpc('reos_hamle_sonuc', {p:{anahtar:x.anahtar, sonuc:'geri_al'}}).then(function(){ kart.replaceWith(hamleKart(x, bitince)); }).catch(function(e){ geri.disabled = false; alert(e.message); }); });
+      kart.className = 'card hamle kalem bitti';
+      kart.replaceChildren(h('div', {cls:'row'}, [chip('✓ ' + ad, 'good'), r && r.tekrar ? chip('tekrar ' + fmtDate(r.tekrar)) : null]), h('div', {cls:'t', text:(x.ad ? x.ad + ' · ' : '') + baslik}), h('div', {cls:'acts'}, [geri]));
+      if (bitince) bitince(kod);
+    }).catch(function(e){ [].forEach.call(kart.querySelectorAll('.sonuclar button'), function(b){ b.disabled = false; }); res.textContent = 'Kaydedilemedi: ' + e.message; });
+  }
+  var kop = h('button', {type:'button', text:'Mesajı kopyala'}); kop.addEventListener('click', function(){ kopyala(hamleMesaj(x), kop); });
+  kart.replaceChildren.apply(kart, [
+    h('div', {cls:'row'}, [chip(yil ? 'Eski müşterin' : (kira ? 'Kiralık' : 'Satılık'), yil ? 'good' : null), x.durum === 'gorusme' ? chip('Görüşme günü', 'warn') : (x.durum ? chip('Takip günü geldi', 'warn') : null),
+      x.arama ? chip(x.arama + ' kez arandı') : null, x.kopuk ? chip('ilan kalkmış', 'bad') : null]),
+    h('div', {cls:'t', text:baslik}),
+    x.fiyat ? h('div', {cls:'price', style:'font-size:14px', text:(x.ilk_fiyat ? tl(x.ilk_fiyat) + ' → ' : '') + tl(x.fiyat)}) : null,
+    (x.neden || []).length ? h('div', {cls:'m', text:'Neden: ' + x.neden.join(' · ')}) : null,
+    (x.ad || tel) ? h('div', {cls:'m', text:'MS: ' + [x.ad, tel ? telYaz(tel) : ''].filter(Boolean).join(' · ')}) : null,
+    h('div', {cls:'metin', text:acilis}),
+    h('div', {cls:'acts'}, [tel ? h('a', {cls:'btn ara', href:'tel:+90' + tel, text:'ARA'}) : null,
+      tel ? h('a', {cls:'btn', href:waLink(tel, hamleMesaj(x)), target:'_blank', rel:'noopener', text:'WhatsApp'}) : null,
+      x.url ? h('a', {cls:'btn' + (tel ? '' : ' pri'), href:x.url, target:'_blank', rel:'noopener', text:tel ? 'İlanı aç' : 'İlanı aç, numarayı gör'}) : null, tel ? null : kop]),
+    h('details', {cls:'sonuclar'}, [h('summary', {text:'Ne oldu?'}), h('div', {style:'display:grid;gap:8px;margin-top:8px'}, [not,
+      h('label', null, ['Görüşme ya da takip tarihi (isteğe bağlı)', tar]),
+      h('div', {cls:'no-btns', style:'padding:0'}, HAMLE_SONUC.map(function(k){ return h('button', {type:'button', cls:'no-btn', text:k[1], onclick:function(){ kaydet(k[0], k[1]); }}); })), res])])].filter(Boolean));
+  return kart;
+}
+var HAMLE_IPUCU = 'Sistemin senin mahallelerinde seçtiği mülk sahipleri. Önce telefonu bilinen, fiyatı gerçekçi, senin işlem yaptığın sitelerdeki ya da kira yılı yaklaşan eski müşterilerin gelir. 5 M altı, dubleks, giriş/bodrum, piyasanın çok üstünde fiyatlı ve ekipte işlenen ilanlar gelmez. Aradıktan sonra "Ne oldu?"ya bas.';
+function hamleYukle(kutu){
+  return rpc('reos_hamleler', {p:{tip:'konut', adet:3}}).then(function(d){
+    var l = (d && d.hamleler) || [];
+    kutu.replaceChildren(sec('Portföy hamleleri', l.length || null, HAMLE_IPUCU));
+    if (!l.length) kutu.appendChild(empty('Bugün için aday kalmadı.'));
+    l.forEach(function(x){ kutu.appendChild(hamleKart(x)); });
+    kutu.appendChild(h('div', {cls:'acts'}, [h('a', {cls:'btn', href:'#bolgem', text:'Bütün adaylar: Bölgem'})]));
+  }).catch(function(e){ kutu.replaceChildren(sec('Portföy hamleleri'), empty('Yüklenemedi: ' + e.message)); });
+}
+var BOLGE_TIP = 'konut';
+function mahalleDetay(m, kutu){
+  kutu.replaceChildren(h('div', {cls:'spin', text:'Yükleniyor…'}));
+  rpc('reos_bolge_mahalle', {p:{ilce:m.ilce, mahalle:m.mahalle, tip:m.tip}}).then(function(d){
+    var tic = m.tip === 'ticari', out = [];
+    out.push(h('div', {cls:'piyasa'}, [[d.satilik, 'satılık ilan'], [d.fsbo + d.fsbo_kira, 'sahibinden'], [d.eski90, '90+ gündür satılık'], [d.kalkan30, 'kalkan (30 gün)']].map(function(k){
+      return h('div', null, [h('b', {text:String(k[0])}), h('span', {text:k[1]})]); })));
+    out.push(h('div', {cls:'m', text:'RE/MAX gerçekleşen, son 12 ay: ' + d.satis12 + ' satış' + (d.satis_m2 ? ' (ortanca ' + tl(d.satis_m2) + '/m²)' : '') + ' · ' + d.kira12 + ' kiralama' + (d.kira_m2 ? ' (ortanca ' + tl(d.kira_m2) + '/m²)' : '') + '. Senin işlemin: ' + d.benim + '.'}));
+    var tablo = tic ? d.turler : d.siteler;
+    if ((tablo || []).length) out.push(h('div', {cls:'tw'}, [h('table', {cls:'em'}, [
+      h('tr', null, [tic ? 'Tür' : 'Site', 'Satılık', 'Kiralık', 'FSBO'].concat(tic ? [] : ['Satıldı']).map(function(t, i){ return h('th', {cls:i ? 'say' : '', text:t}); }))].concat(tablo.map(function(q){
+        return h('tr', null, [h('td', null, [h('b', {text:q.ad}), (q.benim || q.m2) ? h('div', {cls:'m', text:[q.benim ? q.benim + ' işlemin var' : '', q.m2 ? tl(q.m2) + '/m²' : ''].filter(Boolean).join(' · ')}) : null]), h('td', {cls:'say', text:String(q.sat)}), h('td', {cls:'say', text:String(q.kir)}), h('td', {cls:'say', text:String(q.fs)}),
+          tic ? null : h('td', {cls:'say', text:String(q.gs)})]); })))]));
+    if ((tablo || []).length) out.push(h('div', {cls:'m', text:tic ? 'FSBO: sahibinden.' : 'FSBO: sahibinden. Satıldı: RE/MAX\'ın son 12 ayda sattığı. TL/m²: o satışların ortancası (en az 3 satış varsa).'}));
+    var hl = d.hamleler || [];
+    out.push(sec('Mülk sahipleri', hl.length || null));
+    if (hl.length) hl.forEach(function(x){ out.push(hamleKart(x)); }); else out.push(empty('Burada şu an uygun aday yok.'));
+    kutu.replaceChildren.apply(kutu, out);
+  }).catch(function(e){ kutu.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
+}
+function bolgem(){
+  loading('Bölgen hazırlanıyor…');
+  Promise.all([rpc('reos_bolge', {p:{}}), rpc('reos_hamleler', {p:{tip:BOLGE_TIP, adet:12}})]).then(function(c){
+    var b = c[0], hl = (c[1] && c[1].hamleler) || [], hf = b.hafta || {}, out = [], sayac = {};
+    function seg(v, t){ return h('button', {type:'button', 'aria-pressed':String(BOLGE_TIP === v), text:t, onclick:function(){ BOLGE_TIP = v; bolgem(); }}); }
+    out.push(h('div', {cls:'seg'}, [seg('konut', 'Konut'), seg('ticari', 'Ticari')]));
+    out.push(sec('Bu hafta', null, 'Bu ekrandan işaretlediğin aramalar, aldığın görüşmeler ve yetkiler (pazartesiden beri). Ölçü bu: görüşme ve yetki artıyor mu?'));
+    out.push(h('div', {cls:'uclu'}, [['arama', 'arama'], ['gorusme', 'görüşme'], ['yetki', 'yetki']].map(function(k){ sayac[k[0]] = h('b', {text:String(hf[k[0]] || 0)}); return h('div', null, [sayac[k[0]], h('span', {text:k[1]})]); })));
+    function arttir(kod){ function a(k){ sayac[k].textContent = String(+sayac[k].textContent + 1); } if (kod !== 'atla') a('arama'); if (kod === 'gorusme') a('gorusme'); if (kod === 'yetki') a('yetki'); }
+    out.push(sec('Sıradaki portföy hamleleri', null, HAMLE_IPUCU));
+    if (!hl.length) out.push(empty('Şu an uygun aday yok. Liste iki saatte bir yenilenir.'));
+    hl.slice(0, 3).forEach(function(x){ out.push(hamleKart(x, arttir)); });
+    if (hl.length > 3) { var kalan = h('div', {style:'display:grid;gap:10px', hidden:true}, hl.slice(3).map(function(x){ return hamleKart(x, arttir); })); kalan.style.display = 'none';
+      var dv = h('button', {type:'button', text:(hl.length - 3) + ' aday daha göster'}); dv.addEventListener('click', function(){ kalan.hidden = false; kalan.style.display = 'grid'; dv.remove(); }); out.push(dv, kalan); }
+    var grup = '';
+    (b.mahalleler || []).filter(function(m){ return m.tip === BOLGE_TIP; }).forEach(function(m){
+      if (m.grup !== grup) { grup = m.grup; out.push(sec(grup)); }
+      var ic = h('div', {style:'display:grid;gap:10px;margin-top:10px'}), yuklendi = false;
+      var det = h('details', {cls:'card mah', 'data-mah':m.mahalle}, [h('summary', null, [h('span', {cls:'t', text:m.mahalle}), h('div', {cls:'row'}, [m.aday ? chip(m.aday + ' aday', 'good') : null, chip(m.satilik + ' satılık'), m.benim ? chip(m.benim + ' işlemin') : null]), m.notu ? h('div', {cls:'m', text:m.notu}) : null]), ic]);
+      det.addEventListener('toggle', function(){ if (det.open && !yuklendi) { yuklendi = true; mahalleDetay(m, ic); } });
+      out.push(det);
+    });
+    out.push(h('div', {cls:'m', text:'Bölge sayıları günde iki kez, adaylar iki saatte bir yenilenir. Son: ' + saatGun(b.at) + '.'}));
+    view.replaceChildren.apply(view, out);
+  }).catch(fail);
+}
 function bugun(){
   loading('Bugünün listesi hazırlanıyor…');
   Promise.all([rpc('reos_bugun'), rpc('reos_bugun_kalem').catch(function(){ return null; })]).then(function(ikili){
@@ -675,8 +802,8 @@ function bugun(){
     var hn = d.huni || {}, bPid = {}, bRef = {};
     var kal = kd.kalemler || [];
     var ev = d.olaylar || [];
-    var bugunKutu = h('div', {style:'display:grid;gap:12px'}), paraKutu = h('div', {id:'para', style:'display:grid;gap:10px'}), veriKutu = h('div', {id:'veriler'});
-    paraYukle(paraKutu); veriYukle(veriKutu);
+    var bugunKutu = h('div', {style:'display:grid;gap:12px'}), paraKutu = h('div', {id:'para', style:'display:grid;gap:10px'}), veriKutu = h('div', {id:'veriler'}), hamleKutu = h('div', {id:'hamle', style:'display:grid;gap:10px'});
+    paraYukle(paraKutu); veriYukle(veriKutu); hamleYukle(hamleKutu);
     function ciz(){
       var out = [veriKutu];
       kal.sort(function(a, b){ return (a.durum !== 'bekliyor') - (b.durum !== 'bekliyor'); });
@@ -687,7 +814,7 @@ function bugun(){
         top ? h('div', {cls:'ilerleme'}, [h('span', {text:yap + ' / ' + top + ' tamam'}), h('span', {cls:'bar'}, [h('i', {style:'width:' + Math.round(yap * 100 / top) + '%'})])])
             : h('div', {cls:'m', text:'Sabah görevlerinin hazırladığı mesaj ve paylaşımlar buraya düşer. Yukarıdan aşağı git.'})]));
 
-      out.push(paraKutu);
+      out.push(paraKutu, hamleKutu);
 
       /* 1 · Önce cevap ver */
       var g = GELEN, gToplam = g.web_acik + g.site_wa + g.mesaj;
@@ -1013,8 +1140,14 @@ function kisi(){
 
 /* ---------- Sevilay listesi ---------- */
 function deki(w){
+  /* 24.12: sayıyla biten site adı okunuşuna göre ek alır: Gardenya 2'deki, Gardenya 3'teki, Gardenya 6'daki */
+  var sy = /(\d)$/.exec(String(w || '').trim()); if (sy) return String(w).trim() + '\'' + ['daki', 'deki', 'deki', 'teki', 'teki', 'teki', 'daki', 'deki', 'deki', 'daki'][+sy[1]];
   w = String(w || '').trim(); if (!w) return '';
   if (/(si|sı|su|sü)$/i.test(w)) return w + '\'ndeki';
+  if (w === 'Site') return 'Site Mahallesi\'ndeki';
+  if (/tatlısu$/i.test(w)) return w + '\'daki';
+  if (/ları$/i.test(w)) return w + '\'ndaki';
+  if (/(leri|şi)$/i.test(w)) return w + '\'ndeki';
   if (/(ğı|ğu)$/i.test(w)) return w + '\'ndaki';
   if (/(ği|ğü)$/i.test(w)) return w + '\'ndeki';
   var v = (w.toLowerCase().match(/[aıoueöiü]/g) || ['a']).pop();
@@ -2396,7 +2529,7 @@ function webTalep(){
     if (sec1) { var el = document.getElementById('web-' + sec1); if (el) el.scrollIntoView({block:'start'}); }
   }).catch(function(e){ view.replaceChildren(h('div', {cls:'msg err', text:e.message})); });
 }
-var R = {listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep, webziyaret:webZiyaret, sitewa:siteWa};
+var R = {bolgem:bolgem, listever:listeVer, telturu:telefonTuru, mesaj:mesajlar, hafta:haftalik, pano:pano, bugun:bugun, ilan:ilan, ara:ara, huni:huni, kisi:kisi, sevilay:isler, takip:isler, isler:isler, ekip:ekip, ilanbul:ilanBul, protest:protest, firsat:firsat, webtalep:webTalep, webziyaret:webZiyaret, sitewa:siteWa};
 function route(){
   if (!ROL) return;
   var def = uyeMi() ? 'isler' : 'bugun';
@@ -2543,10 +2676,12 @@ var KILAVUZ_UYE = [
 ];
 var KILAVUZ_OZKAN = [
   ['Ekranlar ve menü (16.12 sade düzen)', [
-    'Alttaki çubuk: BUGÜN, İŞLER, İLAN BUL, GELENLER. Sağ üstte ☰ Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu), Ölçüm, Kişinin gözüyle bak, Kullanım kılavuzu ve en altta Sistem (Hareket geçmişi, Sayfayı yenile, Çıkış).',
-    'VERİLER (Bugün\'ün en üstü): "İlanları yenile" Fizbot ve RE/MAX Pazaryeri\'ni birlikte okutur; yanında ikisinin son okuma saati yazar. Telefondan da basılır: istek kaydedilir, bilgisayardaki Chrome eklentisi bir dakika içinde alır. Durum satırı: istendi → çalışıyor → bitti ya da hata. Bilgisayar veya Chrome kapalıysa bunu yazar; açılınca kendiliğinden başlar. Yalnız senin ekranında.',
-    'BUGÜN (açılış, sabah 15 dakika): en üstte PARA LİSTESİ, altında 4 adım. Para listesi: kapanınca para getirecek canlı işler; işe dokununca durum, telefon ve "Ne oldu?" açılır, sıradaki adımı ve tarihi yazıp Kaydet\'e bas, iş bitince "İş kapandı". 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları. Instagram + Facebook kaleminde "Paylaş: Instagram + Facebook" düğmesine bas, onayla: Reels, hikâye ve Facebook sayfası 1–3 dakikada kendiliğinden yayınlanır, kalem kendiliğinden "yapıldı" olur. Google, LinkedIn ve WhatsApp kalemlerinde metni kopyala, görsel sabahki Claude bildiriminde; paylaşınca "Paylaştım"a bas. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
+    'Alttaki çubuk: BUGÜN, BÖLGEM, İŞLER, İLAN BUL, GELENLER. Sağ üstte ☰ Menü: Çalışma (Ekip, Fırsatlar, Kişi ara, Özel görev ver, Telefon turu), Ölçüm, Kişinin gözüyle bak, Kullanım kılavuzu ve en altta Sistem (Hareket geçmişi, Sayfayı yenile, Çıkış).',
+    'VERİLER (Bugün\'ün en üstü): "İlanları yenile" Fizbot ve RE/MAX Pazaryeri\'ni birlikte okutur; yanında ikisinin son okuma saati yazar. Telefondan da basılır: istek kaydedilir, bilgisayardaki Chrome eklentisi bir dakika içinde alır. Durum satırı: istendi → çalışıyor → bitti ya da hata. Bilgisayar veya Chrome kapalıysa bunu yazar; açılınca kendiliğinden başlar. RE/MAX iki günden uzun süredir okunmadıysa turuncu uyarı çıkar: bilgisayarda MyRE/MAX → Satıcı Pazaryeri\'ni açman yeter. Yalnız senin ekranında.',
+    'BUGÜN (açılış, sabah 15 dakika): en üstte PARA LİSTESİ, altında 3 PORTFÖY HAMLESİ, sonra 4 adım. Para listesi: kapanınca para getirecek canlı işler; işe dokununca durum, telefon ve "Ne oldu?" açılır, sıradaki adımı ve tarihi yazıp Kaydet\'e bas, iş bitince "İş kapandı". 1) Önce cevap ver: açık web talebi, web\'den gelen WhatsApp ve okunmamış ekip mesajı sayıları; dokununca Gelenler açılır. MS\'si cevap veren ekip işleri de burada. 2) Ara: sabah özetinin seçtikleri, takip günü gelen huni kayıtları ve görevlerin. 3) Gönder: hazır mesajlar; "WhatsApp\'ta aç ve gönder" mesajı yazılı açar, sen Gönder\'e basarsın, kalem kendiliğinden "yapıldı" olur. 4) Paylaş: haftalık paket ve Piyasa Notları. Instagram + Facebook kaleminde "Paylaş: Instagram + Facebook" düğmesine bas, onayla: Reels, hikâye ve Facebook sayfası 1–3 dakikada kendiliğinden yayınlanır, kalem kendiliğinden "yapıldı" olur. Google, LinkedIn ve WhatsApp kalemlerinde metni kopyala, görsel sabahki Claude bildiriminde; paylaşınca "Paylaştım"a bas. En üstteki çubuk bugün kaç kalemi bitirdiğini gösterir. Piyasa özeti, huni sayıları ve gece olayları en altta katlı durur.',
     'Bir kalemi yanlışlıkla "yapıldı" ya da "Atla" yaptıysan kartta "Geri al".',
+    'BÖLGEM (portföy motoru): üstte Konut / Ticari. "Bu hafta" sayacı: arama, görüşme, yetki. "Sıradaki portföy hamleleri": sistemin seçtiği mülk sahipleri; kartta neden seçildiği, okuyacağın açılış cümlesi, ARA ve WhatsApp var. Numara bilinmiyorsa "İlanı aç, numarayı gör". Aradıktan sonra "Ne oldu?": Ulaşamadım (2 gün sonra, ikinciden sonra 30 gün sonra döner), Düşünecek (1 hafta ya da yazdığın tarih), Görüşme aldım (tarihini yaz, o gün en üste gelir), Yetki aldım, Olmaz (bir daha gelmez), Şimdi değil (30 gün). Yanlış bastıysan "Geri al". Senin temas ettiğin ilan ekibe verilmez.',
+    'BÖLGEM → mahalleler: Şerifali bölgesi (Şerifali, Tatlısu, Mehmet Akif; komşu Çakmak, Çamlık, Site) ve Ataşehir (Atatürk, Mevlana, Yenişehir; Barbaros, komşu Küçükbakkalköy, İçerenköy). Ticari tarafta Şerifali, Esenşehir, Küçükbakkalköy, İçerenköy. Mahalleye dokununca ilan sayıları, RE/MAX gerçekleşen satışlar, site site tablo (senin işlem yaptığın siteler üstte) ve o mahallenin mülk sahipleri açılır. Site adları ilan başlığından okunur; başlıkta adı geçmeyen ilan tabloda sayılmaz.',
     'İŞLER: bütün işler. "Kimin işleri" listesinden kişi seç. Sekmeler BUGÜN / BEKLEYEN / BİTEN. Kartta "İşi ver" ile işi başkasına ver ya da kendine al; verince o kişiye bildirim gider.',
     'İLAN BUL iki sekme: "İlan no / ad" herhangi bir ilanı numarası, linki, ilan sahibinin adı ya da telefonuyla bulur (değerleme, emsaller, ekipte kimde). "Alıcı çalışması" alıcının kriterleriyle (satılık/kiralık, Ataşehir, Ümraniye, Kadıköy, oda, mahalle/site, bütçe, yalnız FSBO) Fizbot havuzundaki bütün aktif ilanları süzer; önce FSBO, kiracılılar en sonda. Alıcı kaydedilmez.',
     'GELENLER üç sekme: Web talepleri (ozkangun.com formu), Web\'den WhatsApp (web sayfasındaki düğmeden ya da Piyasa Notları kanalından yazanlar), Ekip mesajları. Alt çubuktaki kırmızı sayı cevap bekleyenlerin toplamıdır.',
